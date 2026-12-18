@@ -36,3 +36,13 @@ uvicorn app.main:app --reload --port 8000
 cd backend
 pytest -q
 ```
+
+## Demo Seed Credentials (Synthetic)
+When `SEED_DEMO_DATA=true` (default), the following synthetic demo accounts are seeded on startup:
+| Role | Email | Password |
+|---|---|---|
+| `student` | `student@campus360.edu` | `Student@123` |
+| `faculty` | `faculty@campus360.edu` | `Faculty@123` |
+| `management` | `management@campus360.edu` | `Management@123` |
+| `admin` | `admin@campus360.edu` | `Admin@123` |
+

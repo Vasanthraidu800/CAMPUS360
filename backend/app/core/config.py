@@ -6,6 +6,9 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+psycopg://campus360:changeme_local_only@localhost:5432/campus360"
     jwt_secret: str = "changeme_dev_secret_key"
+    jwt_expire_hours: int = 12
+    login_rate_limit: str = "10/minute"
+    seed_demo_data: bool = True
     llm_api_key: str | None = None
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000"
 

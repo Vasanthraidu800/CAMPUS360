@@ -1,11 +1,33 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 
 from app.core.config import settings
-from app.core.db import check_db_health
+from app.core.db import SessionLocal, check_db_health, init_db
+from app.core.rate_limit import limiter
+from app.routers import admin, auth
+from app.services.seed import seed_demo_users
 
-app = FastAPI(title="Campus360 API", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    init_db()
+    if settings.seed_demo_data:
+        db = SessionLocal()
+        try:
+            seed_demo_users(db)
+        finally:
+            db.close()
+    yield
+
+
+app = FastAPI(title="Campus360 API", version="0.1.0", lifespan=lifespan)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 app.add_middleware(
     CORSMiddleware,
@@ -29,3 +51,7 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
 def health() -> dict[str, str]:
     db_ok = check_db_health()
     return {"status": "ok", "db": "ok" if db_ok else "down"}
+
+
+app.include_router(auth.router)
+app.include_router(admin.router)
