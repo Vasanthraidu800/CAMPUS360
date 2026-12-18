@@ -21,7 +21,7 @@ export interface AskResponse {
   latency_ms: number;
 }
 
-export interface DocumentDetail {
+export interface DocumentListItem {
   id: string;
   title: string;
   category: string;
@@ -32,6 +32,9 @@ export interface DocumentDetail {
   created_at: string;
   chunk_count: number;
   indexed: boolean;
+}
+
+export interface DocumentDetail extends DocumentListItem {
   file_path: string | null;
   content_text: string;
   created_by: string;

@@ -15,6 +15,14 @@ export interface LoginResponse {
   user: UserProfile;
 }
 
+export interface AuditLogItem {
+  id: string;
+  user_id: string | null;
+  action: string;
+  detail: string | null;
+  created_at: string;
+}
+
 export function getRoleLandingPath(role: UserRole): string {
   if (role === "student") return "/student";
   if (role === "faculty") return "/faculty";

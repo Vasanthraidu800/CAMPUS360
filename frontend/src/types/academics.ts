@@ -69,3 +69,25 @@ export interface AssignmentItem {
   deadline: string;
   created_at: string;
 }
+
+export interface SectionStudentAttendance {
+  student_id: string;
+  name: string;
+  email: string;
+  overall_percent: number;
+}
+
+export interface AttendanceMarkResponse {
+  course_id: string;
+  date: string;
+  inserted: number;
+  updated: number;
+  newly_below_75_notified: number;
+}
+
+export interface NoticeReceipts {
+  notice_id: string;
+  total_targeted: number;
+  read_count: number;
+  percent_read: number;
+}

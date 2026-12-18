@@ -3,15 +3,18 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { ToastProvider } from "./components/ui";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { AdminAuditPage } from "./pages/AdminAuditPage";
 import { AssistantPage } from "./pages/AssistantPage";
 import { AttendancePage } from "./pages/AttendancePage";
+import { FacultyDashboardPage } from "./pages/FacultyDashboardPage";
 import { LoginPage } from "./pages/LoginPage";
+import { ManagementDashboardPage } from "./pages/ManagementDashboardPage";
+import { ManagementNoticesPage } from "./pages/ManagementNoticesPage";
 import { NavigationPage } from "./pages/NavigationPage";
 import { NoticesPage } from "./pages/NoticesPage";
 import { ServicesPage } from "./pages/ServicesPage";
 import { StudentDashboardPage } from "./pages/StudentDashboardPage";
 import { TimetablePage } from "./pages/TimetablePage";
-import { WorkspacePlaceholderPage } from "./pages/WorkspacePlaceholderPage";
 import { getRoleLandingPath } from "./types/auth";
 
 function RootRedirect() {
@@ -90,7 +93,7 @@ export function App() {
               path="/faculty"
               element={
                 <ProtectedRoute allowedRoles={["faculty"]}>
-                  <WorkspacePlaceholderPage sectionKey="faculty" />
+                  <FacultyDashboardPage />
                 </ProtectedRoute>
               }
             />
@@ -98,7 +101,7 @@ export function App() {
               path="/management"
               element={
                 <ProtectedRoute allowedRoles={["management", "admin"]}>
-                  <WorkspacePlaceholderPage sectionKey="management" />
+                  <ManagementDashboardPage />
                 </ProtectedRoute>
               }
             />
@@ -106,7 +109,7 @@ export function App() {
               path="/management/notices"
               element={
                 <ProtectedRoute allowedRoles={["management", "admin"]}>
-                  <WorkspacePlaceholderPage sectionKey="managementNotices" />
+                  <ManagementNoticesPage />
                 </ProtectedRoute>
               }
             />
@@ -114,7 +117,7 @@ export function App() {
               path="/admin/audit"
               element={
                 <ProtectedRoute allowedRoles={["admin"]}>
-                  <WorkspacePlaceholderPage sectionKey="audit" />
+                  <AdminAuditPage />
                 </ProtectedRoute>
               }
             />
