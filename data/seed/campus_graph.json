@@ -47,16 +47,20 @@
     {"id": "academic-lift-f1", "name": "Academic Block Lift (F1)", "building": "Academic Block", "floor": "F1", "x": 28, "y": 52, "type": "lift"},
     {"id": "academic-stairs-f1", "name": "Academic Block Stairs (F1)", "building": "Academic Block", "floor": "F1", "x": 72, "y": 52, "type": "stairs"},
     {"id": "academic-corridor-f1", "name": "Academic Block F1 Landing", "building": "Academic Block", "floor": "F1", "x": 50, "y": 52, "type": "junction"},
+    {"id": "academic-room-101", "name": "Lecture Hall 101", "building": "Academic Block", "floor": "F1", "x": 25, "y": 24, "type": "classroom"},
+    {"id": "academic-room-102", "name": "ECE Seminar Room 102", "building": "Academic Block", "floor": "F1", "x": 75, "y": 24, "type": "classroom"},
 
     {"id": "academic-lift-f2", "name": "Academic Block Lift (F2)", "building": "Academic Block", "floor": "F2", "x": 28, "y": 52, "type": "lift"},
     {"id": "academic-stairs-f2", "name": "Academic Block Stairs (F2)", "building": "Academic Block", "floor": "F2", "x": 72, "y": 52, "type": "stairs"},
     {"id": "academic-corridor-f2", "name": "Academic Block F2 Corridor", "building": "Academic Block", "floor": "F2", "x": 50, "y": 52, "type": "junction"},
+    {"id": "academic-room-204", "name": "Lecture Hall 204", "building": "Academic Block", "floor": "F2", "x": 50, "y": 24, "type": "classroom"},
     {"id": "central-library-201", "name": "Central Library", "building": "Academic Block", "floor": "F2", "x": 25, "y": 24, "type": "office"},
     {"id": "it-helpdesk-202", "name": "IT Helpdesk", "building": "Academic Block", "floor": "F2", "x": 75, "y": 24, "type": "office"},
 
     {"id": "academic-lift-f3", "name": "Academic Block Lift (F3)", "building": "Academic Block", "floor": "F3", "x": 28, "y": 52, "type": "lift"},
     {"id": "academic-stairs-f3", "name": "Academic Block Stairs (F3)", "building": "Academic Block", "floor": "F3", "x": 72, "y": 52, "type": "stairs"},
     {"id": "academic-corridor-f3", "name": "Academic Block F3 Corridor", "building": "Academic Block", "floor": "F3", "x": 50, "y": 52, "type": "junction"},
+    {"id": "academic-room-302", "name": "CSE Lab 302", "building": "Academic Block", "floor": "F3", "x": 22, "y": 22, "type": "classroom"},
     {"id": "placement-cell-301", "name": "Training & Placement Cell", "building": "Academic Block", "floor": "F3", "x": 50, "y": 22, "type": "office"}
   ],
   "edges": [
@@ -97,14 +101,18 @@
 
     {"from": "academic-lift-f1", "to": "academic-corridor-f1", "distance_m": 10, "accessible": true, "kind": "corridor", "instruction": "Exit lift to Academic Block F1 Landing"},
     {"from": "academic-stairs-f1", "to": "academic-corridor-f1", "distance_m": 10, "accessible": true, "kind": "corridor", "instruction": "Exit stairs to Academic Block F1 Landing"},
+    {"from": "academic-corridor-f1", "to": "academic-room-101", "distance_m": 14, "accessible": true, "kind": "corridor", "instruction": "Turn left to Lecture Hall 101"},
+    {"from": "academic-corridor-f1", "to": "academic-room-102", "distance_m": 14, "accessible": true, "kind": "corridor", "instruction": "Turn right to ECE Seminar Room 102"},
 
     {"from": "academic-lift-f2", "to": "academic-corridor-f2", "distance_m": 10, "accessible": true, "kind": "corridor", "instruction": "Exit lift to Academic Block F2 Corridor"},
     {"from": "academic-stairs-f2", "to": "academic-corridor-f2", "distance_m": 10, "accessible": true, "kind": "corridor", "instruction": "Exit stairs to Academic Block F2 Corridor"},
+    {"from": "academic-corridor-f2", "to": "academic-room-204", "distance_m": 12, "accessible": true, "kind": "corridor", "instruction": "Walk straight ahead to Lecture Hall 204"},
     {"from": "academic-corridor-f2", "to": "central-library-201", "distance_m": 16, "accessible": true, "kind": "corridor", "instruction": "Turn left to Central Library (Room 201)"},
     {"from": "academic-corridor-f2", "to": "it-helpdesk-202", "distance_m": 16, "accessible": true, "kind": "corridor", "instruction": "Turn right to IT Helpdesk (Room 202)"},
 
     {"from": "academic-lift-f3", "to": "academic-corridor-f3", "distance_m": 10, "accessible": true, "kind": "corridor", "instruction": "Exit lift to Academic Block F3 Corridor"},
     {"from": "academic-stairs-f3", "to": "academic-corridor-f3", "distance_m": 10, "accessible": true, "kind": "corridor", "instruction": "Exit stairs to Academic Block F3 Corridor"},
+    {"from": "academic-corridor-f3", "to": "academic-room-302", "distance_m": 15, "accessible": true, "kind": "corridor", "instruction": "Turn left to CSE Lab 302"},
     {"from": "academic-corridor-f3", "to": "placement-cell-301", "distance_m": 14, "accessible": true, "kind": "corridor", "instruction": "Walk straight ahead to Training & Placement Cell (Room 301)"}
   ]
 }

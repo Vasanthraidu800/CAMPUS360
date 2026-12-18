@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.models.campus import Office, Service
+from app.models.user import User
 from app.schemas.assistant import AskResponse, CitationOut, OfficeSummaryOut
 from app.services.retrieval import RetrievedCandidate, retrieve_candidates
 
@@ -111,9 +112,9 @@ def _extractive_fallback(candidates: list[RetrievedCandidate], matched_svc: Serv
     return " ".join(parts)
 
 
-def answer_question(db: Session, question: str) -> AskResponse:
+def answer_question(db: Session, question: str, user: User | None = None) -> AskResponse:
     t0 = time.perf_counter()
-    candidates = retrieve_candidates(db, question)
+    candidates = retrieve_candidates(db, question, user=user)
     matched_svc = _match_service(db, question)
 
     # Resolve office / navigate_to

@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy import select
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.db import get_db
 from app.core.security import get_current_user, require_role
@@ -33,24 +33,60 @@ def _to_service_detail(svc: Service) -> ServiceDetailOut:
     )
 
 
+def _to_service_list(svc: Service) -> ServiceListOut:
+    return ServiceListOut(
+        id=svc.id,
+        name=svc.name,
+        description=svc.description,
+        category=svc.category,
+        fee=svc.fee,
+        processing_time=svc.processing_time,
+        office_id=svc.office_id,
+        required_documents=list(svc.required_documents or []),
+        procedure_steps=list(svc.procedure_steps or []),
+        office=OfficeOut.model_validate(svc.office) if svc.office else None,
+        navigate_to=svc.office_id,
+    )
+
+
+def _matches_query(svc: Service, needle: str) -> bool:
+    fields = [
+        svc.name,
+        svc.description,
+        svc.category,
+        svc.fee,
+        svc.processing_time,
+        *(svc.required_documents or []),
+        *(svc.procedure_steps or []),
+    ]
+    if svc.office is not None:
+        fields.extend(
+            [
+                svc.office.name,
+                svc.office.building,
+                svc.office.floor,
+                svc.office.room,
+                svc.office.contact_name,
+            ]
+        )
+    return any(needle in (f or "").lower() for f in fields)
+
+
 @router.get("/api/services", response_model=list[ServiceListOut])
 def list_services(
     q: str | None = Query(default=None),
+    category: str | None = Query(default=None),
     _: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> list[ServiceListOut]:
-    stmt = select(Service)
-    if q:
-        pattern = f"%{q.strip()}%"
-        stmt = stmt.where(
-            or_(
-                Service.name.ilike(pattern),
-                Service.description.ilike(pattern),
-                Service.category.ilike(pattern),
-            )
-        )
-    services = db.scalars(stmt.order_by(Service.name)).all()
-    return [ServiceListOut.model_validate(s) for s in services]
+    stmt = select(Service).options(joinedload(Service.office)).order_by(Service.name)
+    if category and category.strip():
+        stmt = stmt.where(Service.category.ilike(category.strip()))
+    services = db.scalars(stmt).all()
+    if q and q.strip():
+        needle = q.strip().lower()
+        services = [s for s in services if _matches_query(s, needle)]
+    return [_to_service_list(s) for s in services]
 
 
 @router.get("/api/services/{service_id}", response_model=ServiceDetailOut)

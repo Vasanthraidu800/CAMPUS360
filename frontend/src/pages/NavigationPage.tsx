@@ -582,6 +582,15 @@ export function NavigationPage() {
                     className="w-full rounded-xl border border-[#0B1F3A]/20 bg-white px-3 py-2.5 text-sm text-[#0B1F3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
                   >
                     <option value="">{t("navigation.selectNodePlaceholder")}</option>
+                    {destinationId &&
+                      !filteredDestinations.some((n) => n.id === destinationId) &&
+                      nodeMap.has(destinationId) && (
+                        <option value={destinationId}>
+                          {nodeMap.get(destinationId)!.name} (
+                          {nodeMap.get(destinationId)!.building} ·{" "}
+                          {nodeMap.get(destinationId)!.floor})
+                        </option>
+                      )}
                     {filteredDestinations.map((n) => (
                       <option key={n.id} value={n.id}>
                         {n.name} ({n.building} · {n.floor})

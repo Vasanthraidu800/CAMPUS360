@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   Building2,
@@ -27,10 +27,13 @@ import type { ServiceDetail, ServiceListItem } from "../types/services";
 export function ServicesPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialQuery = searchParams.get("q") ?? "";
 
-  const [query, setQuery] = useState("");
-  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
+  const [debouncedQuery, setDebouncedQuery] = useState(initialQuery.trim());
   const [selectedCategory, setSelectedCategory] = useState<string>("__all__");
+  const [allCategories, setAllCategories] = useState<string[]>([]);
 
   const [services, setServices] = useState<ServiceListItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -40,6 +43,27 @@ export function ServicesPage() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [detail, setDetail] = useState<ServiceDetail | null>(null);
+
+  // Cache full category list once so search queries never collapse category chips
+  useEffect(() => {
+    let active = true;
+    api
+      .get<ServiceListItem[]>("/api/services")
+      .then((list) => {
+        if (!active) return;
+        const set = new Set<string>();
+        for (const s of list) {
+          if (s.category) set.add(s.category);
+        }
+        setAllCategories(Array.from(set).sort());
+      })
+      .catch(() => {
+        // Fallback derives from current results below
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -52,9 +76,12 @@ export function ServicesPage() {
     setLoading(true);
     setError(null);
     try {
-      const qs = debouncedQuery
-        ? `?q=${encodeURIComponent(debouncedQuery)}`
-        : "";
+      const params = new URLSearchParams();
+      if (debouncedQuery) params.set("q", debouncedQuery);
+      if (selectedCategory !== "__all__") {
+        params.set("category", selectedCategory);
+      }
+      const qs = params.toString() ? `?${params.toString()}` : "";
       const data = await api.get<ServiceListItem[]>(`/api/services${qs}`);
       setServices(data);
     } catch (err) {
@@ -64,24 +91,18 @@ export function ServicesPage() {
     } finally {
       setLoading(false);
     }
-  }, [debouncedQuery, t]);
+  }, [debouncedQuery, selectedCategory, t]);
 
   useEffect(() => {
     void fetchServices();
   }, [fetchServices]);
 
-  const categories = useMemo(() => {
-    const set = new Set<string>();
-    for (const s of services) {
-      if (s.category) set.add(s.category);
-    }
-    return Array.from(set).sort();
-  }, [services]);
+  const categories =
+    allCategories.length > 0
+      ? allCategories
+      : Array.from(new Set(services.map((s) => s.category).filter(Boolean))).sort();
 
-  const filtered = useMemo(() => {
-    if (selectedCategory === "__all__") return services;
-    return services.filter((s) => s.category === selectedCategory);
-  }, [services, selectedCategory]);
+  const filtered = services;
 
   const openDetail = async (id: string) => {
     setDrawerOpen(true);
@@ -209,16 +230,28 @@ export function ServicesPage() {
                 <p className="mt-2 line-clamp-2 text-sm text-[#334155]">
                   {svc.description}
                 </p>
-                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-[#0B1F3A]/10 pt-3 text-xs text-[#334155]">
-                  <span className="inline-flex items-center gap-1">
-                    <IndianRupee className="h-3.5 w-3.5 text-[#0B1F3A]" />
-                    <strong>{t("services.feeLabel")}:</strong> {svc.fee}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="h-3.5 w-3.5 text-[#0B1F3A]" />
-                    <strong>{t("services.timeLabel")}:</strong>{" "}
-                    {svc.processing_time}
-                  </span>
+                <div className="mt-4 space-y-2 border-t border-[#0B1F3A]/10 pt-3 text-xs text-[#334155]">
+                  <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+                    <span className="inline-flex items-center gap-1">
+                      <IndianRupee className="h-3.5 w-3.5 text-[#0B1F3A]" />
+                      <strong>{t("services.feeLabel")}:</strong> {svc.fee}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="h-3.5 w-3.5 text-[#0B1F3A]" />
+                      <strong>{t("services.timeLabel")}:</strong>{" "}
+                      {svc.processing_time}
+                    </span>
+                  </div>
+                  {svc.office && (
+                    <p className="flex items-center gap-1.5 text-[#475569]">
+                      <Building2 className="h-3.5 w-3.5 shrink-0 text-[#F59E0B]" />
+                      <span className="truncate">
+                        {svc.office.name} · {svc.office.building},{" "}
+                        {svc.office.floor} ({t("services.room")}{" "}
+                        {svc.office.room})
+                      </span>
+                    </p>
+                  )}
                 </div>
               </button>
             ))}

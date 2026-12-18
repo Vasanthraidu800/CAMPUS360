@@ -25,6 +25,10 @@ class TimetableEntryOut(BaseModel):
     start_time: str
     end_time: str
     room_node_id: str
+    room_name: str
+    room_building: str | None = None
+    room_floor: str | None = None
+    navigable: bool = True
     status: TimetableStatus
 
 
@@ -50,9 +54,25 @@ class SubjectAttendanceOut(BaseModel):
 
 class AttendanceMeOut(BaseModel):
     overall_percent: float
+    total_attended: int = 0
+    total_classes: int = 0
+    overall_classes_needed_to_75: int = 0
+    overall_safe_to_skip: int = 0
+    overall_low_attendance: bool = False
     subjects: list[SubjectAttendanceOut]
     low_attendance_alert: bool
     alerts: list[str]
+
+
+class AttendanceCalcOut(BaseModel):
+    attended: int
+    total: int
+    threshold: int
+    percent: float
+    meets_threshold: bool
+    classes_needed: int
+    safe_to_skip: int
+    message: str
 
 
 class AttendanceMarkItem(BaseModel):
@@ -126,16 +146,25 @@ class UnreadCountOut(BaseModel):
     unread_count: int
 
 
+class MarkAllReadOut(BaseModel):
+    updated: int
+    unread_count: int
+
+
 class AssignmentOut(BaseModel):
     id: str
     course_id: str
     course_code: str
     course_name: str
     faculty_id: str
+    faculty_name: str = "Faculty"
     title: str
     description: str
     deadline: datetime
     created_at: datetime
+    is_completed: bool = False
+    completed_at: datetime | None = None
+    deadline_status: str = "upcoming"
 
 
 class AssignmentCreateRequest(BaseModel):
@@ -143,3 +172,40 @@ class AssignmentCreateRequest(BaseModel):
     title: str = Field(min_length=3, max_length=200)
     description: str = Field(min_length=3)
     deadline: datetime
+
+
+class AssignmentUpdateRequest(BaseModel):
+    title: str | None = Field(default=None, min_length=3, max_length=200)
+    description: str | None = Field(default=None, min_length=3)
+    deadline: datetime | None = None
+
+
+class AssignmentCompletionRequest(BaseModel):
+    completed: bool
+
+
+class StudentNoteCreateRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    content: str = Field(min_length=1)
+    course_id: str | None = None
+    resource_url: str | None = Field(default=None, max_length=500)
+
+
+class StudentNoteUpdateRequest(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    content: str | None = Field(default=None, min_length=1)
+    course_id: str | None = None
+    resource_url: str | None = Field(default=None, max_length=500)
+
+
+class StudentNoteOut(BaseModel):
+    id: str
+    student_id: str
+    course_id: str | None = None
+    course_code: str | None = None
+    course_name: str | None = None
+    title: str
+    content: str
+    resource_url: str | None = None
+    created_at: datetime
+    updated_at: datetime

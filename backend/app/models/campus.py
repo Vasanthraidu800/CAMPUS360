@@ -60,6 +60,11 @@ class Document(Base):
     source: Mapped[str] = mapped_column(String(160), nullable=False)
     doc_date: Mapped[date] = mapped_column(Date, nullable=False)
     office_id: Mapped[str | None] = mapped_column(String(80), ForeignKey("offices.id"), nullable=True, index=True)
+    course_id: Mapped[str | None] = mapped_column(String(64), ForeignKey("courses.id"), nullable=True, index=True)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    target: Mapped[str] = mapped_column(String(80), nullable=False, default="all")
+    original_filename: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    content_type: Mapped[str | None] = mapped_column(String(120), nullable=True)
     file_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
     content_text: Mapped[str] = mapped_column(Text, nullable=False)
     status: Mapped[DocumentStatus] = mapped_column(

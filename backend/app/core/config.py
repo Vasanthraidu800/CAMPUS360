@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     groq_api_key: str | None = None
     rag_abstain_threshold: float = -4.0
     llm_api_key: str | None = None
+    upload_dir: str = "storage/documents"
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")

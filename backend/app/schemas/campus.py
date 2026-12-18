@@ -29,6 +29,10 @@ class ServiceListOut(BaseModel):
     fee: str
     processing_time: str
     office_id: str
+    required_documents: list[str] = Field(default_factory=list)
+    procedure_steps: list[str] = Field(default_factory=list)
+    office: OfficeOut | None = None
+    navigate_to: str | None = None
 
 
 class ServiceDetailOut(ServiceListOut):
@@ -70,6 +74,15 @@ class DocumentListOut(BaseModel):
     source: str
     doc_date: date
     office_id: str | None = None
+    course_id: str | None = None
+    course_code: str | None = None
+    course_name: str | None = None
+    description: str | None = None
+    target: str = "all"
+    original_filename: str | None = None
+    content_type: str | None = None
+    has_file: bool = False
+    download_url: str | None = None
     status: DocumentStatus
     created_at: datetime
     chunk_count: int = 0
@@ -88,5 +101,8 @@ class DocumentCreate(BaseModel):
     source: str = Field(min_length=2, max_length=160)
     doc_date: date
     office_id: str | None = None
+    course_id: str | None = None
+    description: str | None = None
+    target: str = Field(default="all", max_length=80)
     content_text: str = Field(min_length=20)
     status: DocumentStatus = DocumentStatus.approved

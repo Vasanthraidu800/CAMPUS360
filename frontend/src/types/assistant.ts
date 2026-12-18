@@ -28,6 +28,15 @@ export interface DocumentListItem {
   source: string;
   doc_date: string;
   office_id: string | null;
+  course_id?: string | null;
+  course_code?: string | null;
+  course_name?: string | null;
+  description?: string | null;
+  target?: string;
+  original_filename?: string | null;
+  content_type?: string | null;
+  has_file?: boolean;
+  download_url?: string | null;
   status: string;
   created_at: string;
   chunk_count: number;

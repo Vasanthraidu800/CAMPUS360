@@ -6,7 +6,9 @@ from rank_bm25 import BM25Okapi
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models.campus import Document, DocumentChunk
+from app.models.campus import Document, DocumentChunk, DocumentStatus
+from app.models.user import User, UserRole
+from app.services.academics import is_user_targeted
 from app.services.embeddings import MODEL_CACHE_DIR, embed_texts
 from app.services.faiss_store import FaissStore, faiss_store
 
@@ -73,11 +75,18 @@ def retrieve_candidates(
     top_k_dense: int = 20,
     top_k_bm25: int = 20,
     top_k_final: int = 5,
+    user: User | None = None,
 ) -> list[RetrievedCandidate]:
     """Hybrid FAISS + BM25 retrieval -> RRF (k=60) -> CrossEncoder rerank."""
     rows = db.execute(
         select(DocumentChunk, Document).join(Document, DocumentChunk.document_id == Document.id)
     ).all()
+    if user is not None and user.role not in (UserRole.management, UserRole.admin):
+        rows = [
+            (c, d)
+            for c, d in rows
+            if d.status == DocumentStatus.approved and is_user_targeted(user, d.target or "all")
+        ]
     if not rows:
         return []
 

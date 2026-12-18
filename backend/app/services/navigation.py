@@ -335,7 +335,7 @@ def get_building_floors(graph: CampusGraph, building_id: str) -> dict[str, Any]:
 def list_destinations(
     graph: CampusGraph, q: str | None = None
 ) -> list[dict[str, Any]]:
-    offices = [n for n in graph.nodes.values() if n.get("type") == "office"]
+    offices = [n for n in graph.nodes.values() if n.get("type") in ("office", "classroom")]
     if q:
         needle = q.strip().lower()
         offices = [
@@ -347,3 +347,11 @@ def list_destinations(
             or needle in n["floor"].lower()
         ]
     return sorted(offices, key=lambda n: (n["building"], n["floor"], n["name"]))
+
+
+def get_room_display_info(graph: CampusGraph, node_id: str) -> tuple[str, str | None, str | None, bool]:
+    """Return (room_name, building, floor, navigable) for a graph node ID."""
+    node = graph.nodes.get(node_id)
+    if node is None:
+        return node_id, None, None, False
+    return node.get("name", node_id), node.get("building"), node.get("floor"), True

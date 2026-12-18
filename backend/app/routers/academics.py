@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from datetime import date, datetime, timezone
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -6,6 +8,7 @@ from app.core.db import get_db
 from app.core.security import get_current_user, require_role
 from app.models.academics import (
     Assignment,
+    AssignmentCompletion,
     AttendanceRecord,
     Course,
     Notice,
@@ -13,14 +16,19 @@ from app.models.academics import (
     NoticeRead,
     Notification,
     TimetableEntry,
+    TimetableStatus,
 )
 from app.models.user import AuditLog, User, UserRole
 from app.schemas.academics import (
+    AssignmentCompletionRequest,
     AssignmentCreateRequest,
     AssignmentOut,
+    AssignmentUpdateRequest,
+    AttendanceCalcOut,
     AttendanceMarkRequest,
     AttendanceMarkResponse,
     AttendanceMeOut,
+    MarkAllReadOut,
     NoticeCreateRequest,
     NoticeOut,
     NoticeReceiptsOut,
@@ -32,12 +40,17 @@ from app.schemas.academics import (
 )
 from app.services.academics import (
     build_student_attendance,
+    classify_assignment_deadline,
+    compute_classes_needed,
+    compute_safe_to_skip_for_threshold,
     get_section_students,
     get_targeted_users,
+    is_below_threshold,
     is_user_targeted,
     notify_users,
     resolve_student_section,
 )
+from app.services.navigation import get_campus_graph, get_room_display_info
 
 router = APIRouter(tags=["academics"])
 
@@ -45,10 +58,12 @@ router = APIRouter(tags=["academics"])
 def _format_timetable(db: Session, entries: list[TimetableEntry]) -> list[TimetableEntryOut]:
     courses = {c.id: c for c in db.scalars(select(Course)).all()}
     users = {u.id: u for u in db.scalars(select(User)).all()}
+    graph = get_campus_graph()
     out = []
     for e in entries:
         c = courses.get(e.course_id)
         f = users.get(e.faculty_id)
+        room_name, room_building, room_floor, navigable = get_room_display_info(graph, e.room_node_id)
         out.append(
             TimetableEntryOut(
                 id=e.id,
@@ -62,10 +77,42 @@ def _format_timetable(db: Session, entries: list[TimetableEntry]) -> list[Timeta
                 start_time=e.start_time,
                 end_time=e.end_time,
                 room_node_id=e.room_node_id,
+                room_name=room_name,
+                room_building=room_building,
+                room_floor=room_floor,
+                navigable=navigable,
                 status=e.status,
             )
         )
     return out
+
+
+def _build_assignment_out(
+    a: Assignment,
+    courses: dict[str, Course],
+    users: dict[str, User],
+    completion: AssignmentCompletion | None,
+    now: datetime,
+) -> AssignmentOut:
+    c = courses.get(a.course_id)
+    fac = users.get(a.faculty_id)
+    is_completed = completion is not None
+    dl_status = classify_assignment_deadline(a.deadline, is_completed=is_completed, now=now)
+    return AssignmentOut(
+        id=a.id,
+        course_id=a.course_id,
+        course_code=c.code if c else a.course_id,
+        course_name=c.name if c else a.course_id,
+        faculty_id=a.faculty_id,
+        faculty_name=fac.name if fac else "Faculty",
+        title=a.title,
+        description=a.description,
+        deadline=a.deadline,
+        created_at=a.created_at,
+        is_completed=is_completed,
+        completed_at=completion.completed_at if completion else None,
+        deadline_status=dl_status,
+    )
 
 
 @router.get("/api/timetable/me", response_model=list[TimetableEntryOut])
@@ -78,7 +125,9 @@ def get_my_timetable(
             select(TimetableEntry).where(TimetableEntry.faculty_id == current_user.id)
         ).all()
     else:
-        sec = resolve_student_section(current_user) or "CSE-3A"
+        sec = resolve_student_section(current_user)
+        if not sec:
+            return []
         entries = db.scalars(
             select(TimetableEntry).where(TimetableEntry.section == sec)
         ).all()
@@ -95,19 +144,53 @@ def change_timetable_entry(
     if entry is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Timetable entry not found")
 
+    # Enforce faculty ownership: faculty may modify only their assigned timetable slots
+    if current_user.role == UserRole.faculty and entry.faculty_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You are not authorized to modify another faculty member's timetable entry",
+        )
+
+    graph = get_campus_graph()
+    if payload.room_node_id is not None and payload.room_node_id not in graph.nodes:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Unknown room_node_id: '{payload.room_node_id}'",
+        )
+
+    old_room_id = entry.room_node_id
+    old_room_name, _, _, _ = get_room_display_info(graph, old_room_id)
+    old_start = entry.start_time
+    old_end = entry.end_time
+    old_status = entry.status.value
+
     if payload.room_node_id is not None:
         entry.room_node_id = payload.room_node_id
     if payload.start_time is not None:
         entry.start_time = payload.start_time
     if payload.end_time is not None:
         entry.end_time = payload.end_time
+
+    time_or_room_changed = (
+        entry.room_node_id != old_room_id
+        or entry.start_time != old_start
+        or entry.end_time != old_end
+    )
     if payload.status is not None:
         entry.status = payload.status
+    elif time_or_room_changed:
+        entry.status = TimetableStatus.changed
 
+    new_room_name, _, _, _ = get_room_display_info(graph, entry.room_node_id)
     students = get_section_students(db, entry.section)
     course = db.get(Course, entry.course_id)
-    cname = course.name if course else entry.course_id
-    msg = f"{cname} ({entry.day_of_week} {entry.start_time}) status: {entry.status.value}, room: {entry.room_node_id}."
+    cname = f"{course.code} — {course.name}" if course else entry.course_id
+    msg = (
+        f"{cname} ({entry.day_of_week}): "
+        f"Time {old_start}–{old_end} → {entry.start_time}–{entry.end_time} | "
+        f"Room {old_room_name} → {new_room_name} | "
+        f"Status {old_status} → {entry.status.value}."
+    )
     if payload.reason:
         msg += f" Reason: {payload.reason}"
 
@@ -115,7 +198,7 @@ def change_timetable_entry(
         db,
         [s.id for s in students],
         notif_type="timetable_change",
-        title=f"Timetable Update: {cname}",
+        title=f"Timetable Update: {course.code if course else entry.course_id}",
         body=msg,
         related_id=entry.id,
     )
@@ -123,7 +206,12 @@ def change_timetable_entry(
         AuditLog(
             user_id=current_user.id,
             action="timetable_change",
-            detail=f"entry={entry.id} section={entry.section} status={entry.status.value}",
+            detail=(
+                f"entry={entry.id} section={entry.section} "
+                f"time={old_start}-{old_end}->{entry.start_time}-{entry.end_time} "
+                f"room={old_room_id}->{entry.room_node_id} "
+                f"status={old_status}->{entry.status.value}"
+            ),
         )
     )
     db.commit()
@@ -138,6 +226,63 @@ def get_my_attendance(
 ) -> AttendanceMeOut:
     data = build_student_attendance(db, current_user.id)
     return AttendanceMeOut(**data)
+
+
+@router.get("/api/attendance/calculate", response_model=AttendanceCalcOut)
+def calculate_attendance(
+    attended: int = Query(..., ge=0),
+    total: int = Query(..., ge=0),
+    threshold: int = Query(default=75, ge=1, le=99),
+    _: User = Depends(get_current_user),
+) -> AttendanceCalcOut:
+    if attended > total:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Attended classes cannot exceed total classes",
+        )
+    if total == 0:
+        return AttendanceCalcOut(
+            attended=0,
+            total=0,
+            threshold=threshold,
+            percent=0.0,
+            meets_threshold=False,
+            classes_needed=0,
+            safe_to_skip=0,
+            message="No classes recorded yet. Start attending classes to calculate your standing.",
+        )
+
+    pct = round((attended / total) * 100.0, 2)
+    meets = not is_below_threshold(attended, total, threshold)
+    needed = compute_classes_needed(attended, total, threshold)
+    skip = compute_safe_to_skip_for_threshold(attended, total, threshold)
+
+    if not meets:
+        msg = (
+            f"Below {threshold}% ({pct}%). Attend the next {needed} consecutive class(es) "
+            f"to reach at least {threshold}%."
+        )
+    elif skip > 0:
+        msg = (
+            f"At {pct}% (meets {threshold}%). You have a buffer of up to {skip} upcoming "
+            f"class(es) while staying at or above {threshold}%."
+        )
+    else:
+        msg = (
+            f"At {pct}% — right on the {threshold}% threshold. Missing the next class "
+            f"would drop attendance below {threshold}%."
+        )
+
+    return AttendanceCalcOut(
+        attended=attended,
+        total=total,
+        threshold=threshold,
+        percent=pct,
+        meets_threshold=meets,
+        classes_needed=needed,
+        safe_to_skip=skip,
+        message=msg,
+    )
 
 
 @router.post("/api/attendance/mark", response_model=AttendanceMarkResponse)
@@ -160,7 +305,7 @@ def mark_attendance_bulk(
     ).all()
     existing_map = {rec.student_id: rec for rec in existing_records}
 
-    # Pre-fetch all attendance records for these students in this course to detect newly <75%
+    # Pre-fetch all attendance records for these students in this course to detect threshold crossings
     all_course_recs = db.scalars(
         select(AttendanceRecord).where(
             AttendanceRecord.course_id == payload.course_id,
@@ -174,11 +319,13 @@ def mark_attendance_bulk(
 
     inserted = 0
     updated = 0
-    newly_below_ids: list[str] = []
+    newly_below_75_ids: list[str] = []
+    newly_below_65_ids: list[str] = []
 
     for item in payload.records:
         old_att, old_tot = stats_before.get(item.student_id, [0, 0])
-        was_below = old_tot > 0 and (old_att / old_tot) < 0.75
+        was_below_75 = is_below_threshold(old_att, old_tot, 75)
+        was_below_65 = is_below_threshold(old_att, old_tot, 65)
 
         if item.student_id in existing_map:
             rec = existing_map[item.student_id]
@@ -201,18 +348,33 @@ def mark_attendance_bulk(
             new_tot = old_tot + 1
             inserted += 1
 
-        is_now_below = new_tot > 0 and (new_att / new_tot) < 0.75
-        if is_now_below and not was_below:
-            newly_below_ids.append(item.student_id)
+        now_below_75 = is_below_threshold(new_att, new_tot, 75)
+        now_below_65 = is_below_threshold(new_att, new_tot, 65)
+        if now_below_65 and not was_below_65:
+            newly_below_65_ids.append(item.student_id)
+        elif now_below_75 and not was_below_75:
+            newly_below_75_ids.append(item.student_id)
 
-    if newly_below_ids:
-        notify_users(
+    notified_count = 0
+    if newly_below_75_ids:
+        notified_count += notify_users(
             db,
-            newly_below_ids,
+            newly_below_75_ids,
             notif_type="low_attendance",
             title=f"Low Attendance Alert: {course.code}",
             body=f"Your attendance in {course.name} ({course.code}) has dropped below 75%.",
             related_id=course.id,
+            deduplicate_unread=True,
+        )
+    if newly_below_65_ids:
+        notified_count += notify_users(
+            db,
+            newly_below_65_ids,
+            notif_type="critical_attendance",
+            title=f"Critical Attendance Alert: {course.code}",
+            body=f"Your attendance in {course.name} ({course.code}) has dropped below 65% (detention risk).",
+            related_id=course.id,
+            deduplicate_unread=True,
         )
 
     db.commit()
@@ -221,7 +383,7 @@ def mark_attendance_bulk(
         date=payload.date.isoformat(),
         inserted=inserted,
         updated=updated,
-        newly_below_75_notified=len(newly_below_ids),
+        newly_below_75_notified=notified_count,
     )
 
 
@@ -258,8 +420,15 @@ def get_section_attendance(
     return out
 
 
+def _notice_matches_date(created_at: datetime, target_date: date) -> bool:
+    dt = created_at if created_at.tzinfo is not None else created_at.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc).date() == target_date
+
+
 @router.get("/api/notices", response_model=list[NoticeOut])
 def list_notices(
+    today_only: bool = Query(default=False),
+    target_date: date | None = Query(default=None),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> list[NoticeOut]:
@@ -269,24 +438,69 @@ def list_notices(
             select(NoticeRead.notice_id).where(NoticeRead.user_id == current_user.id)
         ).all()
     )
+    ref_date = target_date or datetime.now(timezone.utc).date()
     out = []
     for n in notices:
-        if current_user.role in (UserRole.management, UserRole.admin) or is_user_targeted(current_user, n.target):
-            out.append(
-                NoticeOut(
-                    id=n.id,
-                    title=n.title,
-                    body=n.body,
-                    category=n.category,
-                    priority=n.priority,
-                    author_id=n.author_id,
-                    author_role=n.author_role,
-                    target=n.target,
-                    created_at=n.created_at,
-                    is_read=n.id in read_ids,
-                )
+        authorized = (
+            current_user.role in (UserRole.management, UserRole.admin)
+            or is_user_targeted(current_user, n.target)
+        )
+        if not authorized:
+            continue
+        if today_only and not _notice_matches_date(n.created_at, ref_date):
+            continue
+        out.append(
+            NoticeOut(
+                id=n.id,
+                title=n.title,
+                body=n.body,
+                category=n.category,
+                priority=n.priority,
+                author_id=n.author_id,
+                author_role=n.author_role,
+                target=n.target,
+                created_at=n.created_at,
+                is_read=n.id in read_ids,
             )
+        )
     return out
+
+
+@router.get("/api/notices/{notice_id}", response_model=NoticeOut)
+def get_notice(
+    notice_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> NoticeOut:
+    notice = db.get(Notice, notice_id)
+    if notice is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Notice not found")
+    if (
+        current_user.role not in (UserRole.management, UserRole.admin)
+        and not is_user_targeted(current_user, notice.target)
+    ):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to view this notice")
+    is_read = (
+        db.scalar(
+            select(NoticeRead.id).where(
+                NoticeRead.notice_id == notice_id,
+                NoticeRead.user_id == current_user.id,
+            )
+        )
+        is not None
+    )
+    return NoticeOut(
+        id=notice.id,
+        title=notice.title,
+        body=notice.body,
+        category=notice.category,
+        priority=notice.priority,
+        author_id=notice.author_id,
+        author_role=notice.author_role,
+        target=notice.target,
+        created_at=notice.created_at,
+        is_read=is_read,
+    )
 
 
 @router.post("/api/notices", response_model=NoticeOut, status_code=status.HTTP_201_CREATED)
@@ -346,6 +560,15 @@ def mark_notice_read(
     if notice is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Notice not found")
 
+    if (
+        current_user.role not in (UserRole.management, UserRole.admin)
+        and not is_user_targeted(current_user, notice.target)
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized to mark this notice as read",
+        )
+
     existing = db.scalar(
         select(NoticeRead).where(
             NoticeRead.notice_id == notice_id,
@@ -402,6 +625,24 @@ def list_notifications(
     return [NotificationOut.model_validate(n) for n in notifs]
 
 
+@router.post("/api/notifications/read-all", response_model=MarkAllReadOut)
+def mark_all_notifications_read(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> MarkAllReadOut:
+    unread = db.scalars(
+        select(Notification).where(
+            Notification.user_id == current_user.id,
+            Notification.is_read.is_(False),
+        )
+    ).all()
+    for n in unread:
+        n.is_read = True
+    if unread:
+        db.commit()
+    return MarkAllReadOut(updated=len(unread), unread_count=0)
+
+
 @router.post("/api/notifications/{notif_id}/read")
 def mark_notification_read(
     notif_id: str,
@@ -436,33 +677,39 @@ def list_assignments(
     db: Session = Depends(get_db),
 ) -> list[AssignmentOut]:
     courses = {c.id: c for c in db.scalars(select(Course)).all()}
+    users = {u.id: u for u in db.scalars(select(User)).all()}
     if current_user.role == UserRole.faculty:
         items = db.scalars(
-            select(Assignment).where(Assignment.faculty_id == current_user.id)
+            select(Assignment)
+            .where(Assignment.faculty_id == current_user.id)
+            .order_by(Assignment.deadline.asc())
         ).all()
     else:
-        sec = resolve_student_section(current_user) or "CSE-3A"
+        sec = resolve_student_section(current_user)
+        if not sec:
+            return []
         sec_course_ids = set(
             db.scalars(
                 select(TimetableEntry.course_id).where(TimetableEntry.section == sec)
             ).all()
         )
+        if not sec_course_ids:
+            return []
         items = db.scalars(
-            select(Assignment).where(Assignment.course_id.in_(sec_course_ids))
+            select(Assignment)
+            .where(Assignment.course_id.in_(sec_course_ids))
+            .order_by(Assignment.deadline.asc())
         ).all()
 
+    completions = {
+        comp.assignment_id: comp
+        for comp in db.scalars(
+            select(AssignmentCompletion).where(AssignmentCompletion.student_id == current_user.id)
+        ).all()
+    }
+    now = datetime.now(timezone.utc)
     return [
-        AssignmentOut(
-            id=a.id,
-            course_id=a.course_id,
-            course_code=courses[a.course_id].code if a.course_id in courses else a.course_id,
-            course_name=courses[a.course_id].name if a.course_id in courses else a.course_id,
-            faculty_id=a.faculty_id,
-            title=a.title,
-            description=a.description,
-            deadline=a.deadline,
-            created_at=a.created_at,
-        )
+        _build_assignment_out(a, courses, users, completions.get(a.id), now)
         for a in items
     ]
 
@@ -487,14 +734,122 @@ def create_assignment(
     db.add(assignment)
     db.commit()
     db.refresh(assignment)
-    return AssignmentOut(
-        id=assignment.id,
-        course_id=assignment.course_id,
-        course_code=course.code,
-        course_name=course.name,
-        faculty_id=assignment.faculty_id,
-        title=assignment.title,
-        description=assignment.description,
-        deadline=assignment.deadline,
-        created_at=assignment.created_at,
+    return _build_assignment_out(
+        assignment,
+        {course.id: course},
+        {current_user.id: current_user},
+        None,
+        datetime.now(timezone.utc),
+    )
+
+
+@router.put("/api/assignments/{assignment_id}", response_model=AssignmentOut)
+def update_assignment(
+    assignment_id: str,
+    payload: AssignmentUpdateRequest,
+    current_user: User = Depends(require_role(UserRole.faculty)),
+    db: Session = Depends(get_db),
+) -> AssignmentOut:
+    assignment = db.get(Assignment, assignment_id)
+    if assignment is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Assignment not found")
+    if assignment.faculty_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to modify this assignment")
+
+    updates = payload.model_dump(exclude_unset=True)
+    deadline_changed = "deadline" in updates and updates["deadline"] != assignment.deadline
+    for field, value in updates.items():
+        if value is not None:
+            setattr(assignment, field, value)
+
+    if deadline_changed:
+        sections = set(
+            db.scalars(
+                select(TimetableEntry.section).where(TimetableEntry.course_id == assignment.course_id)
+            ).all()
+        )
+        student_ids: list[str] = []
+        for sec in sections:
+            student_ids.extend(s.id for s in get_section_students(db, sec))
+        course = db.get(Course, assignment.course_id)
+        if student_ids:
+            notify_users(
+                db,
+                student_ids,
+                notif_type="assignment_updated",
+                title=f"Deadline Updated: {course.code if course else assignment.course_id}",
+                body=f"Assignment '{assignment.title}' deadline updated to {assignment.deadline.isoformat()}.",
+                related_id=assignment.id,
+            )
+
+    db.commit()
+    db.refresh(assignment)
+    course = db.get(Course, assignment.course_id)
+    courses = {course.id: course} if course else {}
+    return _build_assignment_out(
+        assignment,
+        courses,
+        {current_user.id: current_user},
+        None,
+        datetime.now(timezone.utc),
+    )
+
+
+@router.post("/api/assignments/{assignment_id}/completion", response_model=AssignmentOut)
+def set_assignment_completion(
+    assignment_id: str,
+    payload: AssignmentCompletionRequest,
+    current_user: User = Depends(require_role(UserRole.student)),
+    db: Session = Depends(get_db),
+) -> AssignmentOut:
+    assignment = db.get(Assignment, assignment_id)
+    if assignment is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Assignment not found")
+
+    sec = resolve_student_section(current_user)
+    sec_course_ids = (
+        set(
+            db.scalars(
+                select(TimetableEntry.course_id).where(TimetableEntry.section == sec)
+            ).all()
+        )
+        if sec
+        else set()
+    )
+    if assignment.course_id not in sec_course_ids:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not authorized to access this assignment",
+        )
+
+    existing = db.scalar(
+        select(AssignmentCompletion).where(
+            AssignmentCompletion.assignment_id == assignment_id,
+            AssignmentCompletion.student_id == current_user.id,
+        )
+    )
+    if payload.completed:
+        if existing is None:
+            existing = AssignmentCompletion(
+                assignment_id=assignment_id,
+                student_id=current_user.id,
+                completed_at=datetime.now(timezone.utc),
+            )
+            db.add(existing)
+            db.commit()
+            db.refresh(existing)
+    else:
+        if existing is not None:
+            db.delete(existing)
+            db.commit()
+            existing = None
+
+    course = db.get(Course, assignment.course_id)
+    faculty = db.get(User, assignment.faculty_id)
+    return _build_assignment_out(
+        assignment,
+        {course.id: course} if course else {},
+        {faculty.id: faculty} if faculty else {},
+        existing,
+        datetime.now(timezone.utc),
     )

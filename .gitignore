@@ -33,6 +33,7 @@ build/
 backend/.model_cache/
 .model_cache/
 backend/data/
+backend/storage/
 
 # IDE / OS
 .vscode/

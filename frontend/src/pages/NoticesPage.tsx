@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, Megaphone, X } from "lucide-react";
 
@@ -6,9 +7,11 @@ import { AppShell } from "../components/layout/AppShell";
 import { Badge, Button, Card, EmptyState, ListenButton } from "../components/ui";
 import { api, ApiError } from "../services/api";
 import type { NoticeItem } from "../types/academics";
+import { formatDateTime, isSameLocalDay } from "../utils/date";
 
 export function NoticesPage() {
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
   const [notices, setNotices] = useState<NoticeItem[]>([]);
   const [categoryFilter, setCategoryFilter] = useState("__all__");
   const [loading, setLoading] = useState(true);
@@ -44,15 +47,21 @@ export function NoticesPage() {
     const list =
       categoryFilter === "__all__"
         ? notices
-        : notices.filter((n) => n.category === categoryFilter);
+        : categoryFilter === "__today__"
+          ? notices.filter((n) => isSameLocalDay(n.created_at))
+          : notices.filter((n) => n.category === categoryFilter);
     // Pin emergency notices at top, preserving chronological order within group
     return [...list].sort((a, b) => {
-      if (a.priority === b.priority) return 0;
+      if (a.priority === b.priority) {
+        return (
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        );
+      }
       return a.priority === "emergency" ? -1 : 1;
     });
   }, [notices, categoryFilter]);
 
-  const openNotice = async (notice: NoticeItem) => {
+  const openNotice = useCallback(async (notice: NoticeItem) => {
     setSelectedNotice(notice);
     if (!notice.is_read) {
       try {
@@ -65,7 +74,17 @@ export function NoticesPage() {
         // Keep modal open even if receipt mark fails
       }
     }
-  };
+  }, []);
+
+  // Auto-open notice when deep-linked via /student/notices?notice=<id>
+  useEffect(() => {
+    const noticeId = searchParams.get("notice");
+    if (!noticeId || notices.length === 0) return;
+    const match = notices.find((n) => n.id === noticeId);
+    if (match) {
+      void openNotice(match);
+    }
+  }, [searchParams, notices, openNotice]);
 
   return (
     <AppShell title={t("routes.notices.title")}>
@@ -86,6 +105,17 @@ export function NoticesPage() {
             }`}
           >
             {t("notices.allCategories")}
+          </button>
+          <button
+            type="button"
+            onClick={() => setCategoryFilter("__today__")}
+            className={`rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer ${
+              categoryFilter === "__today__"
+                ? "border-[#0B1F3A] bg-[#0B1F3A] text-white"
+                : "border-[#0B1F3A]/15 bg-white text-[#0B1F3A]"
+            }`}
+          >
+            {t("notices.todayOnly")}
           </button>
           {categories.map((cat) => (
             <button
@@ -178,6 +208,9 @@ export function NoticesPage() {
                   <p className="mt-2 line-clamp-2 text-sm text-[#334155]">
                     {n.body}
                   </p>
+                  <p className="mt-2 text-xs text-[#64748B]">
+                    {formatDateTime(n.created_at)}
+                  </p>
                 </button>
               );
             })}
@@ -238,6 +271,7 @@ export function NoticesPage() {
               <span>
                 {t("notices.targetLabel", { target: selectedNotice.target })}
               </span>
+              <span>{formatDateTime(selectedNotice.created_at)}</span>
             </div>
           </Card>
         </div>

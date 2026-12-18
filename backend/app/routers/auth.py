@@ -8,8 +8,15 @@ from app.core.rate_limit import limiter
 from app.core.security import create_access_token, get_current_user, verify_password
 from app.models.user import AuditLog, User
 from app.schemas.auth import LoginRequest, LoginResponse, UserProfile
+from app.services.academics import resolve_student_section
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+
+
+def _to_user_profile(user: User) -> UserProfile:
+    profile = UserProfile.model_validate(user)
+    profile.full_section = resolve_student_section(user)
+    return profile
 
 
 def _login_limit() -> str:
@@ -37,9 +44,9 @@ def login(request: Request, payload: LoginRequest, db: Session = Depends(get_db)
     token = create_access_token(user.id, user.role)
     db.add(AuditLog(user_id=user.id, action="login_success", detail=f"Role {user.role.value}"))
     db.commit()
-    return LoginResponse(access_token=token, user=UserProfile.model_validate(user))
+    return LoginResponse(access_token=token, user=_to_user_profile(user))
 
 
 @router.get("/me", response_model=UserProfile)
 def me(current_user: User = Depends(get_current_user)) -> UserProfile:
-    return UserProfile.model_validate(current_user)
+    return _to_user_profile(current_user)
