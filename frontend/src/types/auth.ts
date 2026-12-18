@@ -1,0 +1,22 @@
+export type UserRole = "student" | "faculty" | "management" | "admin";
+
+export interface UserProfile {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  department?: string | null;
+  section?: string | null;
+}
+
+export interface LoginResponse {
+  access_token: string;
+  token_type: string;
+  user: UserProfile;
+}
+
+export function getRoleLandingPath(role: UserRole): string {
+  if (role === "student") return "/student";
+  if (role === "faculty") return "/faculty";
+  return "/management";
+}

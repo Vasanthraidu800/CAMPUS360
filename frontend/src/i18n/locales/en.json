@@ -1,0 +1,200 @@
+{
+  "brand": {
+    "name": "Campus360",
+    "tagline": "Smart Campus Portal"
+  },
+  "lang": {
+    "label": "Language",
+    "en": "English",
+    "te": "తెలుగు",
+    "hi": "हिन्दी"
+  },
+  "roles": {
+    "student": "Student",
+    "faculty": "Faculty",
+    "management": "Management",
+    "admin": "Admin"
+  },
+  "nav": {
+    "studentHome": "Student Hub",
+    "facultyHome": "Faculty Desk",
+    "managementHome": "Operations",
+    "assistant": "AI Assistant",
+    "services": "Services",
+    "navigation": "Campus Map",
+    "attendance": "Attendance",
+    "timetable": "Timetable",
+    "notices": "Notices",
+    "manageNotices": "Publish Notices",
+    "audit": "Audit Logs",
+    "menu": "Menu",
+    "closeMenu": "Close menu"
+  },
+  "topbar": {
+    "notifications": "Notifications",
+    "unreadCount": "{{count}} unread",
+    "logout": "Sign out",
+    "signedInAs": "Signed in as {{name}}"
+  },
+  "login": {
+    "title": "Welcome back",
+    "subtitle": "Sign in to access your campus workspace, indoor navigation, and academic records.",
+    "emailLabel": "University Email",
+    "emailPlaceholder": "you@campus360.edu",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "submit": "Sign in",
+    "signingIn": "Signing in...",
+    "quickFillTitle": "Demo Accounts",
+    "quickFillHint": "Select a role to fill demo credentials:",
+    "invalidCredentials": "Invalid email or password",
+    "networkError": "Unable to reach the server. Please verify the backend is running."
+  },
+  "routes": {
+    "student": {
+      "title": "Student Hub",
+      "subtitle": "Your daily classes, attendance status, and campus alerts at a glance.",
+      "card1Title": "Today's Schedule",
+      "card1Desc": "CSE-3A classes, rooms, and live status updates.",
+      "card2Title": "Attendance Health",
+      "card2Desc": "Subject-wise percentages and 75% eligibility tracking.",
+      "card3Title": "Recent Notices",
+      "card3Desc": "Circulars, emergency advisories, and unread alerts."
+    },
+    "assistant": {
+      "title": "Grounded AI Assistant",
+      "subtitle": "Ask questions backed by official university circulars and office records.",
+      "card1Title": "Circular Q&A",
+      "card1Desc": "Search campus rules, fees, and exam policies with inline citations.",
+      "card2Title": "Office Routing",
+      "card2Desc": "Jump directly from an answer to indoor turn-by-turn directions."
+    },
+    "services": {
+      "title": "Campus Services",
+      "subtitle": "Browse administrative procedures, required documents, fees, and office contacts.",
+      "card1Title": "Service Directory",
+      "card1Desc": "Certificates, transport passes, library cards, and scholarships.",
+      "card2Title": "Office Locations",
+      "card2Desc": "Timings, room numbers, and point-of-contact details."
+    },
+    "navigation": {
+      "title": "Indoor Campus Map",
+      "subtitle": "Step-by-step routing across Admin Block and Academic Block with accessible lift paths.",
+      "card1Title": "QR Starting Point",
+      "card1Desc": "Scan or select your current entrance or corridor anchor.",
+      "card2Title": "Accessible Routing",
+      "card2Desc": "Shortest paths with lift and ramp options between floors."
+    },
+    "attendance": {
+      "title": "Attendance Tracker",
+      "subtitle": "Monitor subject percentages, 75% targets, and safe-skip buffers.",
+      "card1Title": "Overall Standing",
+      "card1Desc": "Combined attendance across all registered courses.",
+      "card2Title": "Course Breakdown",
+      "card2Desc": "Classes needed to reach 75% or safe skips remaining."
+    },
+    "timetable": {
+      "title": "Weekly Timetable",
+      "subtitle": "Monday to Saturday schedule with real-time room change alerts.",
+      "card1Title": "Class Grid",
+      "card1Desc": "Session timings, faculty assignments, and building rooms.",
+      "card2Title": "Room Navigation",
+      "card2Desc": "Open indoor directions to any classroom node."
+    },
+    "notices": {
+      "title": "Campus Notices",
+      "subtitle": "Official announcements, department circulars, and emergency broadcasts.",
+      "card1Title": "All Advisories",
+      "card1Desc": "Filter by priority and mark notices as read."
+    },
+    "faculty": {
+      "title": "Faculty Desk",
+      "subtitle": "Manage class attendance, timetable adjustments, and course assignments.",
+      "card1Title": "Bulk Attendance",
+      "card1Desc": "Mark attendance for section CSE-3A in a single pass.",
+      "card2Title": "Schedule & Assignments",
+      "card2Desc": "Reschedule rooms or publish new coursework deadlines."
+    },
+    "management": {
+      "title": "Campus Operations",
+      "subtitle": "Coordinate circular ingestion, campus notices, and section attendance.",
+      "card1Title": "Knowledge Base",
+      "card1Desc": "Manage circulars indexed into the assistant knowledge store.",
+      "card2Title": "Broadcast Controls",
+      "card2Desc": "Publish normal or emergency notices and inspect read receipts."
+    },
+    "managementNotices": {
+      "title": "Publish Notices",
+      "subtitle": "Create targeted campus notices and review read receipts.",
+      "card1Title": "Notice Composer",
+      "card1Desc": "Send announcements to all users, departments, or sections.",
+      "card2Title": "Read Receipts",
+      "card2Desc": "Track acknowledgement percentage across targeted recipients."
+    },
+    "audit": {
+      "title": "System Audit Logs",
+      "subtitle": "Inspect authentication events, timetable updates, and administrative actions.",
+      "card1Title": "Activity Stream",
+      "card1Desc": "Chronological record of user actions and system changes."
+    }
+  },
+  "common": {
+    "loading": "Loading workspace...",
+    "emptyTitle": "No items found",
+    "emptyDescription": "There are currently no records to display here.",
+    "dismiss": "Dismiss",
+    "close": "Close",
+    "retry": "Retry"
+  },
+  "assistant": {
+    "welcomeTitle": "Ask Campus360 Assistant",
+    "welcomeSubtitle": "Get grounded answers from official circulars, rules, and office schedules.",
+    "clearChat": "Clear chat",
+    "inputLabel": "Ask a campus question",
+    "inputPlaceholder": "Ask about bonafide certificates, exam dates, fees, or hostel rules...",
+    "send": "Send",
+    "typing": "Searching circulars and preparing answer...",
+    "confidence": "Confidence {{pct}}%",
+    "latency": "{{ms}} ms",
+    "citationsLabel": "Sources",
+    "officeLabel": "Concerned Office",
+    "navigateThere": "Navigate there",
+    "abstainedTitle": "Insufficient Circular Grounding",
+    "docModalTitle": "Source Document",
+    "docSource": "Source",
+    "docDate": "Date",
+    "docCategory": "Category",
+    "docLoading": "Loading document...",
+    "docError": "Could not load document details.",
+    "askError": "Failed to get response. Please try again.",
+    "suggestedLabel": "Suggested questions",
+    "suggestions": {
+      "bonafide": "How do I get a Bonafide Certificate?",
+      "exams": "What are the end-semester exam session timings?",
+      "fees": "What is the semester tuition fee deadline?",
+      "scholarship": "What documents are needed for a scholarship application?",
+      "hostel": "What are the hostel curfew rules and allotment process?",
+      "attendance": "What is the minimum attendance policy?"
+    }
+  },
+  "services": {
+    "searchLabel": "Search campus services",
+    "searchPlaceholder": "Search by service name, document, or category...",
+    "allCategories": "All",
+    "feeLabel": "Fee",
+    "timeLabel": "Processing",
+    "officeLabel": "Office",
+    "emptyTitle": "No matching services",
+    "emptyDescription": "Try adjusting your search query or clearing the category filter.",
+    "loadError": "Could not load campus services.",
+    "detailLoading": "Loading service details...",
+    "detailError": "Could not load service details.",
+    "requiredDocs": "Required Documents",
+    "procedureSteps": "Procedure Steps",
+    "officeInfo": "Office Details",
+    "timings": "Timings",
+    "contact": "Contact",
+    "room": "Room",
+    "navigateToOffice": "Navigate to Office"
+  }
+}
