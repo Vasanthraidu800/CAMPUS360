@@ -546,7 +546,7 @@
     "targetAll": "All Users (all)",
     "targetSection": "Section CSE-3A (section:CSE-3A)",
     "targetDept": "CSE Department (department:CSE)",
-    "emergencyToggle": "Emergency Priority (pushes immediate alert notifications)",
+    "emergencyToggle": "Emergency Priority (sends in-app alert notifications)",
     "confirmEmergency": "Send this as an EMERGENCY notice to all targeted users?",
     "publishBtn": "Publish Notice",
     "publishedSuccess": "Notice published.",

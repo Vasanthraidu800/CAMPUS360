@@ -546,7 +546,7 @@
     "targetAll": "అందరూ (all)",
     "targetSection": "విభాగం CSE-3A (section:CSE-3A)",
     "targetDept": "CSE విభాగం (department:CSE)",
-    "emergencyToggle": "అత్యవసర ప్రాధాన్యత (తక్షణ హెచ్చరికలు పంపుతుంది)",
+    "emergencyToggle": "అత్యవసర ప్రాధాన్యత (యాప్‌లో హెచ్చరికలు పంపుతుంది)",
     "confirmEmergency": "దీనిని అందరికీ అత్యవసర ప్రకటనగా పంపాలా?",
     "publishBtn": "ప్రకటన ప్రచురించండి",
     "publishedSuccess": "ప్రకటన ప్రచురించబడింది.",

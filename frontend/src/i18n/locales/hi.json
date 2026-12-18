@@ -546,7 +546,7 @@
     "targetAll": "सभी उपयोगकर्ता (all)",
     "targetSection": "अनुभाग CSE-3A (section:CSE-3A)",
     "targetDept": "CSE विभाग (department:CSE)",
-    "emergencyToggle": "आपातकालीन प्राथमिकता (तत्काल अलर्ट भेजता है)",
+    "emergencyToggle": "आपातकालीन प्राथमिकता (ऐप में अलर्ट भेजता है)",
     "confirmEmergency": "क्या इसे सभी लक्षित उपयोगकर्ताओं को आपातकालीन सूचना के रूप में भेजें?",
     "publishBtn": "सूचना प्रकाशित करें",
     "publishedSuccess": "सूचना प्रकाशित हुई।",

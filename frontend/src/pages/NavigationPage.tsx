@@ -123,6 +123,16 @@ export function NavigationPage() {
     void loadGraphData();
   }, [loadGraphData]);
 
+  const [autoRouted, setAutoRouted] = useState(false);
+  useEffect(() => {
+    // Navigate-there deep link: auto-compute route once graph + destination are ready
+    if (!autoRouted && !initialLoading && searchParams.get("destination") && sourceId && destinationId) {
+      setAutoRouted(true);
+      void computeRoute();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoRouted, initialLoading, destinationId]);
+
   // All nodes & edges across loaded buildings
   const allNodes = useMemo(() => {
     const map = new Map<string, NavNode>();
