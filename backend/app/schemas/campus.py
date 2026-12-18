@@ -72,6 +72,8 @@ class DocumentListOut(BaseModel):
     office_id: str | None = None
     status: DocumentStatus
     created_at: datetime
+    chunk_count: int = 0
+    indexed: bool = False
 
 
 class DocumentDetailOut(DocumentListOut):

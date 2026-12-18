@@ -10,6 +10,8 @@ from app.core.config import settings
 from app.core.db import SessionLocal, check_db_health, init_db
 from app.core.rate_limit import limiter
 from app.routers import admin, auth, documents, services
+from app.services.faiss_store import faiss_store
+from app.services.ingestion import ingest_all_documents
 from app.services.seed import seed_demo_users
 from app.services.seed_campus import seed_campus_data
 
@@ -22,6 +24,8 @@ async def lifespan(_: FastAPI):
         try:
             seed_demo_users(db)
             seed_campus_data(db)
+            faiss_store.load_or_rebuild(db)
+            ingest_all_documents(db)
         finally:
             db.close()
     yield
