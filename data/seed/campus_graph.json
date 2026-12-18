@@ -1,0 +1,110 @@
+{
+  "buildings": [
+    {
+      "id": "admin-block",
+      "name": "Admin Block",
+      "floors": ["G1", "F1"]
+    },
+    {
+      "id": "academic-block",
+      "name": "Academic Block",
+      "floors": ["G1", "F1", "F2", "F3"]
+    }
+  ],
+  "qr_codes": {
+    "QR-ADMIN-ENTRANCE": "admin-entrance-g1",
+    "QR-ACADEMIC-ENTRANCE": "academic-entrance-g1",
+    "QR-LIBRARY": "central-library-201",
+    "QR-EXAM-CELL": "exam-cell-102",
+    "QR-HOSTEL-OFFICE": "hostel-office-104",
+    "QR-ACCOUNTS": "accounts-office-103",
+    "QR-PLACEMENT": "placement-cell-301"
+  },
+  "nodes": [
+    {"id": "admin-entrance-g1", "name": "Admin Block Main Entrance", "building": "Admin Block", "floor": "G1", "x": 50, "y": 92, "type": "entrance"},
+    {"id": "admin-ramp-g1", "name": "Admin Block Accessible Ramp", "building": "Admin Block", "floor": "G1", "x": 38, "y": 84, "type": "ramp"},
+    {"id": "admin-lobby-g1", "name": "Admin Block Ground Lobby", "building": "Admin Block", "floor": "G1", "x": 50, "y": 72, "type": "junction"},
+    {"id": "admin-lift-g1", "name": "Admin Block Lift (G1)", "building": "Admin Block", "floor": "G1", "x": 28, "y": 58, "type": "lift"},
+    {"id": "admin-stairs-g1", "name": "Admin Block Stairs (G1)", "building": "Admin Block", "floor": "G1", "x": 72, "y": 58, "type": "stairs"},
+    {"id": "accounts-office-103", "name": "Accounts & Fees Office", "building": "Admin Block", "floor": "G1", "x": 20, "y": 35, "type": "office"},
+    {"id": "hostel-office-104", "name": "Hostel Office", "building": "Admin Block", "floor": "G1", "x": 50, "y": 25, "type": "office"},
+    {"id": "transport-office-105", "name": "Transport Office", "building": "Admin Block", "floor": "G1", "x": 80, "y": 35, "type": "office"},
+
+    {"id": "admin-lift-f1", "name": "Admin Block Lift (F1)", "building": "Admin Block", "floor": "F1", "x": 28, "y": 58, "type": "lift"},
+    {"id": "admin-stairs-f1", "name": "Admin Block Stairs (F1)", "building": "Admin Block", "floor": "F1", "x": 72, "y": 58, "type": "stairs"},
+    {"id": "admin-corridor-f1", "name": "Admin Block F1 Central Corridor", "building": "Admin Block", "floor": "F1", "x": 50, "y": 58, "type": "junction"},
+    {"id": "principal-office-100", "name": "Principal's Office", "building": "Admin Block", "floor": "F1", "x": 18, "y": 25, "type": "office"},
+    {"id": "admin-office-101", "name": "Academic Office", "building": "Admin Block", "floor": "F1", "x": 42, "y": 25, "type": "office"},
+    {"id": "exam-cell-102", "name": "Examination Cell", "building": "Admin Block", "floor": "F1", "x": 65, "y": 25, "type": "office"},
+    {"id": "student-affairs-106", "name": "Student Affairs Office", "building": "Admin Block", "floor": "F1", "x": 85, "y": 32, "type": "office"},
+
+    {"id": "academic-entrance-g1", "name": "Academic Block Main Entrance", "building": "Academic Block", "floor": "G1", "x": 50, "y": 92, "type": "entrance"},
+    {"id": "academic-ramp-g1", "name": "Academic Block Accessible Ramp", "building": "Academic Block", "floor": "G1", "x": 38, "y": 84, "type": "ramp"},
+    {"id": "academic-lobby-g1", "name": "Academic Block Ground Lobby", "building": "Academic Block", "floor": "G1", "x": 50, "y": 70, "type": "junction"},
+    {"id": "academic-lift-g1", "name": "Academic Block Lift (G1)", "building": "Academic Block", "floor": "G1", "x": 28, "y": 52, "type": "lift"},
+    {"id": "academic-stairs-g1", "name": "Academic Block Stairs (G1)", "building": "Academic Block", "floor": "G1", "x": 72, "y": 52, "type": "stairs"},
+
+    {"id": "academic-lift-f1", "name": "Academic Block Lift (F1)", "building": "Academic Block", "floor": "F1", "x": 28, "y": 52, "type": "lift"},
+    {"id": "academic-stairs-f1", "name": "Academic Block Stairs (F1)", "building": "Academic Block", "floor": "F1", "x": 72, "y": 52, "type": "stairs"},
+    {"id": "academic-corridor-f1", "name": "Academic Block F1 Landing", "building": "Academic Block", "floor": "F1", "x": 50, "y": 52, "type": "junction"},
+
+    {"id": "academic-lift-f2", "name": "Academic Block Lift (F2)", "building": "Academic Block", "floor": "F2", "x": 28, "y": 52, "type": "lift"},
+    {"id": "academic-stairs-f2", "name": "Academic Block Stairs (F2)", "building": "Academic Block", "floor": "F2", "x": 72, "y": 52, "type": "stairs"},
+    {"id": "academic-corridor-f2", "name": "Academic Block F2 Corridor", "building": "Academic Block", "floor": "F2", "x": 50, "y": 52, "type": "junction"},
+    {"id": "central-library-201", "name": "Central Library", "building": "Academic Block", "floor": "F2", "x": 25, "y": 24, "type": "office"},
+    {"id": "it-helpdesk-202", "name": "IT Helpdesk", "building": "Academic Block", "floor": "F2", "x": 75, "y": 24, "type": "office"},
+
+    {"id": "academic-lift-f3", "name": "Academic Block Lift (F3)", "building": "Academic Block", "floor": "F3", "x": 28, "y": 52, "type": "lift"},
+    {"id": "academic-stairs-f3", "name": "Academic Block Stairs (F3)", "building": "Academic Block", "floor": "F3", "x": 72, "y": 52, "type": "stairs"},
+    {"id": "academic-corridor-f3", "name": "Academic Block F3 Corridor", "building": "Academic Block", "floor": "F3", "x": 50, "y": 52, "type": "junction"},
+    {"id": "placement-cell-301", "name": "Training & Placement Cell", "building": "Academic Block", "floor": "F3", "x": 50, "y": 22, "type": "office"}
+  ],
+  "edges": [
+    {"from": "admin-entrance-g1", "to": "admin-lobby-g1", "distance_m": 10, "accessible": true, "kind": "corridor", "instruction": "Enter Admin Block and walk straight to the Ground Lobby"},
+    {"from": "admin-entrance-g1", "to": "admin-ramp-g1", "distance_m": 8, "accessible": true, "kind": "ramp", "instruction": "Take the accessible ramp at Admin Block entrance"},
+    {"from": "admin-ramp-g1", "to": "admin-lobby-g1", "distance_m": 8, "accessible": true, "kind": "corridor", "instruction": "Continue from the ramp into Admin Block Ground Lobby"},
+    {"from": "admin-lobby-g1", "to": "admin-lift-g1", "distance_m": 12, "accessible": true, "kind": "corridor", "instruction": "Walk left to Admin Block Lift Lobby"},
+    {"from": "admin-lobby-g1", "to": "admin-stairs-g1", "distance_m": 12, "accessible": true, "kind": "corridor", "instruction": "Walk right to Admin Block Staircase"},
+    {"from": "admin-lobby-g1", "to": "accounts-office-103", "distance_m": 18, "accessible": true, "kind": "corridor", "instruction": "Turn left and walk to Accounts & Fees Office (Room 103)"},
+    {"from": "admin-lobby-g1", "to": "hostel-office-104", "distance_m": 20, "accessible": true, "kind": "corridor", "instruction": "Walk straight ahead to Hostel Office (Room 104)"},
+    {"from": "admin-lobby-g1", "to": "transport-office-105", "distance_m": 18, "accessible": true, "kind": "corridor", "instruction": "Turn right and walk to Transport Office (Room 105)"},
+
+    {"from": "admin-lift-g1", "to": "admin-lift-f1", "distance_m": 5, "accessible": true, "kind": "lift", "instruction": "Take the Admin Block lift to Floor F1"},
+    {"from": "admin-stairs-g1", "to": "admin-stairs-f1", "distance_m": 8, "accessible": false, "kind": "stairs", "instruction": "Take the Admin Block stairs to Floor F1"},
+
+    {"from": "admin-lift-f1", "to": "admin-corridor-f1", "distance_m": 10, "accessible": true, "kind": "corridor", "instruction": "Exit lift and walk to Admin Block F1 Central Corridor"},
+    {"from": "admin-stairs-f1", "to": "admin-corridor-f1", "distance_m": 10, "accessible": true, "kind": "corridor", "instruction": "Exit stairs and walk to Admin Block F1 Central Corridor"},
+    {"from": "admin-corridor-f1", "to": "principal-office-100", "distance_m": 18, "accessible": true, "kind": "corridor", "instruction": "Turn left to Principal's Office (Room 100)"},
+    {"from": "admin-corridor-f1", "to": "admin-office-101", "distance_m": 14, "accessible": true, "kind": "corridor", "instruction": "Walk straight to Academic Office (Room 101)"},
+    {"from": "admin-corridor-f1", "to": "exam-cell-102", "distance_m": 15, "accessible": true, "kind": "corridor", "instruction": "Turn right to Examination Cell (Room 102)"},
+    {"from": "admin-corridor-f1", "to": "student-affairs-106", "distance_m": 20, "accessible": true, "kind": "corridor", "instruction": "Continue right to Student Affairs Office (Room 106)"},
+
+    {"from": "admin-entrance-g1", "to": "academic-entrance-g1", "distance_m": 45, "accessible": true, "kind": "outdoor", "instruction": "Exit Admin Block and walk across the central courtyard to Academic Block Main Entrance"},
+
+    {"from": "academic-entrance-g1", "to": "academic-lobby-g1", "distance_m": 10, "accessible": true, "kind": "corridor", "instruction": "Enter Academic Block and walk straight to the Ground Lobby"},
+    {"from": "academic-entrance-g1", "to": "academic-ramp-g1", "distance_m": 8, "accessible": true, "kind": "ramp", "instruction": "Take the accessible ramp at Academic Block entrance"},
+    {"from": "academic-ramp-g1", "to": "academic-lobby-g1", "distance_m": 8, "accessible": true, "kind": "corridor", "instruction": "Continue from the ramp into Academic Block Ground Lobby"},
+    {"from": "academic-lobby-g1", "to": "academic-lift-g1", "distance_m": 12, "accessible": true, "kind": "corridor", "instruction": "Walk left to Academic Block Lift Lobby"},
+    {"from": "academic-lobby-g1", "to": "academic-stairs-g1", "distance_m": 12, "accessible": true, "kind": "corridor", "instruction": "Walk right to Academic Block Staircase"},
+
+    {"from": "academic-lift-g1", "to": "academic-lift-f1", "distance_m": 5, "accessible": true, "kind": "lift", "instruction": "Take the Academic Block lift to Floor F1"},
+    {"from": "academic-lift-f1", "to": "academic-lift-f2", "distance_m": 5, "accessible": true, "kind": "lift", "instruction": "Take the Academic Block lift to Floor F2"},
+    {"from": "academic-lift-f2", "to": "academic-lift-f3", "distance_m": 5, "accessible": true, "kind": "lift", "instruction": "Take the Academic Block lift to Floor F3"},
+
+    {"from": "academic-stairs-g1", "to": "academic-stairs-f1", "distance_m": 8, "accessible": false, "kind": "stairs", "instruction": "Take the Academic Block stairs to Floor F1"},
+    {"from": "academic-stairs-f1", "to": "academic-stairs-f2", "distance_m": 8, "accessible": false, "kind": "stairs", "instruction": "Take the Academic Block stairs to Floor F2"},
+    {"from": "academic-stairs-f2", "to": "academic-stairs-f3", "distance_m": 8, "accessible": false, "kind": "stairs", "instruction": "Take the Academic Block stairs to Floor F3"},
+
+    {"from": "academic-lift-f1", "to": "academic-corridor-f1", "distance_m": 10, "accessible": true, "kind": "corridor", "instruction": "Exit lift to Academic Block F1 Landing"},
+    {"from": "academic-stairs-f1", "to": "academic-corridor-f1", "distance_m": 10, "accessible": true, "kind": "corridor", "instruction": "Exit stairs to Academic Block F1 Landing"},
+
+    {"from": "academic-lift-f2", "to": "academic-corridor-f2", "distance_m": 10, "accessible": true, "kind": "corridor", "instruction": "Exit lift to Academic Block F2 Corridor"},
+    {"from": "academic-stairs-f2", "to": "academic-corridor-f2", "distance_m": 10, "accessible": true, "kind": "corridor", "instruction": "Exit stairs to Academic Block F2 Corridor"},
+    {"from": "academic-corridor-f2", "to": "central-library-201", "distance_m": 16, "accessible": true, "kind": "corridor", "instruction": "Turn left to Central Library (Room 201)"},
+    {"from": "academic-corridor-f2", "to": "it-helpdesk-202", "distance_m": 16, "accessible": true, "kind": "corridor", "instruction": "Turn right to IT Helpdesk (Room 202)"},
+
+    {"from": "academic-lift-f3", "to": "academic-corridor-f3", "distance_m": 10, "accessible": true, "kind": "corridor", "instruction": "Exit lift to Academic Block F3 Corridor"},
+    {"from": "academic-stairs-f3", "to": "academic-corridor-f3", "distance_m": 10, "accessible": true, "kind": "corridor", "instruction": "Exit stairs to Academic Block F3 Corridor"},
+    {"from": "academic-corridor-f3", "to": "placement-cell-301", "distance_m": 14, "accessible": true, "kind": "corridor", "instruction": "Walk straight ahead to Training & Placement Cell (Room 301)"}
+  ]
+}
