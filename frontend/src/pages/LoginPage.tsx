@@ -55,7 +55,7 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-screen flex-col justify-between bg-[#F8F7F4] px-4 py-6 sm:px-6">
-      <div className="mx-auto flex w-full max-w-md items-center justify-between gap-3">
+      <header className="mx-auto flex w-full max-w-md items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0B1F3A] text-[#F59E0B]">
             <MapPin className="h-5 w-5" />
@@ -66,9 +66,9 @@ export function LoginPage() {
           </div>
         </div>
         <LanguageSwitcher />
-      </div>
+      </header>
 
-      <div className="mx-auto my-8 w-full max-w-md">
+      <main className="mx-auto my-8 w-full max-w-md">
         <Card className="p-6 sm:p-8">
           <h1 className="text-2xl font-bold tracking-tight text-[#0B1F3A]">
             {t("login.title")}
@@ -139,7 +139,7 @@ export function LoginPage() {
             </div>
           </div>
         </Card>
-      </div>
+      </main>
 
       <div className="h-4" aria-hidden="true" />
     </div>

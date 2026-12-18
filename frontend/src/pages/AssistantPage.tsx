@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 
 import { AppShell } from "../components/layout/AppShell";
-import { Badge, Button, Card, Spinner, useToast } from "../components/ui";
+import { Badge, Button, Card, ListenButton, Spinner, useToast } from "../components/ui";
 import { api, ApiError } from "../services/api";
 import type { AskResponse, DocumentDetail } from "../types/assistant";
 
@@ -217,6 +217,7 @@ export function AssistantPage() {
                               {t("assistant.latency", { ms: res.latency_ms })}
                             </span>
                           </div>
+                          <ListenButton text={msg.text} />
                         </div>
 
                         {res.citations.length > 0 && (

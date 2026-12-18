@@ -282,6 +282,14 @@
       "Fri": "Friday",
       "Sat": "Saturday"
     },
+    "daysShort": {
+      "Mon": "Mon",
+      "Tue": "Tue",
+      "Wed": "Wed",
+      "Thu": "Thu",
+      "Fri": "Fri",
+      "Sat": "Sat"
+    },
     "todayBadge": "Today",
     "status": {
       "scheduled": "Scheduled",
@@ -413,5 +421,43 @@
     "emptyTitle": "No matching audit logs",
     "emptyDescription": "No recorded events match the current filter.",
     "loadError": "Could not load audit logs."
+  },
+  "tts": {
+    "listen": "Listen",
+    "stop": "Stop"
+  },
+  "a11y": {
+    "skipToContent": "Skip to main content",
+    "helpTour": "Open campus tour",
+    "floorSvgDesc": "Interactive indoor floor map for {{building}} floor {{floor}} showing rooms, lifts, stairs, and active route path."
+  },
+  "tour": {
+    "stepCounter": "Step {{current}} of {{total}}",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip",
+    "finish": "Done",
+    "steps": {
+      "welcome": {
+        "title": "Welcome to Campus360",
+        "body": "Your unified portal for university circulars, indoor navigation, attendance, and notices."
+      },
+      "askAi": {
+        "title": "Ask the Grounded AI Assistant",
+        "body": "Get cited answers from official campus circulars and jump directly to the concerned office."
+      },
+      "navigate": {
+        "title": "Indoor Campus Navigation",
+        "body": "Pick a QR anchor or entrance and toggle step-free accessible routing to use lifts and ramps."
+      },
+      "attendance": {
+        "title": "75% Attendance Tracking",
+        "body": "See exact classes needed to reach 75% or safe skips remaining per subject."
+      },
+      "languageTts": {
+        "title": "Multilingual & Voice Support",
+        "body": "Switch between English, Telugu, and Hindi anytime, and tap Listen to hear answers and alerts aloud."
+      }
+    }
   }
 }

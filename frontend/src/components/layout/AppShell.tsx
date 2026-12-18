@@ -9,6 +9,7 @@ import {
   CheckSquare,
   Compass,
   FileText,
+  HelpCircle,
   Home,
   LogOut,
   MapPin,
@@ -23,6 +24,7 @@ import { api } from "../../services/api";
 import type { NotificationItem } from "../../types/academics";
 import type { UserRole } from "../../types/auth";
 import { Badge, LanguageSwitcher, Spinner } from "../ui";
+import { OnboardingTour } from "../OnboardingTour";
 
 interface NavItem {
   to: string;
@@ -105,6 +107,7 @@ export function AppShell({ title, children }: AppShellProps) {
   const [notifsLoading, setNotifsLoading] = useState(false);
   const [notifsError, setNotifsError] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
 
   const role = user?.role ?? "student";
   const visibleItems = NAV_ITEMS.filter((item) => item.roles.includes(role));
@@ -131,6 +134,29 @@ export function AppShell({ title, children }: AppShellProps) {
       window.clearInterval(timer);
     };
   }, []);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    const key = `campus360_tour_${user.id}`;
+    try {
+      if (!localStorage.getItem(key)) {
+        setTourOpen(true);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [user?.id]);
+
+  const closeTour = () => {
+    setTourOpen(false);
+    if (user?.id) {
+      try {
+        localStorage.setItem(`campus360_tour_${user.id}`, "seen");
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  };
 
   const loadNotifications = async () => {
     setNotifsLoading(true);
@@ -178,6 +204,12 @@ export function AppShell({ title, children }: AppShellProps) {
 
   return (
     <div className="flex min-h-screen w-full bg-[#F8F7F4] text-[#0B1F3A] overflow-x-hidden">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[#0B1F3A] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:ring-2 focus:ring-[#F59E0B]"
+      >
+        {t("a11y.skipToContent")}
+      </a>
       {/* Desktop Ink Navy Sidebar */}
       <aside className="hidden md:flex md:w-64 md:shrink-0 md:flex-col bg-[#0B1F3A] text-white border-r border-white/10">
         <div className="flex items-center gap-3 px-5 py-5 border-b border-white/10">
@@ -308,7 +340,7 @@ export function AppShell({ title, children }: AppShellProps) {
               type="button"
               aria-label={t("nav.menu")}
               onClick={() => setMobileMenuOpen(true)}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#0B1F3A]/15 text-[#0B1F3A] md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#0B1F3A]/15 text-[#0B1F3A] md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -322,13 +354,22 @@ export function AppShell({ title, children }: AppShellProps) {
               <LanguageSwitcher />
             </div>
 
+            <button
+              type="button"
+              aria-label={t("a11y.helpTour")}
+              onClick={() => setTourOpen(true)}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#0B1F3A]/15 bg-[#F8F7F4] text-[#0B1F3A] hover:bg-[#0B1F3A]/5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+            >
+              <HelpCircle className="h-4 w-4" />
+            </button>
+
             <div className="relative">
               <button
                 type="button"
                 aria-expanded={notifOpen}
                 aria-label={`${t("topbar.notifications")} (${t("topbar.unreadCount", { count: unreadCount })})`}
                 onClick={toggleNotifications}
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#0B1F3A]/15 bg-[#F8F7F4] text-[#0B1F3A] hover:bg-[#0B1F3A]/5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+                className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#0B1F3A]/15 bg-[#F8F7F4] text-[#0B1F3A] hover:bg-[#0B1F3A]/5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
               >
                 <Bell className="h-4 w-4" />
                 {unreadCount > 0 && (
@@ -418,7 +459,7 @@ export function AppShell({ title, children }: AppShellProps) {
               type="button"
               aria-label={t("topbar.logout")}
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#0B1F3A]/15 px-2.5 py-1.5 text-xs font-medium text-[#0B1F3A] hover:bg-[#0B1F3A]/5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+              className="inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-xl border border-[#0B1F3A]/15 px-2.5 py-1.5 text-xs font-medium text-[#0B1F3A] hover:bg-[#0B1F3A]/5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
             >
               <LogOut className="h-4 w-4" />
               <span className="hidden lg:inline">{t("topbar.logout")}</span>
@@ -426,7 +467,7 @@ export function AppShell({ title, children }: AppShellProps) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6">
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6 focus:outline-none">
           {children}
         </main>
       </div>
@@ -434,7 +475,7 @@ export function AppShell({ title, children }: AppShellProps) {
       {/* Mobile Bottom Navigation (< 768px) */}
       <nav
         aria-label={t("nav.menu")}
-        className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-white/10 bg-[#0B1F3A] px-1 py-1.5 md:hidden"
+        className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-white/10 bg-[#0B1F3A] px-1 py-1 md:hidden"
       >
         {bottomNavItems.map((item) => {
           const Icon = item.icon;
@@ -444,7 +485,7 @@ export function AppShell({ title, children }: AppShellProps) {
               to={item.to}
               end={item.to === "/student" || item.to === "/faculty" || item.to === "/management"}
               className={({ isActive }) =>
-                `flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-lg px-1 py-1 text-[11px] font-medium ${
+                `flex min-h-10 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[11px] font-medium ${
                   isActive ? "text-[#F59E0B]" : "text-white/80"
                 }`
               }
@@ -455,6 +496,7 @@ export function AppShell({ title, children }: AppShellProps) {
           );
         })}
       </nav>
+      <OnboardingTour open={tourOpen} onClose={closeTour} />
     </div>
   );
 }

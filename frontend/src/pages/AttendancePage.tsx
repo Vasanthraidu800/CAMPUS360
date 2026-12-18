@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CheckSquare } from "lucide-react";
+import { AlertTriangle, CheckSquare } from "lucide-react";
 
 import { AppShell } from "../components/layout/AppShell";
-import { Badge, Button, Card, EmptyState } from "../components/ui";
+import { Badge, Button, Card, EmptyState, ListenButton } from "../components/ui";
 import { api, ApiError } from "../services/api";
 import type { AttendanceMeResponse, SubjectAttendance } from "../types/academics";
 
@@ -106,6 +106,22 @@ export function AttendancePage() {
 
         {!loading && !error && data && (
           <>
+            {data.low_attendance_alert && data.alerts.length > 0 && (
+              <Card className="border-[#F59E0B] bg-[#FFFBEB]">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-start gap-2.5">
+                    <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#D97706]" />
+                    <ul className="space-y-1 text-xs font-medium text-[#78350F]">
+                      {data.alerts.map((msg) => (
+                        <li key={msg}>{msg}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <ListenButton text={data.alerts.join(". ")} />
+                </div>
+              </Card>
+            )}
+
             {/* Overall Ring + Bar */}
             <Card className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-4">

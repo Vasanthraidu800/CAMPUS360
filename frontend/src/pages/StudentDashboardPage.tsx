@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 
 import { AppShell } from "../components/layout/AppShell";
-import { Badge, Button, Card } from "../components/ui";
+import { Badge, Button, Card, ListenButton } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 import { api, ApiError } from "../services/api";
 import type {
@@ -165,12 +165,25 @@ export function StudentDashboardPage() {
                       </ul>
                     </div>
                   </div>
-                  <Link
-                    to="/student/attendance"
-                    className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#0B1F3A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#132F56]"
-                  >
-                    {t("nav.attendance")}
-                  </Link>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ListenButton
+                      text={lowSubjects
+                        .map(
+                          (s) =>
+                            `${s.course_code} ${s.percent} percent. ${t(
+                              "attendance.needClasses",
+                              { count: s.classes_needed_to_75 }
+                            )}`
+                        )
+                        .join(". ")}
+                    />
+                    <Link
+                      to="/student/attendance"
+                      className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl bg-[#0B1F3A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#132F56]"
+                    >
+                      {t("nav.attendance")}
+                    </Link>
+                  </div>
                 </div>
               </Card>
             )}
@@ -347,9 +360,12 @@ export function StudentDashboardPage() {
                           {n.title}
                         </p>
                         {n.priority === "emergency" && (
-                          <Badge tone="danger">
-                            {t("notices.emergencyBadge")}
-                          </Badge>
+                          <div className="flex items-center gap-1.5">
+                            <ListenButton text={`${n.title}. ${n.body}`} />
+                            <Badge tone="danger">
+                              {t("notices.emergencyBadge")}
+                            </Badge>
+                          </div>
                         )}
                       </div>
                       <p className="mt-1 line-clamp-2 text-xs text-[#334155]">

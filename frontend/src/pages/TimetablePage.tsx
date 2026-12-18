@@ -122,13 +122,13 @@ export function TimetablePage() {
                       key={day}
                       type="button"
                       onClick={() => setSelectedDay(day)}
-                      className={`rounded-xl border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
+                      className={`min-h-10 rounded-xl border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
                         active
                           ? "border-[#0B1F3A] bg-[#0B1F3A] text-white"
                           : "border-[#0B1F3A]/15 bg-white text-[#0B1F3A]"
                       }`}
                     >
-                      {day}
+                      {t(`timetable.daysShort.${day}`)}
                       {day === today ? ` · ${t("timetable.todayBadge")}` : ""}
                     </button>
                   );

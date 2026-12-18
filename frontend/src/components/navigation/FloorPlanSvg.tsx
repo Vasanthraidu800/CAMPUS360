@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { NavEdge, NavNode } from "../../types/navigation";
@@ -22,6 +23,7 @@ export function FloorPlanSvg({
   destinationId,
 }: FloorPlanSvgProps) {
   const { t } = useTranslation();
+  const descId = useId();
 
   const floorNodes = nodes.filter(
     (n) => n.building === buildingName && n.floor === floor
@@ -55,8 +57,12 @@ export function FloorPlanSvg({
           viewBox="-4 8 108 94"
           role="img"
           aria-label={`${buildingName} ${floor}`}
+          aria-describedby={descId}
           className="h-64 w-full sm:h-80"
         >
+          <desc id={descId}>
+            {t("a11y.floorSvgDesc", { building: buildingName, floor })}
+          </desc>
           {/* Subtle grid */}
           <defs>
             <pattern

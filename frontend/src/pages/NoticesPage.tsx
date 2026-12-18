@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { AlertTriangle, Megaphone, X } from "lucide-react";
 
 import { AppShell } from "../components/layout/AppShell";
-import { Badge, Button, Card, EmptyState } from "../components/ui";
+import { Badge, Button, Card, EmptyState, ListenButton } from "../components/ui";
 import { api, ApiError } from "../services/api";
 import type { NoticeItem } from "../types/academics";
 
@@ -222,6 +222,14 @@ export function NoticesPage() {
             <p className="whitespace-pre-line text-sm leading-relaxed text-[#0B1F3A]">
               {selectedNotice.body}
             </p>
+
+            {selectedNotice.priority === "emergency" && (
+              <div>
+                <ListenButton
+                  text={`${selectedNotice.title}. ${selectedNotice.body}`}
+                />
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#0B1F3A]/10 pt-3 text-xs text-[#475569]">
               <span>
