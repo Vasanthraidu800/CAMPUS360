@@ -5,6 +5,7 @@ import { ToastProvider } from "./components/ui";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { AssistantPage } from "./pages/AssistantPage";
 import { LoginPage } from "./pages/LoginPage";
+import { NavigationPage } from "./pages/NavigationPage";
 import { ServicesPage } from "./pages/ServicesPage";
 import { WorkspacePlaceholderPage } from "./pages/WorkspacePlaceholderPage";
 import { getRoleLandingPath } from "./types/auth";
@@ -53,7 +54,7 @@ export function App() {
               path="/navigation"
               element={
                 <ProtectedRoute>
-                  <WorkspacePlaceholderPage sectionKey="navigation" />
+                  <NavigationPage />
                 </ProtectedRoute>
               }
             />
