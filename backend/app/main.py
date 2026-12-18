@@ -9,7 +9,7 @@ from slowapi.errors import RateLimitExceeded
 from app.core.config import settings
 from app.core.db import SessionLocal, check_db_health, init_db
 from app.core.rate_limit import limiter
-from app.routers import admin, auth, documents, services
+from app.routers import admin, assistant, auth, documents, services
 from app.services.faiss_store import faiss_store
 from app.services.ingestion import ingest_all_documents
 from app.services.seed import seed_demo_users
@@ -63,3 +63,4 @@ app.include_router(auth.router)
 app.include_router(admin.router)
 app.include_router(services.router)
 app.include_router(documents.router)
+app.include_router(assistant.router)
