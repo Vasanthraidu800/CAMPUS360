@@ -4,9 +4,13 @@ import { ProtectedRoute } from "./components/ProtectedRoute";
 import { ToastProvider } from "./components/ui";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { AssistantPage } from "./pages/AssistantPage";
+import { AttendancePage } from "./pages/AttendancePage";
 import { LoginPage } from "./pages/LoginPage";
 import { NavigationPage } from "./pages/NavigationPage";
+import { NoticesPage } from "./pages/NoticesPage";
 import { ServicesPage } from "./pages/ServicesPage";
+import { StudentDashboardPage } from "./pages/StudentDashboardPage";
+import { TimetablePage } from "./pages/TimetablePage";
 import { WorkspacePlaceholderPage } from "./pages/WorkspacePlaceholderPage";
 import { getRoleLandingPath } from "./types/auth";
 
@@ -30,7 +34,7 @@ export function App() {
               path="/student"
               element={
                 <ProtectedRoute allowedRoles={["student"]}>
-                  <WorkspacePlaceholderPage sectionKey="student" />
+                  <StudentDashboardPage />
                 </ProtectedRoute>
               }
             />
@@ -62,7 +66,7 @@ export function App() {
               path="/student/attendance"
               element={
                 <ProtectedRoute allowedRoles={["student"]}>
-                  <WorkspacePlaceholderPage sectionKey="attendance" />
+                  <AttendancePage />
                 </ProtectedRoute>
               }
             />
@@ -70,7 +74,7 @@ export function App() {
               path="/student/timetable"
               element={
                 <ProtectedRoute allowedRoles={["student"]}>
-                  <WorkspacePlaceholderPage sectionKey="timetable" />
+                  <TimetablePage />
                 </ProtectedRoute>
               }
             />
@@ -78,7 +82,7 @@ export function App() {
               path="/student/notices"
               element={
                 <ProtectedRoute>
-                  <WorkspacePlaceholderPage sectionKey="notices" />
+                  <NoticesPage />
                 </ProtectedRoute>
               }
             />

@@ -236,5 +236,77 @@
     "stepsHeading": "దశలవారీ మార్గదర్శకాలు",
     "floorChangeTag": "అంతస్తు మార్పు",
     "stepDistance": "{{meters}} మీ."
+  },
+  "studentDash": {
+    "greeting": "నమస్కారం, {{name}}",
+    "sectionChip": "విభాగం {{section}}",
+    "overallAttendance": "మొత్తం హాజరు",
+    "todaysClasses": "నేటి తరగతులు",
+    "unreadNotifs": "చదవని హెచ్చరికలు",
+    "nextAssignment": "తదుపరి అసైన్‌మెంట్",
+    "noClassesToday": "ఈ రోజు తరగతులు లేవు.",
+    "noUpcomingAssignments": "రాబోయే అసైన్‌మెంట్‌లు లేవు.",
+    "lowAttendanceBanner": "తక్కువ హాజరు హెచ్చరిక",
+    "quickActions": "త్వరిత చర్యలు",
+    "askAi": "ఏఐ సహాయకుడిని అడగండి",
+    "findService": "సేవను కనుగొనండి",
+    "navigateCampus": "క్యాంపస్ నావిగేషన్",
+    "recentNotices": "ఇటీవలి ప్రకటనలు",
+    "viewAll": "అన్నీ చూడండి",
+    "assignmentsHeading": "రాబోయే అసైన్‌మెంట్‌లు",
+    "dueInDays": "{{days}} రోజుల్లో గడువు",
+    "dueToday": "ఈ రోజే గడువు",
+    "overdue": "గడువు ముగిసింది",
+    "loadError": "విద్యార్థి డ్యాష్‌బోర్డ్ లోడ్ కాలేదు."
+  },
+  "attendance": {
+    "overallTitle": "మొత్తం హాజరు",
+    "targetNote": "పరీక్ష అర్హత కోసం ప్రతి సబ్జెక్టులో కనీసం 75% హాజరు అవసరం.",
+    "safeLabel": "సురక్షితం (>=75%)",
+    "warningLabel": "హెచ్చరిక (65–74%)",
+    "criticalLabel": "క్లిష్టం (<65%)",
+    "attendedOf": "{{attended}} / {{total}} తరగతులు",
+    "needClasses": "75% చేరడానికి తదుపరి {{count}} తరగతులకు హాజరు కావాలి",
+    "canSkip": "{{count}} తరగతులను సురక్షితంగా వదిలేయవచ్చు",
+    "noSkipBuffer": "75% సరిహద్దులో ఉన్నారు — తదుపరి తరగతి మిస్ కావద్దు",
+    "emptyTitle": "హాజరు రికార్డులు లేవు",
+    "emptyDescription": "తరగతులు నమోదు చేసిన తర్వాత హాజరు వివరాలు ఇక్కడ కనిపిస్తాయి.",
+    "loadError": "హాజరు డేటాను లోడ్ చేయలేకపోయాము."
+  },
+  "timetable": {
+    "days": {
+      "Mon": "సోమవారం",
+      "Tue": "మంగళవారం",
+      "Wed": "బుధవారం",
+      "Thu": "గురువారం",
+      "Fri": "శుక్రవారం",
+      "Sat": "శనివారం"
+    },
+    "todayBadge": "ఈ రోజు",
+    "status": {
+      "scheduled": "నిర్ణయించబడింది",
+      "changed": "మార్చబడింది",
+      "cancelled": "రద్దు చేయబడింది"
+    },
+    "navigateRoom": "గదికి దారి",
+    "noClassesDay": "ఈ రోజు తరగతులు లేవు.",
+    "loadError": "టైమ్‌టేబుల్ లోడ్ కాలేదు."
+  },
+  "notices": {
+    "allCategories": "అన్నీ",
+    "emergencyBadge": "అత్యవసరం",
+    "unreadBadge": "చదవనిది",
+    "readBadge": "చదివినది",
+    "targetLabel": "లక్ష్యం: {{target}}",
+    "postedBy": "పోస్ట్ చేసినవారు: {{role}}",
+    "emptyTitle": "ప్రకటనలు లేవు",
+    "emptyDescription": "ఈ ఫిల్టర్‌కు సరిపోయే ప్రకటనలు లేవు.",
+    "loadError": "ప్రకటనలను లోడ్ చేయలేకపోయాము."
+  },
+  "notificationsPanel": {
+    "title": "నోటిఫికేషన్లు",
+    "empty": "అన్నీ చదివేశారు.",
+    "unreadTag": "కొత్తది",
+    "loadError": "నోటిఫికేషన్లు లోడ్ కాలేదు."
   }
 }

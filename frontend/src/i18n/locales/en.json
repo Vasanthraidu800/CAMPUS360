@@ -236,5 +236,77 @@
     "stepsHeading": "Turn-by-turn Directions",
     "floorChangeTag": "Floor change",
     "stepDistance": "{{meters}} m"
+  },
+  "studentDash": {
+    "greeting": "Hello, {{name}}",
+    "sectionChip": "Section {{section}}",
+    "overallAttendance": "Overall Attendance",
+    "todaysClasses": "Today's Classes",
+    "unreadNotifs": "Unread Alerts",
+    "nextAssignment": "Next Assignment",
+    "noClassesToday": "No classes scheduled for today.",
+    "noUpcomingAssignments": "No upcoming assignments.",
+    "lowAttendanceBanner": "Low Attendance Warning",
+    "quickActions": "Quick Actions",
+    "askAi": "Ask AI Assistant",
+    "findService": "Find a Service",
+    "navigateCampus": "Navigate Campus",
+    "recentNotices": "Recent Notices",
+    "viewAll": "View all",
+    "assignmentsHeading": "Upcoming Assignments",
+    "dueInDays": "Due in {{days}} d",
+    "dueToday": "Due today",
+    "overdue": "Overdue",
+    "loadError": "Could not load student dashboard."
+  },
+  "attendance": {
+    "overallTitle": "Overall Attendance",
+    "targetNote": "Minimum 75% required per subject for exam eligibility.",
+    "safeLabel": "Safe (>=75%)",
+    "warningLabel": "Warning (65–74%)",
+    "criticalLabel": "Critical (<65%)",
+    "attendedOf": "{{attended}} / {{total}} classes",
+    "needClasses": "Attend next {{count}} classes to reach 75%",
+    "canSkip": "Can safely skip {{count}} classes",
+    "noSkipBuffer": "On the 75% boundary — do not miss the next class",
+    "emptyTitle": "No attendance records",
+    "emptyDescription": "Attendance records will appear here once classes are marked.",
+    "loadError": "Could not load attendance data."
+  },
+  "timetable": {
+    "days": {
+      "Mon": "Monday",
+      "Tue": "Tuesday",
+      "Wed": "Wednesday",
+      "Thu": "Thursday",
+      "Fri": "Friday",
+      "Sat": "Saturday"
+    },
+    "todayBadge": "Today",
+    "status": {
+      "scheduled": "Scheduled",
+      "changed": "Changed",
+      "cancelled": "Cancelled"
+    },
+    "navigateRoom": "Route to room",
+    "noClassesDay": "No classes on this day.",
+    "loadError": "Could not load timetable."
+  },
+  "notices": {
+    "allCategories": "All",
+    "emergencyBadge": "Emergency",
+    "unreadBadge": "Unread",
+    "readBadge": "Read",
+    "targetLabel": "Audience: {{target}}",
+    "postedBy": "Posted by {{role}}",
+    "emptyTitle": "No notices available",
+    "emptyDescription": "There are no announcements matching this filter.",
+    "loadError": "Could not load notices."
+  },
+  "notificationsPanel": {
+    "title": "Notifications",
+    "empty": "You are all caught up.",
+    "unreadTag": "New",
+    "loadError": "Could not load notifications."
   }
 }

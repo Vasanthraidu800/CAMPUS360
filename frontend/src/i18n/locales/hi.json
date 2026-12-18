@@ -236,5 +236,77 @@
     "stepsHeading": "चरण-दर-चरण दिशा-निर्देश",
     "floorChangeTag": "मंज़िल परिवर्तन",
     "stepDistance": "{{meters}} मी."
+  },
+  "studentDash": {
+    "greeting": "नमस्ते, {{name}}",
+    "sectionChip": "अनुभाग {{section}}",
+    "overallAttendance": "कुल उपस्थिति",
+    "todaysClasses": "आज की कक्षाएँ",
+    "unreadNotifs": "अपठित अलर्ट",
+    "nextAssignment": "अगला असाइनमेंट",
+    "noClassesToday": "आज कोई कक्षा निर्धारित नहीं है।",
+    "noUpcomingAssignments": "कोई आगामी असाइनमेंट नहीं है।",
+    "lowAttendanceBanner": "कम उपस्थिति चेतावनी",
+    "quickActions": "त्वरित कार्य",
+    "askAi": "एआई सहायक से पूछें",
+    "findService": "सेवा खोजें",
+    "navigateCampus": "कैंपस नेविगेशन",
+    "recentNotices": "ताज़ा सूचनाएँ",
+    "viewAll": "सभी देखें",
+    "assignmentsHeading": "आगामी असाइनमेंट",
+    "dueInDays": "{{days}} दिन शेष",
+    "dueToday": "आज अंतिम तिथि",
+    "overdue": "समय समाप्त",
+    "loadError": "छात्र डैशबोर्ड लोड नहीं हो सका।"
+  },
+  "attendance": {
+    "overallTitle": "कुल उपस्थिति",
+    "targetNote": "परीक्षा पात्रता के लिए प्रत्येक विषय में न्यूनतम 75% आवश्यक है।",
+    "safeLabel": "सुरक्षित (>=75%)",
+    "warningLabel": "चेतावनी (65–74%)",
+    "criticalLabel": "गंभीर (<65%)",
+    "attendedOf": "{{attended}} / {{total}} कक्षाएँ",
+    "needClasses": "75% तक पहुँचने के लिए अगली {{count}} कक्षाओं में उपस्थित रहें",
+    "canSkip": "{{count}} कक्षाएँ सुरक्षित रूप से छोड़ सकते हैं",
+    "noSkipBuffer": "75% सीमा पर हैं — अगली कक्षा न छोड़ें",
+    "emptyTitle": "कोई उपस्थिति रिकॉर्ड नहीं",
+    "emptyDescription": "कक्षाएँ दर्ज होने के बाद उपस्थिति विवरण यहाँ दिखेगा।",
+    "loadError": "उपस्थिति डेटा लोड नहीं हो सका।"
+  },
+  "timetable": {
+    "days": {
+      "Mon": "सोमवार",
+      "Tue": "मंगलवार",
+      "Wed": "बुधवार",
+      "Thu": "गुरुवार",
+      "Fri": "शुक्रवार",
+      "Sat": "शनिवार"
+    },
+    "todayBadge": "आज",
+    "status": {
+      "scheduled": "निर्धारित",
+      "changed": "परिवर्तित",
+      "cancelled": "रद्द"
+    },
+    "navigateRoom": "कक्ष का मार्ग",
+    "noClassesDay": "इस दिन कोई कक्षा नहीं है।",
+    "loadError": "समय-सारणी लोड नहीं हो सकी।"
+  },
+  "notices": {
+    "allCategories": "सभी",
+    "emergencyBadge": "आपातकालीन",
+    "unreadBadge": "अपठित",
+    "readBadge": "पठित",
+    "targetLabel": "लक्ष्य: {{target}}",
+    "postedBy": "प्रकाशक: {{role}}",
+    "emptyTitle": "कोई सूचना उपलब्ध नहीं",
+    "emptyDescription": "इस फ़िल्टर से मेल खाती कोई सूचना नहीं है।",
+    "loadError": "सूचनाएँ लोड नहीं हो सकीं।"
+  },
+  "notificationsPanel": {
+    "title": "सूचना अलर्ट",
+    "empty": "सभी सूचनाएँ पढ़ी जा चुकी हैं।",
+    "unreadTag": "नया",
+    "loadError": "अलर्ट लोड नहीं हो सके।"
   }
 }

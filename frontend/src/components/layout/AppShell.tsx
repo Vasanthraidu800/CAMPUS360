@@ -20,8 +20,9 @@ import {
 
 import { useAuth } from "../../context/AuthContext";
 import { api } from "../../services/api";
+import type { NotificationItem } from "../../types/academics";
 import type { UserRole } from "../../types/auth";
-import { Badge, LanguageSwitcher } from "../ui";
+import { Badge, LanguageSwitcher, Spinner } from "../ui";
 
 interface NavItem {
   to: string;
@@ -99,6 +100,10 @@ export function AppShell({ title, children }: AppShellProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [unreadCount, setUnreadCount] = useState(0);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifs, setNotifs] = useState<NotificationItem[]>([]);
+  const [notifsLoading, setNotifsLoading] = useState(false);
+  const [notifsError, setNotifsError] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const role = user?.role ?? "student";
@@ -126,6 +131,45 @@ export function AppShell({ title, children }: AppShellProps) {
       window.clearInterval(timer);
     };
   }, []);
+
+  const loadNotifications = async () => {
+    setNotifsLoading(true);
+    setNotifsError(false);
+    try {
+      const list = await api.get<NotificationItem[]>("/api/notifications", {
+        skipAuthRedirect: true,
+      });
+      setNotifs(list);
+      setUnreadCount(list.filter((n) => !n.is_read).length);
+    } catch {
+      setNotifsError(true);
+    } finally {
+      setNotifsLoading(false);
+    }
+  };
+
+  const toggleNotifications = () => {
+    const next = !notifOpen;
+    setNotifOpen(next);
+    if (next) {
+      void loadNotifications();
+    }
+  };
+
+  const markNotifRead = async (notif: NotificationItem) => {
+    if (notif.is_read) return;
+    try {
+      await api.post(`/api/notifications/${notif.id}/read`, undefined, {
+        skipAuthRedirect: true,
+      });
+      setNotifs((prev) =>
+        prev.map((n) => (n.id === notif.id ? { ...n, is_read: true } : n))
+      );
+      setUnreadCount((c) => Math.max(0, c - 1));
+    } catch {
+      // Keep current state on error
+    }
+  };
 
   const handleLogout = () => {
     logout();
@@ -278,19 +322,87 @@ export function AppShell({ title, children }: AppShellProps) {
               <LanguageSwitcher />
             </div>
 
-            <button
-              type="button"
-              aria-label={`${t("topbar.notifications")} (${t("topbar.unreadCount", { count: unreadCount })})`}
-              onClick={() => navigate("/student/notices")}
-              className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#0B1F3A]/15 bg-[#F8F7F4] text-[#0B1F3A] hover:bg-[#0B1F3A]/5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
-            >
-              <Bell className="h-4 w-4" />
-              {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F59E0B] px-1 text-[10px] font-bold text-[#0B1F3A]">
-                  {unreadCount > 99 ? "99+" : unreadCount}
-                </span>
+            <div className="relative">
+              <button
+                type="button"
+                aria-expanded={notifOpen}
+                aria-label={`${t("topbar.notifications")} (${t("topbar.unreadCount", { count: unreadCount })})`}
+                onClick={toggleNotifications}
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#0B1F3A]/15 bg-[#F8F7F4] text-[#0B1F3A] hover:bg-[#0B1F3A]/5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+              >
+                <Bell className="h-4 w-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F59E0B] px-1 text-[10px] font-bold text-[#0B1F3A]">
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <div
+                  role="dialog"
+                  aria-label={t("notificationsPanel.title")}
+                  className="absolute right-0 mt-2 w-80 max-w-[90vw] rounded-2xl border border-[#0B1F3A]/15 bg-white shadow-xl z-50"
+                >
+                  <div className="flex items-center justify-between border-b border-[#0B1F3A]/10 px-4 py-3">
+                    <h2 className="text-sm font-semibold text-[#0B1F3A]">
+                      {t("notificationsPanel.title")}
+                    </h2>
+                    <button
+                      type="button"
+                      aria-label={t("common.close")}
+                      onClick={() => setNotifOpen(false)}
+                      className="rounded-lg p-1 text-[#0B1F3A] hover:bg-[#0B1F3A]/5 cursor-pointer"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <div className="max-h-80 overflow-y-auto divide-y divide-[#0B1F3A]/10">
+                    {notifsLoading && (
+                      <div className="flex items-center justify-center py-6">
+                        <Spinner size="sm" />
+                      </div>
+                    )}
+                    {!notifsLoading && notifsError && (
+                      <p className="p-4 text-xs text-[#B91C1C]">
+                        {t("notificationsPanel.loadError")}
+                      </p>
+                    )}
+                    {!notifsLoading && !notifsError && notifs.length === 0 && (
+                      <p className="p-4 text-xs text-[#475569]">
+                        {t("notificationsPanel.empty")}
+                      </p>
+                    )}
+                    {!notifsLoading &&
+                      !notifsError &&
+                      notifs.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => void markNotifRead(item)}
+                          className={`w-full text-left px-4 py-3 transition-colors hover:bg-[#F8F7F4] cursor-pointer ${
+                            item.is_read ? "opacity-75" : "bg-[#FFFBEB]/60"
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="text-xs font-semibold text-[#0B1F3A]">
+                              {item.title}
+                            </p>
+                            {!item.is_read && (
+                              <Badge tone="amber">
+                                {t("notificationsPanel.unreadTag")}
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="mt-1 text-xs text-[#334155] line-clamp-2">
+                            {item.body}
+                          </p>
+                        </button>
+                      ))}
+                  </div>
+                </div>
               )}
-            </button>
+            </div>
 
             <div
               className="hidden sm:flex items-center gap-2 rounded-xl border border-[#0B1F3A]/10 bg-[#F8F7F4] px-2.5 py-1.5"

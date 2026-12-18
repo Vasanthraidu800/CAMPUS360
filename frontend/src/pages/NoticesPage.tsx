@@ -1,0 +1,239 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { AlertTriangle, Megaphone, X } from "lucide-react";
+
+import { AppShell } from "../components/layout/AppShell";
+import { Badge, Button, Card, EmptyState } from "../components/ui";
+import { api, ApiError } from "../services/api";
+import type { NoticeItem } from "../types/academics";
+
+export function NoticesPage() {
+  const { t } = useTranslation();
+  const [notices, setNotices] = useState<NoticeItem[]>([]);
+  const [categoryFilter, setCategoryFilter] = useState("__all__");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedNotice, setSelectedNotice] = useState<NoticeItem | null>(null);
+
+  const loadNotices = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await api.get<NoticeItem[]>("/api/notices");
+      setNotices(data);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.detail : t("notices.loadError"));
+    } finally {
+      setLoading(false);
+    }
+  }, [t]);
+
+  useEffect(() => {
+    void loadNotices();
+  }, [loadNotices]);
+
+  const categories = useMemo(() => {
+    const set = new Set<string>();
+    for (const n of notices) {
+      if (n.category) set.add(n.category);
+    }
+    return Array.from(set).sort();
+  }, [notices]);
+
+  const orderedNotices = useMemo(() => {
+    const list =
+      categoryFilter === "__all__"
+        ? notices
+        : notices.filter((n) => n.category === categoryFilter);
+    // Pin emergency notices at top, preserving chronological order within group
+    return [...list].sort((a, b) => {
+      if (a.priority === b.priority) return 0;
+      return a.priority === "emergency" ? -1 : 1;
+    });
+  }, [notices, categoryFilter]);
+
+  const openNotice = async (notice: NoticeItem) => {
+    setSelectedNotice(notice);
+    if (!notice.is_read) {
+      try {
+        await api.post(`/api/notices/${notice.id}/read`);
+        setNotices((prev) =>
+          prev.map((n) => (n.id === notice.id ? { ...n, is_read: true } : n))
+        );
+        setSelectedNotice({ ...notice, is_read: true });
+      } catch {
+        // Keep modal open even if receipt mark fails
+      }
+    }
+  };
+
+  return (
+    <AppShell title={t("routes.notices.title")}>
+      <div className="space-y-5">
+        <p className="text-sm text-[#334155]">
+          {t("routes.notices.subtitle")}
+        </p>
+
+        {/* Category Filter */}
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setCategoryFilter("__all__")}
+            className={`rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer ${
+              categoryFilter === "__all__"
+                ? "border-[#0B1F3A] bg-[#0B1F3A] text-white"
+                : "border-[#0B1F3A]/15 bg-white text-[#0B1F3A]"
+            }`}
+          >
+            {t("notices.allCategories")}
+          </button>
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setCategoryFilter(cat)}
+              className={`rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer ${
+                categoryFilter === cat
+                  ? "border-[#0B1F3A] bg-[#0B1F3A] text-white"
+                  : "border-[#0B1F3A]/15 bg-white text-[#0B1F3A]"
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        {loading && (
+          <div className="space-y-3">
+            {[1, 2, 3].map((n) => (
+              <Card key={n} className="h-24 animate-pulse bg-[#0B1F3A]/5">
+                <div className="h-full w-full" />
+              </Card>
+            ))}
+          </div>
+        )}
+
+        {!loading && error && (
+          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[#FEF2F2]">
+            <p className="text-sm font-medium text-[#991B1B]">{error}</p>
+            <Button variant="ghost" onClick={() => void loadNotices()}>
+              {t("common.retry")}
+            </Button>
+          </Card>
+        )}
+
+        {!loading && !error && orderedNotices.length === 0 && (
+          <EmptyState
+            icon={<Megaphone className="h-5 w-5" />}
+            title={t("notices.emptyTitle")}
+            description={t("notices.emptyDescription")}
+          />
+        )}
+
+        {!loading && !error && orderedNotices.length > 0 && (
+          <div className="space-y-3">
+            {orderedNotices.map((n) => {
+              const isEmergency = n.priority === "emergency";
+              return (
+                <button
+                  key={n.id}
+                  type="button"
+                  onClick={() => void openNotice(n)}
+                  className={`w-full text-left rounded-2xl border p-4 sm:p-5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] ${
+                    isEmergency
+                      ? "border-[#EF4444]/60 bg-[#FEF2F2] hover:border-[#DC2626]"
+                      : "border-[#0B1F3A]/10 bg-white hover:border-[#F59E0B]"
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      {!n.is_read && (
+                        <span
+                          aria-label={t("notices.unreadBadge")}
+                          className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#F59E0B]"
+                        />
+                      )}
+                      {isEmergency && (
+                        <AlertTriangle className="h-4 w-4 shrink-0 text-[#DC2626]" />
+                      )}
+                      <h2 className="truncate text-base font-semibold text-[#0B1F3A]">
+                        {n.title}
+                      </h2>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      {isEmergency && (
+                        <Badge tone="danger">
+                          {t("notices.emergencyBadge")}
+                        </Badge>
+                      )}
+                      <Badge tone="neutral">{n.category}</Badge>
+                      <Badge tone={n.is_read ? "neutral" : "amber"}>
+                        {n.is_read
+                          ? t("notices.readBadge")
+                          : t("notices.unreadBadge")}
+                      </Badge>
+                    </div>
+                  </div>
+                  <p className="mt-2 line-clamp-2 text-sm text-[#334155]">
+                    {n.body}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Notice Detail Modal */}
+      {selectedNotice && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="notice-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1F3A]/50 p-4"
+        >
+          <Card className="max-h-[85vh] w-full max-w-lg overflow-y-auto p-5 sm:p-6 space-y-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[#0B1F3A]/10 pb-3">
+              <div className="space-y-1">
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedNotice.priority === "emergency" && (
+                    <Badge tone="danger">{t("notices.emergencyBadge")}</Badge>
+                  )}
+                  <Badge tone="amber">{selectedNotice.category}</Badge>
+                </div>
+                <h2
+                  id="notice-modal-title"
+                  className="text-lg font-semibold text-[#0B1F3A]"
+                >
+                  {selectedNotice.title}
+                </h2>
+              </div>
+              <button
+                type="button"
+                aria-label={t("common.close")}
+                onClick={() => setSelectedNotice(null)}
+                className="rounded-lg p-1 text-[#0B1F3A] hover:bg-[#0B1F3A]/5 cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <p className="whitespace-pre-line text-sm leading-relaxed text-[#0B1F3A]">
+              {selectedNotice.body}
+            </p>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#0B1F3A]/10 pt-3 text-xs text-[#475569]">
+              <span>
+                {t("notices.postedBy", { role: selectedNotice.author_role })}
+              </span>
+              <span>
+                {t("notices.targetLabel", { target: selectedNotice.target })}
+              </span>
+            </div>
+          </Card>
+        </div>
+      )}
+    </AppShell>
+  );
+}
