@@ -42,6 +42,9 @@ export function StudyMaterialsPage() {
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [previewDoc, setPreviewDoc] = useState<DocumentDetail | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [aiSummary, setAiSummary] = useState("");
+  const [aiQuestion, setAiQuestion] = useState("");
+  const [aiAnswer, setAiAnswer] = useState("");
 
   const loadDocuments = useCallback(async () => {
     setLoading(true);
@@ -384,6 +387,29 @@ export function StudyMaterialsPage() {
                   <p className="whitespace-pre-line text-sm leading-relaxed text-[#0B1F3A]">
                     {previewDoc.content_text}
                   </p>
+                </div>
+                <div className="space-y-3 rounded-xl border border-[#F59E0B]/40 bg-[#FFFBEB] p-4">
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="ghost" onClick={() => void (async () => {
+                      try {
+                        const r = await api.post<{summary:string}>("/api/assistant/notes-summary", { document_id: previewDoc.id });
+                        setAiSummary(r.summary);
+                      } catch (err) { showToast(err instanceof ApiError ? err.detail : t("materialsPage.loadError"), "error"); }
+                    })()}>{t("final.summarize")}</Button>
+                  </div>
+                  {aiSummary && <p className="text-sm text-[#0B1F3A]"><strong>{t("final.summary")}:</strong> {aiSummary}</p>}
+                  <div className="flex flex-wrap gap-2">
+                    <input aria-label={t("final.askNotes")} placeholder={t("final.askNotes")} value={aiQuestion}
+                      onChange={(e) => setAiQuestion(e.target.value)}
+                      className="min-w-0 flex-1 rounded-xl border border-[#0B1F3A]/20 bg-white px-3 py-2 text-sm" />
+                    <Button onClick={() => void (async () => {
+                      try {
+                        const r = await api.post<{answer:string}>("/api/assistant/notes-ask", { document_id: previewDoc.id, question: aiQuestion });
+                        setAiAnswer(r.answer);
+                      } catch (err) { showToast(err instanceof ApiError ? err.detail : t("materialsPage.loadError"), "error"); }
+                    })()}>{t("final.ask")}</Button>
+                  </div>
+                  {aiAnswer && <p className="text-sm text-[#0B1F3A]">{aiAnswer}</p>}
                 </div>
                 {previewDoc.has_file && (
                   <div className="flex justify-end">

@@ -164,9 +164,11 @@ def download_document(
 @router.post("", response_model=DocumentDetailOut, status_code=status.HTTP_201_CREATED)
 def create_document(
     payload: DocumentCreate,
-    current_user: User = Depends(require_role(UserRole.management, UserRole.admin)),
+    current_user: User = Depends(require_role(UserRole.faculty, UserRole.management, UserRole.admin)),
     db: Session = Depends(get_db),
 ) -> DocumentDetailOut:
+    if current_user.role == UserRole.faculty and not payload.course_id:
+        raise HTTPException(status_code=403, detail="Faculty may only publish course materials (course_id required)")
     if payload.office_id is not None and db.get(Office, payload.office_id) is None:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid office_id")
     if payload.course_id is not None and db.get(Course, payload.course_id) is None:
@@ -177,12 +179,13 @@ def create_document(
     doc = Document(**payload.model_dump(), created_by=current_user.id)
     db.add(doc)
     db.flush()
+    chunk_count = ingest_document(db, doc) if doc.status == DocumentStatus.approved else 0
     db.add(AuditLog(user_id=current_user.id, action="document_created", detail=f"Document {doc.title}"))
     db.commit()
     db.refresh(doc)
     courses = {crs.id: crs for crs in db.scalars(select(Course)).all()}
     out = DocumentDetailOut.model_validate(doc)
-    _populate_doc_fields(out, doc, courses, 0)
+    _populate_doc_fields(out, doc, courses, chunk_count)
     return out
 
 
@@ -196,9 +199,11 @@ async def upload_document(
     course_id: str | None = Form(default=None),
     description: str | None = Form(default=None),
     target: str = Form(default="all"),
-    current_user: User = Depends(require_role(UserRole.management, UserRole.admin)),
+    current_user: User = Depends(require_role(UserRole.faculty, UserRole.management, UserRole.admin)),
     db: Session = Depends(get_db),
 ) -> DocumentDetailOut:
+    if current_user.role == UserRole.faculty and not (course_id and course_id.strip()):
+        raise HTTPException(status_code=403, detail="Faculty may only upload course materials (course_id required)")
     if office_id is not None and office_id != "" and db.get(Office, office_id) is None:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid office_id")
     norm_office = office_id if office_id else None
@@ -250,13 +255,15 @@ async def upload_document(
 @router.delete("/{doc_id}", status_code=status.HTTP_200_OK)
 def delete_document(
     doc_id: str,
-    current_user: User = Depends(require_role(UserRole.admin)),
+    current_user: User = Depends(require_role(UserRole.faculty, UserRole.management, UserRole.admin)),
     db: Session = Depends(get_db),
 ) -> dict[str, str | int]:
     doc = db.get(Document, doc_id)
     if doc is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
 
+    if current_user.role == UserRole.faculty and doc.created_by != current_user.id:
+        raise HTTPException(status_code=403, detail="Faculty may only delete their own materials")
     title = doc.title
     stored_path = doc.file_path
     db.execute(delete(DocumentChunk).where(DocumentChunk.document_id == doc_id))
@@ -266,3 +273,19 @@ def delete_document(
     delete_stored_file(stored_path)
     remaining = faiss_store.rebuild_from_db(db)
     return {"status": "deleted", "id": doc_id, "index_total": remaining}
+
+
+@router.post("/{doc_id}/approve", response_model=DocumentDetailOut)
+def approve_document(doc_id: str, current_user: User = Depends(require_role(UserRole.management, UserRole.admin)), db: Session = Depends(get_db)) -> DocumentDetailOut:
+    doc = db.get(Document, doc_id)
+    if doc is None:
+        raise HTTPException(status_code=404, detail="Document not found")
+    doc.status = DocumentStatus.approved
+    db.flush()
+    chunk_count = ingest_document(db, doc)
+    db.add(AuditLog(user_id=current_user.id, action="document_approved", detail=f"Document {doc.title}"))
+    db.commit(); db.refresh(doc)
+    courses = {crs.id: crs for crs in db.scalars(select(Course)).all()}
+    out = DocumentDetailOut.model_validate(doc)
+    _populate_doc_fields(out, doc, courses, chunk_count)
+    return out

@@ -164,3 +164,36 @@ class StudentNote(Base):
     resource_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, onupdate=_utcnow, nullable=False)
+
+
+class CampusEvent(Base):
+    """College event or holiday published by management (Events domain)."""
+
+    __tablename__ = "campus_events"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid_str)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False, default="event")  # event|holiday
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    event_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
+    venue: Mapped[str] = mapped_column(String(160), nullable=False, default="")
+    target: Mapped[str] = mapped_column(String(80), nullable=False, default="all")
+    created_by: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
+
+
+class ScheduledTest(Base):
+    """Faculty-scheduled class test (Faculty/Academics domains)."""
+
+    __tablename__ = "scheduled_tests"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid_str)
+    course_id: Mapped[str] = mapped_column(String(64), ForeignKey("courses.id"), nullable=False, index=True)
+    faculty_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), nullable=False)
+    section: Mapped[str] = mapped_column(String(50), nullable=False, default="CSE-3A")
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    test_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
+    start_time: Mapped[str] = mapped_column(String(16), nullable=False, default="09:00")
+    room_node_id: Mapped[str] = mapped_column(String(80), nullable=False, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)

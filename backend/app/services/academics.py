@@ -40,6 +40,9 @@ def get_targeted_users(db: Session, target: str) -> list[User]:
     if target.startswith("department:"):
         dept = target.split(":", 1)[1]
         return [u for u in users if u.department == dept]
+    if target.startswith("role:"):
+        role = target.split(":", 1)[1]
+        return [u for u in users if u.role.value == role]
     return []
 
 
@@ -50,6 +53,8 @@ def is_user_targeted(user: User, target: str) -> bool:
         return resolve_student_section(user) == target.split(":", 1)[1]
     if target.startswith("department:"):
         return user.department == target.split(":", 1)[1]
+    if target.startswith("role:"):
+        return user.role.value == target.split(":", 1)[1]
     return False
 
 

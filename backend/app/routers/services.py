@@ -7,7 +7,9 @@ from app.core.security import get_current_user, require_role
 from app.models.campus import Office, Service
 from app.models.user import AuditLog, User, UserRole
 from app.schemas.campus import (
+    OfficeCreate,
     OfficeOut,
+    OfficeUpdate,
     ServiceCreate,
     ServiceDetailOut,
     ServiceListOut,
@@ -151,3 +153,51 @@ def list_offices(
 ) -> list[OfficeOut]:
     offices = db.scalars(select(Office).order_by(Office.name)).all()
     return [OfficeOut.model_validate(o) for o in offices]
+
+
+@router.post("/api/offices", response_model=OfficeOut, status_code=201)
+def create_office(payload: OfficeCreate, current_user: User = Depends(require_role(UserRole.management, UserRole.admin)), db: Session = Depends(get_db)):
+    if db.get(Office, payload.id) is not None:
+        raise HTTPException(status_code=409, detail="Office id already exists")
+    office = Office(**payload.model_dump())
+    db.add(office)
+    db.add(AuditLog(user_id=current_user.id, action="office_created", detail=f"Office {office.id}"))
+    db.commit(); db.refresh(office)
+    return OfficeOut.model_validate(office)
+
+
+@router.put("/api/offices/{office_id}", response_model=OfficeOut)
+def update_office(office_id: str, payload: OfficeUpdate, current_user: User = Depends(require_role(UserRole.management, UserRole.admin)), db: Session = Depends(get_db)):
+    office = db.get(Office, office_id)
+    if office is None:
+        raise HTTPException(status_code=404, detail="Office not found")
+    for k, v in payload.model_dump(exclude_unset=True).items():
+        if v is not None:
+            setattr(office, k, v)
+    db.add(AuditLog(user_id=current_user.id, action="office_updated", detail=f"Office {office_id}"))
+    db.commit(); db.refresh(office)
+    return OfficeOut.model_validate(office)
+
+
+@router.delete("/api/offices/{office_id}")
+def delete_office(office_id: str, current_user: User = Depends(require_role(UserRole.management, UserRole.admin)), db: Session = Depends(get_db)):
+    office = db.get(Office, office_id)
+    if office is None:
+        raise HTTPException(status_code=404, detail="Office not found")
+    if db.scalar(select(Service.id).where(Service.office_id == office_id)) is not None:
+        raise HTTPException(status_code=409, detail="Office has services; reassign them first")
+    db.delete(office)
+    db.add(AuditLog(user_id=current_user.id, action="office_deleted", detail=f"Office {office_id}"))
+    db.commit()
+    return {"status": "deleted", "id": office_id}
+
+
+@router.delete("/api/services/{service_id}")
+def delete_service(service_id: str, current_user: User = Depends(require_role(UserRole.management, UserRole.admin)), db: Session = Depends(get_db)):
+    svc = db.get(Service, service_id)
+    if svc is None:
+        raise HTTPException(status_code=404, detail="Service not found")
+    db.delete(svc)
+    db.add(AuditLog(user_id=current_user.id, action="service_deleted", detail=f"Service {service_id}"))
+    db.commit()
+    return {"status": "deleted", "id": service_id}

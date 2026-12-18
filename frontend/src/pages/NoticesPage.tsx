@@ -17,13 +17,18 @@ export function NoticesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedNotice, setSelectedNotice] = useState<NoticeItem | null>(null);
+  const [events, setEvents] = useState<{id:string;kind:string;title:string;event_date:string;venue:string}[]>([]);
 
   const loadNotices = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await api.get<NoticeItem[]>("/api/notices");
+      const [data, ev] = await Promise.all([
+        api.get<NoticeItem[]>("/api/notices"),
+        api.get<{id:string;kind:string;title:string;event_date:string;venue:string}[]>("/api/events"),
+      ]);
       setNotices(data);
+      setEvents(ev);
     } catch (err) {
       setError(err instanceof ApiError ? err.detail : t("notices.loadError"));
     } finally {
@@ -93,6 +98,14 @@ export function NoticesPage() {
           {t("routes.notices.subtitle")}
         </p>
 
+        {events.length > 0 && (
+          <Card className="space-y-2">
+            <h2 className="text-sm font-semibold text-[#0B1F3A]">{t("final.eventsTitle")}</h2>
+            <ul className="space-y-1 text-xs text-[#334155]">
+              {events.map((e) => <li key={e.id}>{e.event_date} · {e.kind === "holiday" ? t("final.holiday") : t("final.event")} · {e.title}{e.venue ? ` · ${e.venue}` : ""}</li>)}
+            </ul>
+          </Card>
+        )}
         {/* Category Filter */}
         <div className="flex flex-wrap gap-2">
           <button

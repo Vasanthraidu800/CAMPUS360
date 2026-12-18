@@ -546,7 +546,7 @@
     "targetAll": "सभी उपयोगकर्ता (all)",
     "targetSection": "अनुभाग CSE-3A (section:CSE-3A)",
     "targetDept": "CSE विभाग (department:CSE)",
-    "emergencyToggle": "आपातकालीन प्राथमिकता (तत्काल अलर्ट भेजता है)",
+    "emergencyToggle": "आपातकालीन प्राथमिकता (ऐप में अलर्ट भेजता है)",
     "confirmEmergency": "क्या इसे सभी लक्षित उपयोगकर्ताओं को आपातकालीन सूचना के रूप में भेजें?",
     "publishBtn": "सूचना प्रकाशित करें",
     "publishedSuccess": "सूचना प्रकाशित हुई।",
@@ -600,5 +600,35 @@
         "body": "किसी भी समय अंग्रेज़ी, तेलुगु और हिंदी में बदलें, और उत्तर सुनने के लिए सुनें बटन दबाएँ।"
       }
     }
+  },
+  "final": {
+    "testsTab": "परीक्षा और सामग्री",
+    "assignedClasses": "निर्धारित कक्षाएँ",
+    "scheduleTest": "परीक्षा निर्धारित करें",
+    "testTitle": "परीक्षा शीर्षक",
+    "testDate": "परीक्षा तिथि",
+    "uploadNotes": "नोट्स / संसाधन अपलोड करें",
+    "notesTitle": "नोट्स शीर्षक",
+    "chooseFile": "फ़ाइल चुनें (.pdf/.txt/.md)",
+    "publish": "प्रकाशित करें",
+    "success": "सफलतापूर्वक सहेजा गया",
+    "eventsTitle": "कार्यक्रम और अवकाश",
+    "eventKind": "प्रकार",
+    "event": "कार्यक्रम",
+    "holiday": "अवकाश",
+    "venue": "स्थान",
+    "publishEvent": "कार्यक्रम / अवकाश प्रकाशित करें",
+    "officeEdit": "कार्यालय और संपर्क जानकारी",
+    "office": "कार्यालय",
+    "timings": "समय",
+    "contactName": "संपर्क व्यक्ति",
+    "contactPhone": "संपर्क फ़ोन",
+    "contactEmail": "संपर्क ईमेल",
+    "saveOffice": "कार्यालय सहेजें",
+    "stats": "कैंपस अवलोकन",
+    "summarize": "AI सारांश",
+    "summary": "AI सारांश",
+    "askNotes": "इन नोट्स के बारे में पूछें",
+    "ask": "पूछें"
   }
 }

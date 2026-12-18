@@ -7,6 +7,8 @@ from app.core.security import hash_password
 from app.models.academics import (
     Assignment,
     AttendanceRecord,
+    CampusEvent,
+    ScheduledTest,
     Course,
     Notice,
     NoticePriority,
@@ -364,5 +366,22 @@ def seed_academics_data(db: Session) -> None:
                     doc.file_path = stored_name
                     doc.original_filename = orig_name
                     doc.content_type = content_type
+
+    # 8. Events / holidays / scheduled tests (synthetic demo data)
+    if (db.scalar(select(func.count()).select_from(CampusEvent)) or 0) == 0 and mgmt is not None:
+        today = date.today()
+        db.add_all([
+            CampusEvent(kind="event", title="HackWithAditya 2026 Demo Day",
+                        description="Final Campus360 demo and project showcase (synthetic demo event).",
+                        event_date=today + timedelta(days=2), venue="Main Auditorium", target="all", created_by=mgmt.id),
+            CampusEvent(kind="holiday", title="College Holiday - Festival Break",
+                        description="No classes; offices closed (synthetic demo holiday).",
+                        event_date=today + timedelta(days=9), venue="", target="all", created_by=mgmt.id),
+        ])
+    if (db.scalar(select(func.count()).select_from(ScheduledTest)) or 0) == 0:
+        db.add(ScheduledTest(course_id="cs301", faculty_id=faculty.id, section="CSE-3A",
+                             title="CS301 Unit Test - Graphs", description="Dijkstra, BFS/DFS and complexity.",
+                             test_date=date.today() + timedelta(days=4), start_time="10:00",
+                             room_node_id="academic-room-101"))
 
     db.commit()
