@@ -1,0 +1,90 @@
+from datetime import date, datetime
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.models.campus import DocumentStatus
+
+
+class OfficeOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    name: str
+    building: str
+    floor: str
+    room: str
+    timings: str
+    contact_name: str
+    contact_phone: str
+    contact_email: str
+
+
+class ServiceListOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    name: str
+    description: str
+    category: str
+    fee: str
+    processing_time: str
+    office_id: str
+
+
+class ServiceDetailOut(ServiceListOut):
+    required_documents: list[str]
+    procedure_steps: list[str]
+    office: OfficeOut
+    navigate_to: str
+
+
+class ServiceCreate(BaseModel):
+    id: str = Field(min_length=2, max_length=80)
+    name: str = Field(min_length=2, max_length=160)
+    description: str = Field(min_length=5)
+    category: str = Field(min_length=2, max_length=80)
+    required_documents: list[str] = Field(default_factory=list)
+    procedure_steps: list[str] = Field(default_factory=list)
+    fee: str = Field(min_length=1, max_length=80)
+    processing_time: str = Field(min_length=1, max_length=80)
+    office_id: str = Field(min_length=2, max_length=80)
+
+
+class ServiceUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=160)
+    description: str | None = Field(default=None, min_length=5)
+    category: str | None = Field(default=None, min_length=2, max_length=80)
+    required_documents: list[str] | None = None
+    procedure_steps: list[str] | None = None
+    fee: str | None = Field(default=None, min_length=1, max_length=80)
+    processing_time: str | None = Field(default=None, min_length=1, max_length=80)
+    office_id: str | None = Field(default=None, min_length=2, max_length=80)
+
+
+class DocumentListOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    title: str
+    category: str
+    source: str
+    doc_date: date
+    office_id: str | None = None
+    status: DocumentStatus
+    created_at: datetime
+
+
+class DocumentDetailOut(DocumentListOut):
+    file_path: str | None = None
+    content_text: str
+    created_by: str
+
+
+class DocumentCreate(BaseModel):
+    title: str = Field(min_length=3, max_length=255)
+    category: str = Field(min_length=2, max_length=80)
+    source: str = Field(min_length=2, max_length=160)
+    doc_date: date
+    office_id: str | None = None
+    content_text: str = Field(min_length=20)
+    status: DocumentStatus = DocumentStatus.approved

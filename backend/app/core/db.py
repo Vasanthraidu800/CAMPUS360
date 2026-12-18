@@ -25,6 +25,7 @@ def get_db() -> Generator[Session, None, None]:
 
 def init_db() -> None:
     """Create tables if they do not exist."""
+    import app.models.campus  # noqa: F401
     import app.models.user  # noqa: F401
 
     Base.metadata.create_all(bind=engine)

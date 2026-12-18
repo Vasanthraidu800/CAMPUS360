@@ -9,8 +9,9 @@ from slowapi.errors import RateLimitExceeded
 from app.core.config import settings
 from app.core.db import SessionLocal, check_db_health, init_db
 from app.core.rate_limit import limiter
-from app.routers import admin, auth
+from app.routers import admin, auth, documents, services
 from app.services.seed import seed_demo_users
+from app.services.seed_campus import seed_campus_data
 
 
 @asynccontextmanager
@@ -20,6 +21,7 @@ async def lifespan(_: FastAPI):
         db = SessionLocal()
         try:
             seed_demo_users(db)
+            seed_campus_data(db)
         finally:
             db.close()
     yield
@@ -55,3 +57,5 @@ def health() -> dict[str, str]:
 
 app.include_router(auth.router)
 app.include_router(admin.router)
+app.include_router(services.router)
+app.include_router(documents.router)

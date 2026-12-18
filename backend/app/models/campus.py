@@ -1,0 +1,69 @@
+from datetime import date, datetime, timezone
+import enum
+import uuid
+
+from sqlalchemy import JSON, Date, DateTime, Enum, ForeignKey, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.core.db import Base
+
+
+class DocumentStatus(str, enum.Enum):
+    approved = "approved"
+    pending = "pending"
+
+
+def _utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _uuid_str() -> str:
+    return str(uuid.uuid4())
+
+
+class Office(Base):
+    __tablename__ = "offices"
+
+    id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    building: Mapped[str] = mapped_column(String(120), nullable=False)
+    floor: Mapped[str] = mapped_column(String(40), nullable=False)
+    room: Mapped[str] = mapped_column(String(40), nullable=False)
+    timings: Mapped[str] = mapped_column(String(120), nullable=False)
+    contact_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    contact_phone: Mapped[str] = mapped_column(String(40), nullable=False)
+    contact_email: Mapped[str] = mapped_column(String(255), nullable=False)
+
+
+class Service(Base):
+    __tablename__ = "services"
+
+    id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    name: Mapped[str] = mapped_column(String(160), nullable=False, index=True)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    category: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
+    required_documents: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    procedure_steps: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    fee: Mapped[str] = mapped_column(String(80), nullable=False)
+    processing_time: Mapped[str] = mapped_column(String(80), nullable=False)
+    office_id: Mapped[str] = mapped_column(String(80), ForeignKey("offices.id"), nullable=False, index=True)
+
+    office: Mapped[Office] = relationship("Office", lazy="joined")
+
+
+class Document(Base):
+    __tablename__ = "documents"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid_str)
+    title: Mapped[str] = mapped_column(String(255), unique=True, nullable=False, index=True)
+    category: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
+    source: Mapped[str] = mapped_column(String(160), nullable=False)
+    doc_date: Mapped[date] = mapped_column(Date, nullable=False)
+    office_id: Mapped[str | None] = mapped_column(String(80), ForeignKey("offices.id"), nullable=True, index=True)
+    file_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    content_text: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[DocumentStatus] = mapped_column(
+        Enum(DocumentStatus, native_enum=False), default=DocumentStatus.approved, nullable=False
+    )
+    created_by: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
