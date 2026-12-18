@@ -1,3 +1,4 @@
+import re
 from datetime import date, datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -9,6 +10,8 @@ from app.core.security import get_current_user, require_role
 from app.models.academics import (
     Assignment,
     AssignmentCompletion,
+    CampusEvent,
+    ScheduledTest,
     AttendanceRecord,
     Course,
     Notice,
@@ -21,6 +24,10 @@ from app.models.academics import (
 from app.models.user import AuditLog, User, UserRole
 from app.schemas.academics import (
     AssignmentCompletionRequest,
+    CampusEventCreate,
+    CampusEventOut,
+    ScheduledTestCreate,
+    ScheduledTestOut,
     AssignmentCreateRequest,
     AssignmentOut,
     AssignmentUpdateRequest,
@@ -124,6 +131,8 @@ def get_my_timetable(
         entries = db.scalars(
             select(TimetableEntry).where(TimetableEntry.faculty_id == current_user.id)
         ).all()
+    elif current_user.role in (UserRole.management, UserRole.admin):
+        entries = db.scalars(select(TimetableEntry)).all()
     else:
         sec = resolve_student_section(current_user)
         if not sec:
@@ -151,6 +160,13 @@ def change_timetable_entry(
             detail="You are not authorized to modify another faculty member's timetable entry",
         )
 
+    for _t in (payload.start_time, payload.end_time):
+        if _t is not None and not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", _t):
+            raise HTTPException(status_code=422, detail="Time must be HH:MM (24h)")
+    _new_start = payload.start_time or entry.start_time
+    _new_end = payload.end_time or entry.end_time
+    if _new_start >= _new_end:
+        raise HTTPException(status_code=422, detail="start_time must be before end_time")
     graph = get_campus_graph()
     if payload.room_node_id is not None and payload.room_node_id not in graph.nodes:
         raise HTTPException(
@@ -294,6 +310,21 @@ def mark_attendance_bulk(
     course = db.get(Course, payload.course_id)
     if course is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+    if not payload.records:
+        raise HTTPException(status_code=422, detail="records must not be empty")
+    if payload.date > date.today():
+        raise HTTPException(status_code=422, detail="Cannot mark attendance for a future date")
+    _ids = [r.student_id for r in payload.records]
+    if len(set(_ids)) != len(_ids):
+        raise HTTPException(status_code=422, detail="Duplicate student_id in records")
+    _students = {u.id: u for u in db.scalars(select(User).where(User.id.in_(_ids))).all()}
+    _bad = [i for i in _ids if i not in _students or _students[i].role != UserRole.student]
+    if _bad:
+        raise HTTPException(status_code=422, detail=f"Unknown or non-student ids: {_bad[:5]}")
+    _teaches = db.scalar(select(TimetableEntry.id).where(
+        TimetableEntry.faculty_id == current_user.id, TimetableEntry.course_id == payload.course_id))
+    if _teaches is None:
+        raise HTTPException(status_code=403, detail="You are not assigned to teach this course")
 
     student_ids = [r.student_id for r in payload.records]
     existing_records = db.scalars(
@@ -377,6 +408,8 @@ def mark_attendance_bulk(
             deduplicate_unread=True,
         )
 
+    db.add(AuditLog(user_id=current_user.id, action="attendance_marked",
+                    detail=f"course={payload.course_id} date={payload.date} records={len(payload.records)}"))
     db.commit()
     return AttendanceMarkResponse(
         course_id=payload.course_id,
@@ -415,6 +448,9 @@ def get_section_attendance(
                 name=s.name,
                 email=s.email,
                 overall_percent=pct,
+                attended=att,
+                total=tot,
+                risk_level=("critical" if tot and pct < 65 else "at_risk" if tot and pct < 75 else "safe"),
             )
         )
     return out
@@ -443,6 +479,7 @@ def list_notices(
     for n in notices:
         authorized = (
             current_user.role in (UserRole.management, UserRole.admin)
+            or n.author_id == current_user.id
             or is_user_targeted(current_user, n.target)
         )
         if not authorized:
@@ -477,6 +514,7 @@ def get_notice(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Notice not found")
     if (
         current_user.role not in (UserRole.management, UserRole.admin)
+        and notice.author_id != current_user.id
         and not is_user_targeted(current_user, notice.target)
     ):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to view this notice")
@@ -511,6 +549,14 @@ def create_notice(
     ),
     db: Session = Depends(get_db),
 ) -> NoticeOut:
+    _t = payload.target.strip()
+    if not (_t == "all" or re.fullmatch(r"(section|department):[A-Za-z0-9\- ]+", _t)
+            or _t in ("role:student", "role:faculty", "role:management")):
+        raise HTTPException(status_code=422, detail="target must be all, section:<code>, department:<code> or role:<role>")
+    if current_user.role == UserRole.faculty and payload.priority == NoticePriority.emergency and _t == "all":
+        raise HTTPException(status_code=403, detail="Faculty emergency notices must target a section/department; campus-wide emergency is management/admin only")
+    if not get_targeted_users(db, _t):
+        raise HTTPException(status_code=422, detail="target matches no active users")
     notice = Notice(
         title=payload.title,
         body=payload.body,
@@ -518,21 +564,24 @@ def create_notice(
         priority=payload.priority,
         author_id=current_user.id,
         author_role=current_user.role.value,
-        target=payload.target,
+        target=_t,
     )
     db.add(notice)
     db.flush()
 
-    if payload.priority == NoticePriority.emergency:
-        targeted = get_targeted_users(db, payload.target)
-        notify_users(
-            db,
-            [u.id for u in targeted],
-            notif_type="emergency_notice",
-            title=f"EMERGENCY: {payload.title}",
-            body=payload.body,
-            related_id=notice.id,
-        )
+    targeted = [u for u in get_targeted_users(db, _t) if u.id != current_user.id]
+    _emg = payload.priority == NoticePriority.emergency
+    notify_users(
+        db,
+        [u.id for u in targeted],
+        notif_type="emergency_notice" if _emg else "notice",
+        title=(f"EMERGENCY: {payload.title}" if _emg else payload.title),
+        body=payload.body,
+        related_id=notice.id,
+    )
+    db.add(AuditLog(user_id=current_user.id,
+                    action="emergency_notice_published" if _emg else "notice_published",
+                    detail=f"notice={notice.id} category={payload.category} target={_t}"))
 
     db.commit()
     db.refresh(notice)
@@ -597,12 +646,13 @@ def get_notice_receipts(
     ):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
 
-    targeted = get_targeted_users(db, notice.target)
+    targeted = [u for u in get_targeted_users(db, notice.target) if u.id != notice.author_id]
     total_targeted = len(targeted)
+    targeted_ids = {u.id for u in targeted}
     reads = db.scalars(
         select(NoticeRead.user_id).where(NoticeRead.notice_id == notice_id)
     ).all()
-    read_count = len(set(reads))
+    read_count = len(set(reads) & targeted_ids)
     pct = round((read_count / total_targeted) * 100.0, 2) if total_targeted > 0 else 0.0
     return NoticeReceiptsOut(
         notice_id=notice_id,
@@ -684,6 +734,8 @@ def list_assignments(
             .where(Assignment.faculty_id == current_user.id)
             .order_by(Assignment.deadline.asc())
         ).all()
+    elif current_user.role in (UserRole.management, UserRole.admin):
+        items = db.scalars(select(Assignment).order_by(Assignment.deadline.asc())).all()
     else:
         sec = resolve_student_section(current_user)
         if not sec:
@@ -724,6 +776,9 @@ def create_assignment(
     if course is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
+    if db.scalar(select(TimetableEntry.id).where(
+        TimetableEntry.faculty_id == current_user.id, TimetableEntry.course_id == payload.course_id)) is None:
+        raise HTTPException(status_code=403, detail="You are not assigned to teach this course")
     assignment = Assignment(
         course_id=payload.course_id,
         faculty_id=current_user.id,
@@ -732,6 +787,17 @@ def create_assignment(
         deadline=payload.deadline,
     )
     db.add(assignment)
+    db.flush()
+    _sections = set(db.scalars(select(TimetableEntry.section).where(
+        TimetableEntry.course_id == payload.course_id)).all())
+    _sids = [s.id for sec in _sections for s in get_section_students(db, sec)]
+    if _sids:
+        notify_users(db, _sids, notif_type="assignment_created",
+                     title=f"New Assignment: {course.code}",
+                     body=f"{payload.title} — due {payload.deadline.isoformat()}",
+                     related_id=assignment.id)
+    db.add(AuditLog(user_id=current_user.id, action="assignment_created",
+                    detail=f"assignment={assignment.id} course={payload.course_id}"))
     db.commit()
     db.refresh(assignment)
     return _build_assignment_out(
@@ -853,3 +919,117 @@ def set_assignment_completion(
         existing,
         datetime.now(timezone.utc),
     )
+
+
+@router.delete("/api/assignments/{assignment_id}")
+def delete_assignment(assignment_id: str, current_user: User = Depends(require_role(UserRole.faculty, UserRole.admin)), db: Session = Depends(get_db)):
+    a = db.get(Assignment, assignment_id)
+    if a is None:
+        raise HTTPException(status_code=404, detail="Assignment not found")
+    if current_user.role == UserRole.faculty and a.faculty_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized to delete this assignment")
+    db.query(AssignmentCompletion).filter(AssignmentCompletion.assignment_id == assignment_id).delete()
+    db.delete(a)
+    db.add(AuditLog(user_id=current_user.id, action="assignment_deleted", detail=f"assignment={assignment_id}"))
+    db.commit()
+    return {"status": "deleted", "id": assignment_id}
+
+
+@router.get("/api/faculty/classes")
+def faculty_classes(current_user: User = Depends(require_role(UserRole.faculty)), db: Session = Depends(get_db)):
+    entries = db.scalars(select(TimetableEntry).where(TimetableEntry.faculty_id == current_user.id)).all()
+    courses = {c.id: c for c in db.scalars(select(Course)).all()}
+    seen = {}
+    for e in entries:
+        key = (e.section, e.course_id)
+        if key not in seen:
+            c = courses.get(e.course_id)
+            seen[key] = {"section": e.section, "course_id": e.course_id,
+                         "course_code": c.code if c else e.course_id,
+                         "course_name": c.name if c else e.course_id,
+                         "student_count": len(get_section_students(db, e.section))}
+    return sorted(seen.values(), key=lambda x: (x["section"], x["course_code"]))
+
+
+@router.get("/api/events", response_model=list[CampusEventOut])
+def list_events(kind: str | None = Query(default=None), current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    stmt = select(CampusEvent).order_by(CampusEvent.event_date.asc())
+    if kind:
+        stmt = stmt.where(CampusEvent.kind == kind)
+    return [e for e in db.scalars(stmt).all()
+            if current_user.role in (UserRole.management, UserRole.admin) or is_user_targeted(current_user, e.target)]
+
+
+@router.post("/api/events", response_model=CampusEventOut, status_code=201)
+def create_event(payload: CampusEventCreate, current_user: User = Depends(require_role(UserRole.management, UserRole.admin)), db: Session = Depends(get_db)):
+    ev = CampusEvent(**payload.model_dump(), created_by=current_user.id)
+    db.add(ev); db.flush()
+    targeted = [u for u in get_targeted_users(db, payload.target) if u.id != current_user.id]
+    notify_users(db, [u.id for u in targeted], notif_type=payload.kind,
+                 title=f"{'Holiday' if payload.kind=='holiday' else 'Event'}: {payload.title}",
+                 body=f"{payload.event_date.isoformat()} {payload.venue} {payload.description}".strip(),
+                 related_id=ev.id)
+    db.add(AuditLog(user_id=current_user.id, action=f"{payload.kind}_published", detail=f"event={ev.id} date={payload.event_date}"))
+    db.commit(); db.refresh(ev)
+    return ev
+
+
+@router.delete("/api/events/{event_id}")
+def delete_event(event_id: str, current_user: User = Depends(require_role(UserRole.management, UserRole.admin)), db: Session = Depends(get_db)):
+    ev = db.get(CampusEvent, event_id)
+    if ev is None:
+        raise HTTPException(status_code=404, detail="Event not found")
+    db.delete(ev)
+    db.add(AuditLog(user_id=current_user.id, action="event_deleted", detail=f"event={event_id}"))
+    db.commit()
+    return {"status": "deleted", "id": event_id}
+
+
+def _test_out(db, t):
+    c = db.get(Course, t.course_id); f = db.get(User, t.faculty_id)
+    out = ScheduledTestOut.model_validate(t)
+    out.course_code = c.code if c else t.course_id
+    out.course_name = c.name if c else t.course_id
+    out.faculty_name = f.name if f else "Faculty"
+    return out
+
+
+@router.get("/api/tests", response_model=list[ScheduledTestOut])
+def list_tests(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    items = db.scalars(select(ScheduledTest).order_by(ScheduledTest.test_date.asc())).all()
+    if current_user.role == UserRole.student:
+        sec = resolve_student_section(current_user)
+        items = [t for t in items if t.section == sec]
+    elif current_user.role == UserRole.faculty:
+        items = [t for t in items if t.faculty_id == current_user.id]
+    return [_test_out(db, t) for t in items]
+
+
+@router.post("/api/tests", response_model=ScheduledTestOut, status_code=201)
+def create_test(payload: ScheduledTestCreate, current_user: User = Depends(require_role(UserRole.faculty)), db: Session = Depends(get_db)):
+    course = db.get(Course, payload.course_id)
+    if course is None:
+        raise HTTPException(status_code=404, detail="Course not found")
+    if db.scalar(select(TimetableEntry.id).where(TimetableEntry.faculty_id == current_user.id,
+                 TimetableEntry.course_id == payload.course_id, TimetableEntry.section == payload.section)) is None:
+        raise HTTPException(status_code=403, detail="You are not assigned to teach this course to this section")
+    t = ScheduledTest(**payload.model_dump(), faculty_id=current_user.id)
+    db.add(t); db.flush()
+    notify_users(db, [s.id for s in get_section_students(db, payload.section)],
+                 notif_type="test_scheduled", title=f"Test Scheduled: {course.code}",
+                 body=f"{payload.title} on {payload.test_date.isoformat()} at {payload.start_time}",
+                 related_id=t.id)
+    db.add(AuditLog(user_id=current_user.id, action="test_scheduled", detail=f"test={t.id} course={payload.course_id} section={payload.section}"))
+    db.commit(); db.refresh(t)
+    return _test_out(db, t)
+
+
+@router.delete("/api/tests/{test_id}")
+def delete_test(test_id: str, current_user: User = Depends(require_role(UserRole.faculty, UserRole.admin)), db: Session = Depends(get_db)):
+    t = db.get(ScheduledTest, test_id)
+    if t is None:
+        raise HTTPException(status_code=404, detail="Test not found")
+    if current_user.role == UserRole.faculty and t.faculty_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    db.delete(t); db.commit()
+    return {"status": "deleted", "id": test_id}

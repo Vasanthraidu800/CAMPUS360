@@ -26,3 +26,19 @@ class AskResponse(BaseModel):
     navigate_to: str | None = None
     abstained: bool
     latency_ms: int
+
+
+class NotesSummaryRequest(BaseModel):
+    document_id: str
+
+
+class NotesSummaryResponse(BaseModel):
+    document_id: str
+    title: str
+    summary: str
+    citations: list[CitationOut]
+
+
+class NotesAskRequest(BaseModel):
+    document_id: str
+    question: str = Field(min_length=2, max_length=1000)

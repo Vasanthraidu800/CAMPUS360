@@ -23,6 +23,9 @@ import type {
   ServiceListItem,
 } from "../types/services";
 
+interface MgmtStats { total_users: number; notices: number; services: number; offices: number; documents: number; events: number; holidays: number; students_below_75: number }
+interface CampusEventItem { id: string; kind: string; title: string; event_date: string; venue: string }
+
 export function ManagementDashboardPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -59,17 +62,39 @@ export function ManagementDashboardPage() {
   const [svcDocsText, setSvcDocsText] = useState("");
   const [svcStepsText, setSvcStepsText] = useState("");
   const [savingSvc, setSavingSvc] = useState(false);
+  const [stats, setStats] = useState<MgmtStats | null>(null);
+  const [events, setEvents] = useState<CampusEventItem[]>([]);
+  const [evKind, setEvKind] = useState("event");
+  const [evTitle, setEvTitle] = useState("");
+  const [evDate, setEvDate] = useState(() => new Date(Date.now() + 86400000).toISOString().slice(0, 10));
+  const [evVenue, setEvVenue] = useState("");
+  const [officeId, setOfficeId] = useState("");
+  const [officeTimings, setOfficeTimings] = useState("");
+  const [officeContact, setOfficeContact] = useState("");
+  const [officePhone, setOfficePhone] = useState("");
+  const [officeEmail, setOfficeEmail] = useState("");
 
   const loadConsole = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [svcList, docList, noticeList, officeList] = await Promise.all([
+      const [svcList, docList, noticeList, officeList, statsData, eventList] = await Promise.all([
         api.get<ServiceListItem[]>("/api/services"),
         api.get<DocumentListItem[]>("/api/documents"),
         api.get<NoticeItem[]>("/api/notices"),
         api.get<OfficeDetail[]>("/api/offices"),
+        api.get<MgmtStats>("/api/management/stats"),
+        api.get<CampusEventItem[]>("/api/events"),
       ]);
+      setStats(statsData);
+      setEvents(eventList);
+      if (officeList.length > 0) {
+        setOfficeId((prev) => prev || officeList[0].id);
+        setOfficeTimings((prev) => prev || officeList[0].timings);
+        setOfficeContact((prev) => prev || officeList[0].contact_name);
+        setOfficePhone((prev) => prev || officeList[0].contact_phone);
+        setOfficeEmail((prev) => prev || officeList[0].contact_email);
+      }
       setServices(svcList);
       setDocuments(docList);
       setNotices(noticeList);
@@ -242,6 +267,33 @@ export function ManagementDashboardPage() {
   };
 
   const indexedDocsCount = documents.filter((d) => d.indexed).length;
+
+  const handlePublishEvent = async (e: FormEvent) => {
+    e.preventDefault();
+    try {
+      const created = await api.post<CampusEventItem>("/api/events", {
+        kind: evKind, title: evTitle.trim(), description: "", event_date: evDate, venue: evVenue.trim(), target: "all",
+      });
+      setEvents((prev) => [...prev, created]); setEvTitle(""); setEvVenue("");
+      showToast(t("final.success"), "success");
+    } catch (err) { showToast(err instanceof ApiError ? err.detail : t("mgmtDash.loadError"), "error"); }
+  };
+  const handleSaveOffice = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!officeId) return;
+    try {
+      const updated = await api.put<OfficeDetail>(`/api/offices/${officeId}`, {
+        timings: officeTimings, contact_name: officeContact, contact_phone: officePhone, contact_email: officeEmail,
+      });
+      setOffices((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
+      showToast(t("final.success"), "success");
+    } catch (err) { showToast(err instanceof ApiError ? err.detail : t("mgmtDash.loadError"), "error"); }
+  };
+  const selectOffice = (id: string) => {
+    setOfficeId(id);
+    const o = offices.find((x) => x.id === id);
+    if (o) { setOfficeTimings(o.timings); setOfficeContact(o.contact_name); setOfficePhone(o.contact_phone); setOfficeEmail(o.contact_email); }
+  };
 
   return (
     <AppShell title={t("routes.management.title")}>
@@ -653,6 +705,60 @@ export function ManagementDashboardPage() {
                 ))}
               </div>
             </Card>
+            {stats && (
+              <Card className="space-y-2">
+                <h3 className="text-sm font-semibold text-[#0B1F3A]">{t("final.stats")}</h3>
+                <div className="flex flex-wrap gap-2 text-xs">
+                  <Badge tone="navy">Users: {stats.total_users}</Badge>
+                  <Badge tone="navy">Notices: {stats.notices}</Badge>
+                  <Badge tone="navy">Services: {stats.services}</Badge>
+                  <Badge tone="navy">Offices: {stats.offices}</Badge>
+                  <Badge tone="navy">Documents: {stats.documents}</Badge>
+                  <Badge tone="amber">Below 75%: {stats.students_below_75}</Badge>
+                </div>
+              </Card>
+            )}
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <Card>
+                <form onSubmit={handlePublishEvent} className="space-y-4">
+                  <h3 className="text-sm font-semibold text-[#0B1F3A]">{t("final.eventsTitle")}</h3>
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="ev-kind" className="text-sm font-medium text-[#0B1F3A]">{t("final.eventKind")}</label>
+                    <select id="ev-kind" value={evKind} onChange={(e) => setEvKind(e.target.value)} className="rounded-xl border border-[#0B1F3A]/20 bg-white px-3 py-2.5 text-sm">
+                      <option value="event">{t("final.event")}</option>
+                      <option value="holiday">{t("final.holiday")}</option>
+                    </select>
+                  </div>
+                  <Input label={t("final.testTitle")} required value={evTitle} onChange={(e) => setEvTitle(e.target.value)} />
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <Input label={t("final.testDate")} type="date" required value={evDate} onChange={(e) => setEvDate(e.target.value)} />
+                    <Input label={t("final.venue")} value={evVenue} onChange={(e) => setEvVenue(e.target.value)} />
+                  </div>
+                  <Button type="submit">{t("final.publishEvent")}</Button>
+                  <ul className="space-y-1 text-xs text-[#334155]">
+                    {events.map((x) => <li key={x.id}>{x.event_date} · {x.kind} · {x.title} {x.venue ? `· ${x.venue}` : ""}</li>)}
+                  </ul>
+                </form>
+              </Card>
+              <Card>
+                <form onSubmit={handleSaveOffice} className="space-y-4">
+                  <h3 className="text-sm font-semibold text-[#0B1F3A]">{t("final.officeEdit")}</h3>
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="office-select" className="text-sm font-medium text-[#0B1F3A]">{t("final.office")}</label>
+                    <select id="office-select" value={officeId} onChange={(e) => selectOffice(e.target.value)} className="rounded-xl border border-[#0B1F3A]/20 bg-white px-3 py-2.5 text-sm">
+                      {offices.map((o) => <option key={o.id} value={o.id}>{o.name} · {o.building} · {o.floor}</option>)}
+                    </select>
+                  </div>
+                  <Input label={t("final.timings")} required value={officeTimings} onChange={(e) => setOfficeTimings(e.target.value)} />
+                  <Input label={t("final.contactName")} required value={officeContact} onChange={(e) => setOfficeContact(e.target.value)} />
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <Input label={t("final.contactPhone")} required value={officePhone} onChange={(e) => setOfficePhone(e.target.value)} />
+                    <Input label={t("final.contactEmail")} required value={officeEmail} onChange={(e) => setOfficeEmail(e.target.value)} />
+                  </div>
+                  <Button type="submit">{t("final.saveOffice")}</Button>
+                </form>
+              </Card>
+            </div>
           </>
         )}
       </div>

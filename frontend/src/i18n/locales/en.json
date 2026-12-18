@@ -600,5 +600,35 @@
         "body": "Switch between English, Telugu, and Hindi anytime, and tap Listen to hear answers and alerts aloud."
       }
     }
+  },
+  "final": {
+    "testsTab": "Tests & Materials",
+    "assignedClasses": "Assigned classes",
+    "scheduleTest": "Schedule test",
+    "testTitle": "Test title",
+    "testDate": "Test date",
+    "uploadNotes": "Upload notes / resources",
+    "notesTitle": "Notes title",
+    "chooseFile": "Choose file (.pdf/.txt/.md)",
+    "publish": "Publish",
+    "success": "Saved successfully",
+    "eventsTitle": "Events & Holidays",
+    "eventKind": "Type",
+    "event": "Event",
+    "holiday": "Holiday",
+    "venue": "Venue",
+    "publishEvent": "Publish event / holiday",
+    "officeEdit": "Office & contact info",
+    "office": "Office",
+    "timings": "Timings",
+    "contactName": "Contact person",
+    "contactPhone": "Contact phone",
+    "contactEmail": "Contact email",
+    "saveOffice": "Save office",
+    "stats": "Campus overview",
+    "summarize": "AI summarize",
+    "summary": "AI summary",
+    "askNotes": "Ask about these notes",
+    "ask": "Ask"
   }
 }

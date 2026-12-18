@@ -99,6 +99,9 @@ class SectionStudentAttendanceOut(BaseModel):
     name: str
     email: str
     overall_percent: float
+    attended: int = 0
+    total: int = 0
+    risk_level: str = "safe"  # safe | at_risk (<75) | critical (<65)
 
 
 class NoticeOut(BaseModel):
@@ -209,3 +212,52 @@ class StudentNoteOut(BaseModel):
     resource_url: str | None = None
     created_at: datetime
     updated_at: datetime
+
+
+class CampusEventCreate(BaseModel):
+    kind: str = Field(default="event", pattern="^(event|holiday)$")
+    title: str = Field(min_length=3, max_length=200)
+    description: str = Field(default="", max_length=2000)
+    event_date: date
+    venue: str = Field(default="", max_length=160)
+    target: str = Field(default="all", max_length=80)
+
+
+class CampusEventOut(BaseModel):
+    id: str
+    kind: str
+    title: str
+    description: str
+    event_date: date
+    venue: str
+    target: str
+    created_by: str
+    created_at: datetime
+    model_config = {"from_attributes": True}
+
+
+class ScheduledTestCreate(BaseModel):
+    course_id: str
+    section: str = Field(default="CSE-3A", max_length=50)
+    title: str = Field(min_length=3, max_length=200)
+    description: str = Field(default="", max_length=2000)
+    test_date: date
+    start_time: str = Field(default="09:00", max_length=16)
+    room_node_id: str = Field(default="", max_length=80)
+
+
+class ScheduledTestOut(BaseModel):
+    id: str
+    course_id: str
+    course_code: str = ""
+    course_name: str = ""
+    faculty_id: str
+    faculty_name: str = "Faculty"
+    section: str
+    title: str
+    description: str
+    test_date: date
+    start_time: str
+    room_node_id: str
+    created_at: datetime
+    model_config = {"from_attributes": True}

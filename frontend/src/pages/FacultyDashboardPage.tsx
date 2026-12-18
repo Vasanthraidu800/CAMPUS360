@@ -21,7 +21,9 @@ import type {
 } from "../types/academics";
 import { getTodayShortDay } from "../utils/date";
 
-type FacultyTab = "attendance" | "change" | "assignments" | "notice";
+type FacultyTab = "attendance" | "change" | "assignments" | "notice" | "tests";
+interface FacultyClass { section: string; course_id: string; course_code: string; course_name: string; student_count: number }
+interface ScheduledTest { id: string; course_code: string; title: string; test_date: string; start_time: string; section: string }
 
 export function FacultyDashboardPage() {
   const { t } = useTranslation();
@@ -70,16 +72,28 @@ export function FacultyDashboardPage() {
   const [noticeCategory, setNoticeCategory] = useState("Academics");
   const [noticeTarget, setNoticeTarget] = useState("section:CSE-3A");
   const [submittingNotice, setSubmittingNotice] = useState(false);
+  const [facultyClasses, setFacultyClasses] = useState<FacultyClass[]>([]);
+  const [tests, setTests] = useState<ScheduledTest[]>([]);
+  const [testCourseId, setTestCourseId] = useState("cs301");
+  const [testTitle, setTestTitle] = useState("");
+  const [testDate, setTestDate] = useState(() => new Date(Date.now() + 4 * 86400000).toISOString().slice(0, 10));
+  const [notesTitle, setNotesTitle] = useState("");
+  const [notesCourseId, setNotesCourseId] = useState("cs301");
+  const [notesFile, setNotesFile] = useState<File | null>(null);
 
   const loadWorkspace = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [tt, secRoster, assignList] = await Promise.all([
+      const [tt, secRoster, assignList, classList, testList] = await Promise.all([
         api.get<TimetableEntry[]>("/api/timetable/me"),
         api.get<SectionStudentAttendance[]>("/api/attendance/section/CSE-3A"),
         api.get<AssignmentItem[]>("/api/assignments"),
+        api.get<FacultyClass[]>("/api/faculty/classes"),
+        api.get<ScheduledTest[]>("/api/tests"),
       ]);
+      setFacultyClasses(classList);
+      setTests(testList);
       setTimetable(tt);
       setRoster(secRoster);
       setAssignments(assignList);
@@ -265,6 +279,31 @@ export function FacultyDashboardPage() {
     }
   };
 
+  const handleScheduleTest = async (e: FormEvent) => {
+    e.preventDefault();
+    try {
+      const created = await api.post<ScheduledTest>("/api/tests", {
+        course_id: testCourseId, section: "CSE-3A", title: testTitle.trim(),
+        description: "", test_date: testDate, start_time: "10:00", room_node_id: "academic-room-101",
+      });
+      setTests((prev) => [...prev, created]); setTestTitle("");
+      showToast(t("final.success"), "success");
+    } catch (err) { showToast(err instanceof ApiError ? err.detail : t("facultyDash.loadError"), "error"); }
+  };
+  const handleUploadNotes = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!notesFile) return;
+    try {
+      const fd = new FormData();
+      fd.append("file", notesFile); fd.append("title", notesTitle.trim());
+      fd.append("category", "Study Material"); fd.append("doc_date", new Date().toISOString().slice(0, 10));
+      fd.append("course_id", notesCourseId); fd.append("target", "department:CSE");
+      await api.post("/api/documents/upload", fd);
+      setNotesTitle(""); setNotesFile(null);
+      showToast(t("final.success"), "success");
+    } catch (err) { showToast(err instanceof ApiError ? err.detail : t("facultyDash.loadError"), "error"); }
+  };
+
   return (
     <AppShell title={t("routes.faculty.title")}>
       <div className="space-y-5">
@@ -338,6 +377,14 @@ export function FacultyDashboardPage() {
               )}
             </Card>
 
+            <Card className="space-y-2">
+              <h3 className="text-sm font-semibold text-[#0B1F3A]">{t("final.assignedClasses")}</h3>
+              <div className="flex flex-wrap gap-2">
+                {facultyClasses.map((c) => (
+                  <Badge key={`${c.section}-${c.course_id}`} tone="navy">{c.section} · {c.course_code} · {c.student_count}</Badge>
+                ))}
+              </div>
+            </Card>
             {/* Action Tabs */}
             <div className="flex flex-wrap gap-2">
               {(
@@ -346,6 +393,7 @@ export function FacultyDashboardPage() {
                   ["change", "facultyDash.tabClassChange", Calendar],
                   ["assignments", "facultyDash.tabAssignments", BookOpen],
                   ["notice", "facultyDash.tabNotice", Megaphone],
+                  ["tests", "final.testsTab", BookOpen],
                 ] as const
               ).map(([key, labelKey, Icon]) => {
                 const active = tab === key;
@@ -702,6 +750,46 @@ export function FacultyDashboardPage() {
                   </Button>
                 </form>
               </Card>
+            )}
+            {tab === "tests" && (
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <Card>
+                  <form onSubmit={handleScheduleTest} className="space-y-4">
+                    <h3 className="text-sm font-semibold text-[#0B1F3A]">{t("final.scheduleTest")}</h3>
+                    <Input label={t("final.testTitle")} required value={testTitle} onChange={(e) => setTestTitle(e.target.value)} />
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div className="flex flex-col gap-1.5">
+                        <label htmlFor="test-course" className="text-sm font-medium text-[#0B1F3A]">{t("facultyDash.courseLabel")}</label>
+                        <select id="test-course" value={testCourseId} onChange={(e) => setTestCourseId(e.target.value)} className="rounded-xl border border-[#0B1F3A]/20 bg-white px-3 py-2.5 text-sm">
+                          {courses.map((c) => <option key={c.id} value={c.id}>{c.code} · {c.name}</option>)}
+                        </select>
+                      </div>
+                      <Input label={t("final.testDate")} type="date" required value={testDate} onChange={(e) => setTestDate(e.target.value)} />
+                    </div>
+                    <Button type="submit">{t("final.scheduleTest")}</Button>
+                    <ul className="space-y-1 text-xs text-[#334155]">
+                      {tests.map((x) => <li key={x.id}>{x.test_date} · {x.course_code} · {x.title} ({x.section})</li>)}
+                    </ul>
+                  </form>
+                </Card>
+                <Card>
+                  <form onSubmit={handleUploadNotes} className="space-y-4">
+                    <h3 className="text-sm font-semibold text-[#0B1F3A]">{t("final.uploadNotes")}</h3>
+                    <Input label={t("final.notesTitle")} required value={notesTitle} onChange={(e) => setNotesTitle(e.target.value)} />
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor="notes-course" className="text-sm font-medium text-[#0B1F3A]">{t("facultyDash.courseLabel")}</label>
+                      <select id="notes-course" value={notesCourseId} onChange={(e) => setNotesCourseId(e.target.value)} className="rounded-xl border border-[#0B1F3A]/20 bg-white px-3 py-2.5 text-sm">
+                        {courses.map((c) => <option key={c.id} value={c.id}>{c.code} · {c.name}</option>)}
+                      </select>
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor="notes-file" className="text-sm font-medium text-[#0B1F3A]">{t("final.chooseFile")}</label>
+                      <input id="notes-file" type="file" accept=".pdf,.txt,.md" required onChange={(e) => setNotesFile(e.target.files?.[0] ?? null)} className="text-sm" />
+                    </div>
+                    <Button type="submit">{t("final.publish")}</Button>
+                  </form>
+                </Card>
+              </div>
             )}
           </>
         )}

@@ -106,3 +106,26 @@ class DocumentCreate(BaseModel):
     target: str = Field(default="all", max_length=80)
     content_text: str = Field(min_length=20)
     status: DocumentStatus = DocumentStatus.approved
+
+
+class OfficeCreate(BaseModel):
+    id: str = Field(min_length=2, max_length=80)
+    name: str = Field(min_length=2, max_length=160)
+    building: str = Field(min_length=2, max_length=120)
+    floor: str = Field(min_length=1, max_length=40)
+    room: str = Field(min_length=1, max_length=40)
+    timings: str = Field(min_length=2, max_length=120)
+    contact_name: str = Field(min_length=2, max_length=120)
+    contact_phone: str = Field(min_length=5, max_length=40)
+    contact_email: str = Field(min_length=5, max_length=255)
+
+
+class OfficeUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=160)
+    building: str | None = Field(default=None, min_length=2, max_length=120)
+    floor: str | None = Field(default=None, min_length=1, max_length=40)
+    room: str | None = Field(default=None, min_length=1, max_length=40)
+    timings: str | None = Field(default=None, min_length=2, max_length=120)
+    contact_name: str | None = Field(default=None, min_length=2, max_length=120)
+    contact_phone: str | None = Field(default=None, min_length=5, max_length=40)
+    contact_email: str | None = Field(default=None, min_length=5, max_length=255)
