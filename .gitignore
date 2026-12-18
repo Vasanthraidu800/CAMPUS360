@@ -31,6 +31,7 @@ build/
 *.pt
 *.safetensors
 backend/.model_cache/
+.model_cache/
 backend/data/
 
 # IDE / OS

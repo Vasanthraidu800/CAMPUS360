@@ -1,35 +1,45 @@
 # Campus360 Architecture
 
-## System Overview
-
 ```mermaid
-flowchart LR
-  FE["Frontend (React + TS + Vite + Tailwind + i18next)"] -->|REST + JWT| API["FastAPI Backend"]
-  API --> AUTH["Core: JWT + bcrypt + RBAC"]
-  API --> NAV["Navigation Service (Graph / Accessible Routing)"]
-  API --> RAG["AI Assistant (Grounded RAG + Citations)"]
-  API --> OPS["Academic Ops (Attendance, Timetable, Notices)"]
-  RAG --> DB[("PostgreSQL 16 + pgvector")]
-  NAV --> DB
-  OPS --> DB
-  AUTH --> DB
+flowchart TD
+    Client["Frontend / API Consumer (HTTP + Bearer JWT)"] --> API["FastAPI Application (app/main.py)"]
+
+    subgraph Routers["API Routers (app/routers)"]
+        RAuth["auth & admin"]
+        RServices["services & documents"]
+        RAssist["assistant"]
+        RNav["navigation"]
+        RAcad["academics (timetable, attendance, notices, notifications, assignments)"]
+    end
+
+    API --> Routers
+
+    RAuth --> DB["SQLite (native) / PostgreSQL (Docker) via SQLAlchemy"]
+    RServices --> DB
+    RAcad --> DB
+
+    RServices --> Ingest["Chunking & Ingestion (app/services/ingestion.py)"]
+    Ingest --> Embed["fastembed (BAAI/bge-small-en-v1.5, 384-d)"]
+    Ingest --> FAISS["FAISS IndexFlatIP (backend/data/faiss.index)"]
+
+    RAssist --> Retrieval["Hybrid Retrieval: FAISS + BM25 -> RRF (k=60)"]
+    Retrieval --> Embed
+    Retrieval --> FAISS
+    Retrieval --> DB
+    Retrieval --> Rerank["fastembed CrossEncoder (Xenova/ms-marco-MiniLM-L-6-v2)"]
+    Rerank --> Gen["Answer Generation (app/services/generation.py)"]
+    Gen -->|"GEMINI_API_KEY / GROQ_API_KEY set"| LLM["Gemini 2.0 Flash / Groq Llama-3.1-8B"]
+    Gen -->|"No API key (offline default)"| Fallback["Extractive Fallback + Citations"]
+
+    RNav --> NavEngine["Dijkstra Router (heapq) + Turn-by-Turn Engine"]
+    NavEngine --> Graph["Campus Graph JSON (data/seed/campus_graph.json)"]
 ```
 
-## Module Map (`backend/app/`)
-- `core/`: `config.py` (env settings), `db.py` (SQLAlchemy engine + healthcheck), future JWT/RBAC dependencies.
-- `models/`: SQLAlchemy ORM models (users, buildings/nodes/edges, documents/chunks, attendance, timetable, notices, audit logs).
-- `schemas/`: Pydantic request/response contracts matching `docs/API_CONTRACT.md`.
-- `services/`: Business logic (graph shortest-path routing, RAG retrieval & citation grounding, academic operations).
-- `routers/`: FastAPI route handlers (`auth`, `services`, `documents`, `assistant`, `navigation`, `attendance`, `timetable`, `notices`, `notifications`, `admin`).
+## Components
 
-## Batch Roadmap (B0–B7)
-| Batch | Scope | Requirements | Mentor Connect |
-|---|---|---|---|
-| **B0** | Monorepo, Docker Compose, `/health`, API contract, Architecture | NFR | MC-1 (Fri 22:00) |
-| **B1** | Auth, JWT + bcrypt, RBAC (`student`, `faculty`, `management`, `admin`), audit logs | R4 | MC-1 / MC-3 |
-| **B2** | Indoor navigation graph, QR anchor lookup, accessible routing | R1 | MC-2 (Sat 11:00) |
-| **B3** | Document ingestion, pgvector embeddings, grounded AI assistant + citations | R2 | MC-2 (Sat 11:00) |
-| **B4** | Signature flow integration (AI -> cited answer -> navigate_to office) | R1, R2 | MC-2 (Sat 11:00) |
-| **B5** | Attendance, timetable, notices, and notifications | R3 | MC-3 (Sat 21:00) |
-| **B6** | Multilingual (Telugu/Hindi) + accessibility + frontend integration | R5 | MC-4 (Sun 11:00) |
-| **B7** | End-to-end tests, performance tuning, one-command setup polish | NFR | MC-4 (Sun 11:00) |
+- **FastAPI Application & Routers (`backend/app/main.py`, `backend/app/routers/`)**: Exposes REST endpoints protected by JWT authentication (`PyJWT` + `bcrypt`) and role-based access control (`student`, `faculty`, `management`, `admin`), with `slowapi` rate limiting on login and assistant queries.
+- **Relational Store (`SQLAlchemy` on SQLite or PostgreSQL)**: Persists users, audit logs, offices, services, documents, document chunks, courses, timetable entries, attendance records, notices, notice read receipts, notifications, and assignments. Native mode defaults to SQLite (`campus360.db`); Docker Compose provisions PostgreSQL (`pgvector/pgvector:pg16`).
+- **Vector Store & Hybrid Retrieval (`app/services/faiss_store.py`, `app/services/retrieval.py`)**: Chunks circulars and PDFs into overlapping segments, embeds them locally with `fastembed` (`BAAI/bge-small-en-v1.5`), indexes normalized vectors in a local FAISS `IndexFlatIP` (`backend/data/faiss.index` + `faiss_mapping.json`), fuses dense FAISS hits with `rank_bm25` sparse scores via Reciprocal Rank Fusion (`k=60`), and reranks top candidates using `Xenova/ms-marco-MiniLM-L-6-v2`.
+- **Grounded Generation (`app/services/generation.py`)**: Enforces score-threshold abstention (`RAG_ABSTAIN_THRESHOLD`, default `-4.0`), calls Gemini (`gemini-2.0-flash`) or Groq (`llama-3.1-8b-instant`) when an API key is configured, and falls back deterministically to extractive citation-backed answers offline. Also matches campus services to attach office details and `navigate_to` IDs.
+- **Indoor Navigation Engine (`app/services/navigation.py`, `data/seed/campus_graph.json`)**: Loads the 2-building (`Admin Block`, `Academic Block`), 32-node, 37-edge graph with 7 QR anchor codes and computes shortest paths via `heapq` Dijkstra, filtering out non-accessible (`stairs`) edges when `accessible=true` and merging consecutive same-floor corridor segments into student-friendly instructions.
+- **Academics & Notifications (`app/services/academics.py`, `app/routers/academics.py`)**: Manages `CSE-3A` timetables, 60-student bulk attendance marking in single transactions, 75% attendance alerts (`classes_needed_to_75` and `safe_to_skip`), targeted notices with read receipts, assignments, and polling-based notifications for timetable changes, low attendance, and emergency notices.

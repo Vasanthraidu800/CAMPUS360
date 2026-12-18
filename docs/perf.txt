@@ -1,0 +1,8 @@
+Campus360 Performance Benchmark (in-process TestClient, 20 iterations + warm-up)
+----------------------------------------------------------------------------------
+Endpoint                                 p50 (ms)   p95 (ms)     Target   Status
+----------------------------------------------------------------------------------
+POST /api/navigation/route                   6.61       8.20    <1000ms     PASS
+POST /api/assistant/ask (fallback)         678.61     753.11    <5000ms     PASS
+GET /api/attendance/me                      10.01      21.35          -     INFO
+GET /api/notices                             9.51      16.90          -     INFO
