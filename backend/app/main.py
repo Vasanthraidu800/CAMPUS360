@@ -9,10 +9,11 @@ from slowapi.errors import RateLimitExceeded
 from app.core.config import settings
 from app.core.db import SessionLocal, check_db_health, init_db
 from app.core.rate_limit import limiter
-from app.routers import admin, assistant, auth, documents, navigation, services
+from app.routers import academics, admin, assistant, auth, documents, navigation, services
 from app.services.faiss_store import faiss_store
 from app.services.ingestion import ingest_all_documents
 from app.services.seed import seed_demo_users
+from app.services.seed_academics import seed_academics_data
 from app.services.seed_campus import seed_campus_data
 
 
@@ -24,6 +25,7 @@ async def lifespan(_: FastAPI):
         try:
             seed_demo_users(db)
             seed_campus_data(db)
+            seed_academics_data(db)
             faiss_store.load_or_rebuild(db)
             ingest_all_documents(db)
         finally:
@@ -65,3 +67,4 @@ app.include_router(services.router)
 app.include_router(documents.router)
 app.include_router(assistant.router)
 app.include_router(navigation.router)
+app.include_router(academics.router)
