@@ -1,21 +1,46 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, CheckSquare } from "lucide-react";
+import { AlertTriangle, Calculator, CheckSquare } from "lucide-react";
 
 import { AppShell } from "../components/layout/AppShell";
-import { Badge, Button, Card, EmptyState, ListenButton } from "../components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Input,
+  ListenButton,
+  Spinner,
+} from "../components/ui";
 import { api, ApiError } from "../services/api";
-import type { AttendanceMeResponse, SubjectAttendance } from "../types/academics";
+import type {
+  AttendanceCalcResponse,
+  AttendanceMeResponse,
+  SubjectAttendance,
+} from "../types/academics";
 
-function getTone(percent: number): {
-  badgeTone: "success" | "amber" | "danger";
+function getTone(
+  percent: number,
+  total: number
+): {
+  badgeTone: "success" | "amber" | "danger" | "neutral";
   barColor: string;
+  strokeColor: string;
   labelKey: string;
 } {
+  if (total === 0) {
+    return {
+      badgeTone: "neutral",
+      barColor: "bg-[#94A3B8]",
+      strokeColor: "#94A3B8",
+      labelKey: "attendance.noRecordsBadge",
+    };
+  }
   if (percent >= 75) {
     return {
       badgeTone: "success",
       barColor: "bg-[#16A34A]",
+      strokeColor: "#16A34A",
       labelKey: "attendance.safeLabel",
     };
   }
@@ -23,12 +48,14 @@ function getTone(percent: number): {
     return {
       badgeTone: "amber",
       barColor: "bg-[#F59E0B]",
+      strokeColor: "#F59E0B",
       labelKey: "attendance.warningLabel",
     };
   }
   return {
     badgeTone: "danger",
     barColor: "bg-[#DC2626]",
+    strokeColor: "#DC2626",
     labelKey: "attendance.criticalLabel",
   };
 }
@@ -39,12 +66,79 @@ export function AttendancePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Interactive Calculator state (Features 7 & 8)
+  const [calcSubjectId, setCalcSubjectId] = useState("");
+  const [calcAttended, setCalcAttended] = useState("0");
+  const [calcTotal, setCalcTotal] = useState("0");
+  const [calcThreshold, setCalcThreshold] = useState("75");
+  const [calcResult, setCalcResult] = useState<AttendanceCalcResponse | null>(
+    null
+  );
+  const [calcError, setCalcError] = useState<string | null>(null);
+  const [calcBusy, setCalcBusy] = useState(false);
+
+  const runCalculation = useCallback(
+    async (attStr: string, totStr: string, thrStr: string) => {
+      const att = Number(attStr);
+      const tot = Number(totStr);
+      const thr = Number(thrStr);
+      if (
+        !Number.isInteger(att) ||
+        !Number.isInteger(tot) ||
+        !Number.isInteger(thr)
+      ) {
+        setCalcError(t("attendance.calcIntegerError"));
+        setCalcResult(null);
+        return;
+      }
+      if (att < 0 || tot < 0) {
+        setCalcError(t("attendance.calcNegativeError"));
+        setCalcResult(null);
+        return;
+      }
+      if (att > tot) {
+        setCalcError(t("attendance.calcExceedsError"));
+        setCalcResult(null);
+        return;
+      }
+      if (thr < 1 || thr > 99) {
+        setCalcError(t("attendance.calcThresholdError"));
+        setCalcResult(null);
+        return;
+      }
+
+      setCalcBusy(true);
+      setCalcError(null);
+      try {
+        const res = await api.get<AttendanceCalcResponse>(
+          `/api/attendance/calculate?attended=${att}&total=${tot}&threshold=${thr}`
+        );
+        setCalcResult(res);
+      } catch (err) {
+        setCalcError(
+          err instanceof ApiError ? err.detail : t("attendance.loadError")
+        );
+        setCalcResult(null);
+      } finally {
+        setCalcBusy(false);
+      }
+    },
+    [t]
+  );
+
   const loadAttendance = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
       const res = await api.get<AttendanceMeResponse>("/api/attendance/me");
       setData(res);
+      if (res.subjects.length > 0) {
+        const first = res.subjects[0];
+        setCalcSubjectId(first.course_id);
+        setCalcAttended(String(first.attended));
+        setCalcTotal(String(first.total));
+        void runCalculation(String(first.attended), String(first.total), "75");
+      }
     } catch (err) {
       setError(
         err instanceof ApiError ? err.detail : t("attendance.loadError")
@@ -52,18 +146,41 @@ export function AttendancePage() {
     } finally {
       setLoading(false);
     }
-  }, [t]);
+  }, [t, runCalculation]);
 
   useEffect(() => {
     void loadAttendance();
   }, [loadAttendance]);
 
+  const handleSubjectPreset = (courseId: string) => {
+    setCalcSubjectId(courseId);
+    const sub = data?.subjects.find((s) => s.course_id === courseId);
+    if (sub) {
+      setCalcAttended(String(sub.attended));
+      setCalcTotal(String(sub.total));
+      void runCalculation(String(sub.attended), String(sub.total), calcThreshold);
+    }
+  };
+
+  const handleCalcSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    void runCalculation(calcAttended, calcTotal, calcThreshold);
+  };
+
   const overall = data?.overall_percent ?? 0;
+  const totalClasses = data?.total_classes ?? 0;
+  const overallTone = getTone(overall, totalClasses);
   const ringRadius = 40;
   const ringCirc = 2 * Math.PI * ringRadius;
-  const ringOffset = ringCirc - (Math.min(100, overall) / 100) * ringCirc;
+  const ringOffset =
+    totalClasses === 0
+      ? ringCirc
+      : ringCirc - (Math.min(100, overall) / 100) * ringCirc;
 
   const renderGuidance = (s: SubjectAttendance) => {
+    if (s.total === 0) {
+      return t("attendance.noRecordsYet");
+    }
     if (s.classes_needed_to_75 > 0) {
       return t("attendance.needClasses", { count: s.classes_needed_to_75 });
     }
@@ -139,7 +256,7 @@ export function AttendancePage() {
                     cy="50"
                     r={ringRadius}
                     fill="none"
-                    stroke={overall >= 75 ? "#16A34A" : overall >= 65 ? "#F59E0B" : "#DC2626"}
+                    stroke={overallTone.strokeColor}
                     strokeWidth="10"
                     strokeLinecap="round"
                     strokeDasharray={ringCirc}
@@ -147,11 +264,26 @@ export function AttendancePage() {
                   />
                 </svg>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
-                    {t("attendance.overallTitle")}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
+                      {t("attendance.overallTitle")}
+                    </p>
+                    <Badge tone={overallTone.badgeTone}>
+                      {t(overallTone.labelKey)}
+                    </Badge>
+                  </div>
+                  <p className="text-3xl font-bold text-[#0B1F3A]">
+                    {totalClasses === 0 ? "—" : `${overall}%`}
                   </p>
-                  <p className="text-3xl font-bold text-[#0B1F3A]">{overall}%</p>
-                  <p className="mt-1 text-xs text-[#334155]">
+                  <p className="mt-0.5 text-xs font-medium text-[#334155]">
+                    {totalClasses === 0
+                      ? t("attendance.noRecordsYet")
+                      : t("attendance.attendedOf", {
+                          attended: data.total_attended,
+                          total: data.total_classes,
+                        })}
+                  </p>
+                  <p className="mt-1 text-xs text-[#64748B]">
                     {t("attendance.targetNote")}
                   </p>
                 </div>
@@ -159,13 +291,143 @@ export function AttendancePage() {
               <div className="w-full sm:w-56 space-y-1.5">
                 <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#0B1F3A]/10">
                   <div
-                    className={`h-full rounded-full ${getTone(overall).barColor}`}
-                    style={{ width: `${Math.min(100, overall)}%` }}
+                    className={`h-full rounded-full ${overallTone.barColor}`}
+                    style={{
+                      width: `${totalClasses === 0 ? 0 : Math.min(100, overall)}%`,
+                    }}
                   />
                 </div>
               </div>
             </Card>
 
+            {/* Interactive Attendance Calculators (Features 7 & 8) */}
+            <Card className="space-y-4">
+              <div className="flex items-center gap-2">
+                <Calculator className="h-4 w-4 text-[#F59E0B]" />
+                <h2 className="text-base font-semibold text-[#0B1F3A]">
+                  {t("attendance.calcTitle")}
+                </h2>
+              </div>
+              <p className="text-xs text-[#475569]">
+                {t("attendance.calcSubtitle")}
+              </p>
+
+              <form
+                onSubmit={handleCalcSubmit}
+                className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-end"
+              >
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="calc-subject"
+                    className="text-sm font-medium text-[#0B1F3A]"
+                  >
+                    {t("attendance.calcSubjectLabel")}
+                  </label>
+                  <select
+                    id="calc-subject"
+                    value={calcSubjectId}
+                    onChange={(e) => handleSubjectPreset(e.target.value)}
+                    className="rounded-xl border border-[#0B1F3A]/20 bg-white px-3 py-2.5 text-sm text-[#0B1F3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+                  >
+                    <option value="">{t("attendance.calcCustom")}</option>
+                    {data.subjects.map((s) => (
+                      <option key={s.course_id} value={s.course_id}>
+                        {s.course_code} ({s.attended}/{s.total})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <Input
+                  label={t("attendance.calcAttendedLabel")}
+                  type="number"
+                  min={0}
+                  step={1}
+                  required
+                  value={calcAttended}
+                  onChange={(e) => {
+                    setCalcSubjectId("");
+                    setCalcAttended(e.target.value);
+                  }}
+                />
+                <Input
+                  label={t("attendance.calcTotalLabel")}
+                  type="number"
+                  min={0}
+                  step={1}
+                  required
+                  value={calcTotal}
+                  onChange={(e) => {
+                    setCalcSubjectId("");
+                    setCalcTotal(e.target.value);
+                  }}
+                />
+                <Input
+                  label={t("attendance.calcThresholdLabel")}
+                  type="number"
+                  min={1}
+                  max={99}
+                  step={1}
+                  required
+                  value={calcThreshold}
+                  onChange={(e) => setCalcThreshold(e.target.value)}
+                />
+
+                <Button type="submit" disabled={calcBusy} className="min-h-11">
+                  {calcBusy ? <Spinner size="sm" /> : null}
+                  <span>{t("attendance.calcBtn")}</span>
+                </Button>
+              </form>
+
+              {calcError && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-[#EF4444]/40 bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-medium text-[#991B1B]"
+                >
+                  {calcError}
+                </p>
+              )}
+
+              {calcResult && (
+                <div className="space-y-3 rounded-xl border border-[#0B1F3A]/10 bg-[#F8F7F4] p-4">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <div className="rounded-lg bg-white p-3 border border-[#0B1F3A]/10">
+                      <p className="text-[11px] font-semibold uppercase text-[#475569]">
+                        {t("attendance.calcCurrentLabel")}
+                      </p>
+                      <p className="mt-1 text-xl font-bold text-[#0B1F3A]">
+                        {calcResult.total === 0 ? "—" : `${calcResult.percent}%`}
+                      </p>
+                    </div>
+                    <div className="rounded-lg bg-white p-3 border border-[#0B1F3A]/10">
+                      <p className="text-[11px] font-semibold uppercase text-[#475569]">
+                        {t("attendance.calcNeededLabel", {
+                          pct: calcResult.threshold,
+                        })}
+                      </p>
+                      <p className="mt-1 text-xl font-bold text-[#991B1B]">
+                        {calcResult.classes_needed}
+                      </p>
+                    </div>
+                    <div className="rounded-lg bg-white p-3 border border-[#0B1F3A]/10">
+                      <p className="text-[11px] font-semibold uppercase text-[#475569]">
+                        {t("attendance.calcSafeSkipLabel", {
+                          pct: calcResult.threshold,
+                        })}
+                      </p>
+                      <p className="mt-1 text-xl font-bold text-[#166534]">
+                        {calcResult.safe_to_skip}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="text-xs font-medium text-[#0B1F3A]">
+                    {calcResult.message}
+                  </p>
+                </div>
+              )}
+            </Card>
+
+            {/* Subject-wise Cards */}
             {data.subjects.length === 0 ? (
               <EmptyState
                 icon={<CheckSquare className="h-5 w-5" />}
@@ -175,7 +437,7 @@ export function AttendancePage() {
             ) : (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {data.subjects.map((sub) => {
-                  const tone = getTone(sub.percent);
+                  const tone = getTone(sub.percent, sub.total);
                   return (
                     <Card key={sub.course_id} className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
@@ -194,7 +456,7 @@ export function AttendancePage() {
 
                       <div className="flex items-baseline justify-between">
                         <span className="text-2xl font-bold text-[#0B1F3A]">
-                          {sub.percent}%
+                          {sub.total === 0 ? "—" : `${sub.percent}%`}
                         </span>
                         <span className="text-xs font-medium text-[#334155]">
                           {t("attendance.attendedOf", {
@@ -207,15 +469,19 @@ export function AttendancePage() {
                       <div className="h-2 w-full overflow-hidden rounded-full bg-[#0B1F3A]/10">
                         <div
                           className={`h-full rounded-full ${tone.barColor}`}
-                          style={{ width: `${Math.min(100, sub.percent)}%` }}
+                          style={{
+                            width: `${sub.total === 0 ? 0 : Math.min(100, sub.percent)}%`,
+                          }}
                         />
                       </div>
 
                       <p
                         className={`text-xs font-medium ${
-                          sub.classes_needed_to_75 > 0
-                            ? "text-[#991B1B]"
-                            : "text-[#166534]"
+                          sub.total === 0
+                            ? "text-[#475569]"
+                            : sub.classes_needed_to_75 > 0
+                              ? "text-[#991B1B]"
+                              : "text-[#166534]"
                         }`}
                       >
                         {renderGuidance(sub)}

@@ -15,12 +15,27 @@ DEMO_USERS = [
 ]
 
 
+DEMO_USER_META = {
+    "student@campus360.edu": ("23CSE3A01", 3),
+    "student2@campus360.edu": ("24ECE2B01", 2),
+    "student3@campus360.edu": ("23CSE3A02", 3),
+}
+
+
 def seed_demo_users(db: Session) -> None:
-    """Idempotently seed synthetic demo users."""
-    existing_emails = set(db.scalars(select(User.email)).all())
-    added = False
+    """Idempotently seed synthetic demo users and backfill roll_number/year metadata."""
+    existing_users = {u.email: u for u in db.scalars(select(User)).all()}
+    changed = False
     for name, email, raw_pw, role, dept, section in DEMO_USERS:
-        if email in existing_emails:
+        roll_no, year = DEMO_USER_META.get(email, (None, None))
+        if email in existing_users:
+            u = existing_users[email]
+            if roll_no and not u.roll_number:
+                u.roll_number = roll_no
+                changed = True
+            if year and not u.year:
+                u.year = year
+                changed = True
             continue
         db.add(
             User(
@@ -30,9 +45,11 @@ def seed_demo_users(db: Session) -> None:
                 role=role,
                 department=dept,
                 section=section,
+                roll_number=roll_no,
+                year=year,
                 is_active=True,
             )
         )
-        added = True
-    if added:
+        changed = True
+    if changed:
         db.commit()

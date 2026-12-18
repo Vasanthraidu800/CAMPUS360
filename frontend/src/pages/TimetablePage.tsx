@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Compass } from "lucide-react";
+import { Calendar, Compass } from "lucide-react";
 
 import { AppShell } from "../components/layout/AppShell";
-import { Badge, Button, Card } from "../components/ui";
+import { Badge, Button, Card, EmptyState } from "../components/ui";
 import { api, ApiError } from "../services/api";
 import type { TimetableEntry, TimetableStatus } from "../types/academics";
-import { getTodayShortDay, WEEK_DAYS, type DayShort } from "../utils/date";
+import {
+  getTodayDay,
+  getTodayShortDay,
+  WEEK_DAYS,
+  type DayShort,
+} from "../utils/date";
 
 function statusTone(status: TimetableStatus): "neutral" | "amber" | "danger" {
   if (status === "changed") return "amber";
@@ -17,8 +22,9 @@ function statusTone(status: TimetableStatus): "neutral" | "amber" | "danger" {
 
 export function TimetablePage() {
   const { t } = useTranslation();
+  const todayFull = getTodayDay();
   const today = getTodayShortDay();
-  const [selectedDay, setSelectedDay] = useState<DayShort>(today);
+  const [selectedDay, setSelectedDay] = useState<DayShort>(today ?? "Mon");
   const [entries, setEntries] = useState<TimetableEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -72,15 +78,21 @@ export function TimetablePage() {
         {entry.course_code} · {entry.course_name}
       </p>
       <p className="text-xs text-[#334155]">{entry.faculty_name}</p>
-      <Link
-        to={`/navigation?destination=${encodeURIComponent(entry.room_node_id)}`}
-        className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B1F3A] underline hover:text-[#132F56]"
-      >
-        <Compass className="h-3.5 w-3.5 text-[#F59E0B]" />
-        <span>
-          {t("timetable.navigateRoom")} ({entry.room_node_id})
-        </span>
-      </Link>
+      <p className="text-xs text-[#475569]">
+        {entry.room_name || entry.room_node_id}
+        {entry.room_building && entry.room_floor
+          ? ` (${entry.room_building} · ${entry.room_floor})`
+          : ""}
+      </p>
+      {entry.navigable !== false && (
+        <Link
+          to={`/navigation?destination=${encodeURIComponent(entry.room_node_id)}`}
+          className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B1F3A] underline hover:text-[#132F56]"
+        >
+          <Compass className="h-3.5 w-3.5 text-[#F59E0B]" />
+          <span>{t("timetable.navigateRoom")}</span>
+        </Link>
+      )}
     </div>
   );
 
@@ -110,8 +122,21 @@ export function TimetablePage() {
           </Card>
         )}
 
-        {!loading && !error && (
+        {!loading && !error && entries.length === 0 && (
+          <EmptyState
+            icon={<Calendar className="h-5 w-5" />}
+            title={t("timetable.emptyTitle")}
+            description={t("timetable.emptyDescription")}
+          />
+        )}
+
+        {!loading && !error && entries.length > 0 && (
           <>
+            {todayFull === "Sun" && (
+              <Card className="border-[#0B1F3A]/15 bg-[#F8F7F4] py-3 text-xs font-medium text-[#334155]">
+                {t("studentDash.sundayNoClasses")}
+              </Card>
+            )}
             {/* Mobile Day-Selector List (<768px) */}
             <div className="space-y-4 md:hidden">
               <div className="flex flex-wrap gap-1.5">

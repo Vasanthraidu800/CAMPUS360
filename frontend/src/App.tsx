@@ -3,7 +3,9 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { ToastProvider } from "./components/ui";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { NotificationProvider } from "./context/NotificationContext";
 import { AdminAuditPage } from "./pages/AdminAuditPage";
+import { AssignmentsPage } from "./pages/AssignmentsPage";
 import { AssistantPage } from "./pages/AssistantPage";
 import { AttendancePage } from "./pages/AttendancePage";
 import { FacultyDashboardPage } from "./pages/FacultyDashboardPage";
@@ -11,9 +13,12 @@ import { LoginPage } from "./pages/LoginPage";
 import { ManagementDashboardPage } from "./pages/ManagementDashboardPage";
 import { ManagementNoticesPage } from "./pages/ManagementNoticesPage";
 import { NavigationPage } from "./pages/NavigationPage";
+import { NotesPage } from "./pages/NotesPage";
 import { NoticesPage } from "./pages/NoticesPage";
+import { NotificationsPage } from "./pages/NotificationsPage";
 import { ServicesPage } from "./pages/ServicesPage";
 import { StudentDashboardPage } from "./pages/StudentDashboardPage";
+import { StudyMaterialsPage } from "./pages/StudyMaterialsPage";
 import { TimetablePage } from "./pages/TimetablePage";
 import { getRoleLandingPath } from "./types/auth";
 
@@ -28,7 +33,8 @@ export function App() {
   return (
     <ToastProvider>
       <AuthProvider>
-        <BrowserRouter>
+        <NotificationProvider>
+          <BrowserRouter>
           <Routes>
             <Route path="/" element={<RootRedirect />} />
             <Route path="/login" element={<LoginPage />} />
@@ -90,6 +96,38 @@ export function App() {
               }
             />
             <Route
+              path="/student/assignments"
+              element={
+                <ProtectedRoute allowedRoles={["student"]}>
+                  <AssignmentsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/student/materials"
+              element={
+                <ProtectedRoute allowedRoles={["student"]}>
+                  <StudyMaterialsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/student/notes"
+              element={
+                <ProtectedRoute allowedRoles={["student"]}>
+                  <NotesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/student/notifications"
+              element={
+                <ProtectedRoute allowedRoles={["student"]}>
+                  <NotificationsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/faculty"
               element={
                 <ProtectedRoute allowedRoles={["faculty"]}>
@@ -123,7 +161,8 @@ export function App() {
             />
             <Route path="*" element={<RootRedirect />} />
           </Routes>
-        </BrowserRouter>
+          </BrowserRouter>
+        </NotificationProvider>
       </AuthProvider>
     </ToastProvider>
   );

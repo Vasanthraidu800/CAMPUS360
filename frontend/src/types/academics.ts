@@ -13,6 +13,10 @@ export interface TimetableEntry {
   start_time: string;
   end_time: string;
   room_node_id: string;
+  room_name?: string;
+  room_building?: string | null;
+  room_floor?: string | null;
+  navigable?: boolean;
   status: TimetableStatus;
 }
 
@@ -29,9 +33,25 @@ export interface SubjectAttendance {
 
 export interface AttendanceMeResponse {
   overall_percent: number;
+  total_attended: number;
+  total_classes: number;
+  overall_classes_needed_to_75: number;
+  overall_safe_to_skip: number;
+  overall_low_attendance: boolean;
   subjects: SubjectAttendance[];
   low_attendance_alert: boolean;
   alerts: string[];
+}
+
+export interface AttendanceCalcResponse {
+  attended: number;
+  total: number;
+  threshold: number;
+  percent: number;
+  meets_threshold: boolean;
+  classes_needed: number;
+  safe_to_skip: number;
+  message: string;
 }
 
 export interface NoticeItem {
@@ -58,16 +78,45 @@ export interface NotificationItem {
   created_at: string;
 }
 
+export type DeadlineStatus =
+  | "completed"
+  | "overdue"
+  | "due_today"
+  | "due_tomorrow"
+  | "upcoming";
+
 export interface AssignmentItem {
   id: string;
   course_id: string;
   course_code: string;
   course_name: string;
   faculty_id: string;
+  faculty_name: string;
   title: string;
   description: string;
   deadline: string;
   created_at: string;
+  is_completed: boolean;
+  completed_at: string | null;
+  deadline_status: DeadlineStatus;
+}
+
+export interface StudentNoteItem {
+  id: string;
+  student_id: string;
+  course_id: string | null;
+  course_code: string | null;
+  course_name: string | null;
+  title: string;
+  content: string;
+  resource_url: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MarkAllReadResponse {
+  updated: number;
+  unread_count: number;
 }
 
 export interface SectionStudentAttendance {

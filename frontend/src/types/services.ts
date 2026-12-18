@@ -18,6 +18,10 @@ export interface ServiceListItem {
   fee: string;
   processing_time: string;
   office_id: string;
+  required_documents?: string[];
+  procedure_steps?: string[];
+  office?: OfficeDetail | null;
+  navigate_to?: string | null;
 }
 
 export interface ServiceDetail extends ServiceListItem {

@@ -124,6 +124,8 @@ export function FloorPlanSvg({
             let tag = "";
             if (node.type === "office") {
               fill = isEnd ? "#B91C1C" : "#0B1F3A";
+            } else if (node.type === "classroom") {
+              fill = isEnd ? "#B91C1C" : "#1E40AF";
             } else if (node.type === "lift") {
               fill = "#0369A1";
               tag = "L";
@@ -195,7 +197,11 @@ export function FloorPlanSvg({
                     y={node.y - 4.2}
                     textAnchor="middle"
                     fontSize="2.7"
-                    fontWeight={node.type === "office" ? "600" : "500"}
+                    fontWeight={
+                      node.type === "office" || node.type === "classroom"
+                        ? "600"
+                        : "500"
+                    }
                     fill="#0B1F3A"
                   >
                     {node.name.length > 22

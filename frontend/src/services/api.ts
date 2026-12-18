@@ -107,6 +107,54 @@ async function request<T>(
   return parsed as T;
 }
 
+export async function downloadAuthenticatedFile(
+  path: string,
+  fallbackFilename: string
+): Promise<void> {
+  const token = getStoredToken();
+  const headers: Record<string, string> = {};
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  const response = await fetch(`${BASE_URL}${path}`, {
+    method: "GET",
+    headers,
+  });
+  if (response.status === 401) {
+    setStoredToken(null);
+    if (window.location.pathname !== "/login") {
+      window.location.assign("/login");
+    }
+    throw new ApiError(401, "Session expired");
+  }
+  if (!response.ok) {
+    let detail = response.statusText || "Download failed";
+    try {
+      const data = (await response.json()) as { detail?: string };
+      if (typeof data?.detail === "string") detail = data.detail;
+    } catch {
+      // Ignore parse error
+    }
+    throw new ApiError(response.status, detail);
+  }
+  const disposition = response.headers.get("Content-Disposition") ?? "";
+  const match = disposition.match(/filename="?([^"]+)"?/i);
+  const filename = match?.[1] || fallbackFilename;
+
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  try {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 export const api = {
   get: <T>(path: string, options?: RequestOptions) =>
     request<T>("GET", path, undefined, options),

@@ -7,6 +7,9 @@ export interface UserProfile {
   role: UserRole;
   department?: string | null;
   section?: string | null;
+  full_section?: string | null;
+  roll_number?: string | null;
+  year?: number | null;
 }
 
 export interface LoginResponse {

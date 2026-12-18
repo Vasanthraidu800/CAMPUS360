@@ -26,7 +26,7 @@ def ask_assistant(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> AskResponse:
-    result = answer_question(db, payload.question)
+    result = answer_question(db, payload.question, user=current_user)
     q_hash = hashlib.sha256(payload.question.encode("utf-8")).hexdigest()[:16]
     db.add(
         AuditLog(

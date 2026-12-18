@@ -5,17 +5,19 @@ from sqlalchemy.orm import Session
 
 from app.models.campus import Document, DocumentStatus, Office, Service
 from app.models.user import User
+from app.services.storage import ensure_seed_document_file, resolve_stored_file
 
+# Building/floor values match data/seed/campus_graph.json exactly
 OFFICES = [
     ("admin-office-101", "Academic Office", "Admin Block", "F1", "101", "Mon-Fri 09:30-16:30", "Ramesh Kulkarni", "+91-40-2345-1001", "academic@campus360.edu"),
     ("exam-cell-102", "Examination Cell", "Admin Block", "F1", "102", "Mon-Sat 09:30-16:00", "Dr. Sunita Deshmukh", "+91-40-2345-1002", "exams@campus360.edu"),
     ("accounts-office-103", "Accounts & Fees Office", "Admin Block", "G1", "103", "Mon-Fri 09:30-15:30", "Venkatesh Rao", "+91-40-2345-1003", "accounts@campus360.edu"),
-    ("central-library-201", "Central Library", "Knowledge Block", "F2", "201", "Mon-Sat 08:00-20:00", "Ananya Krishnan", "+91-40-2345-2001", "library@campus360.edu"),
-    ("placement-cell-301", "Training & Placement Cell", "Innovation Block", "F3", "301", "Mon-Fri 09:30-17:00", "Karthik Menon", "+91-40-2345-3001", "placements@campus360.edu"),
-    ("hostel-office-104", "Hostel Office", "Student Services Block", "G1", "104", "Mon-Sat 09:00-17:00", "Prakash Reddy", "+91-40-2345-1004", "hostel@campus360.edu"),
-    ("transport-office-105", "Transport Office", "Student Services Block", "G1", "105", "Mon-Sat 08:30-16:30", "Srinivasulu Naidu", "+91-40-2345-1005", "transport@campus360.edu"),
-    ("student-affairs-106", "Student Affairs Office", "Student Services Block", "F1", "106", "Mon-Fri 09:30-16:30", "Deepika Joshi", "+91-40-2345-1006", "studentaffairs@campus360.edu"),
-    ("it-helpdesk-202", "IT Helpdesk", "Knowledge Block", "F2", "202", "Mon-Sat 09:00-18:00", "Arjun Nair", "+91-40-2345-2002", "ithelp@campus360.edu"),
+    ("central-library-201", "Central Library", "Academic Block", "F2", "201", "Mon-Sat 08:00-20:00", "Ananya Krishnan", "+91-40-2345-2001", "library@campus360.edu"),
+    ("placement-cell-301", "Training & Placement Cell", "Academic Block", "F3", "301", "Mon-Fri 09:30-17:00", "Karthik Menon", "+91-40-2345-3001", "placements@campus360.edu"),
+    ("hostel-office-104", "Hostel Office", "Admin Block", "G1", "104", "Mon-Sat 09:00-17:00", "Prakash Reddy", "+91-40-2345-1004", "hostel@campus360.edu"),
+    ("transport-office-105", "Transport Office", "Admin Block", "G1", "105", "Mon-Sat 08:30-16:30", "Srinivasulu Naidu", "+91-40-2345-1005", "transport@campus360.edu"),
+    ("student-affairs-106", "Student Affairs Office", "Admin Block", "F1", "106", "Mon-Fri 09:30-16:30", "Deepika Joshi", "+91-40-2345-1006", "studentaffairs@campus360.edu"),
+    ("it-helpdesk-202", "IT Helpdesk", "Academic Block", "F2", "202", "Mon-Sat 09:00-18:00", "Arjun Nair", "+91-40-2345-2002", "ithelp@campus360.edu"),
     ("principal-office-100", "Principal's Office", "Admin Block", "F1", "100", "Mon-Fri 10:00-16:00", "Dr. Madhava Rao", "+91-40-2345-1000", "principal@campus360.edu"),
 ]
 
@@ -82,9 +84,10 @@ DOCUMENTS = [
 
 
 def seed_campus_data(db: Session) -> None:
-    """Idempotently seed offices, services, and documents."""
+    """Idempotently seed offices, services, and downloadable circular documents."""
     for oid, name, building, floor, room, timings, cname, cphone, cemail in OFFICES:
-        if db.get(Office, oid) is None:
+        existing_office = db.get(Office, oid)
+        if existing_office is None:
             db.add(
                 Office(
                     id=oid,
@@ -98,6 +101,11 @@ def seed_campus_data(db: Session) -> None:
                     contact_email=cemail,
                 )
             )
+        else:
+            # Keep building/floor synced with campus_graph.json
+            existing_office.building = building
+            existing_office.floor = floor
+            existing_office.room = room
     db.flush()
 
     for sid, name, desc, cat, req_docs, steps, fee, ptime, oid in SERVICES:
@@ -119,9 +127,12 @@ def seed_campus_data(db: Session) -> None:
 
     creator = db.scalar(select(User).limit(1))
     if creator is not None:
-        existing_titles = set(db.scalars(select(Document.title)).all())
-        for title, cat, source, ddate, oid, content in DOCUMENTS:
-            if title not in existing_titles:
+        existing_docs = {d.title: d for d in db.scalars(select(Document)).all()}
+        for idx, (title, cat, source, ddate, oid, content) in enumerate(DOCUMENTS, start=1):
+            slug = f"circular_{idx:02d}"
+            file_body = f"{title}\nCategory: {cat}\nSource: {source}\nDate: {ddate.isoformat()}\n\n{content}\n"
+            stored_name, orig_name, content_type = ensure_seed_document_file(slug, ".txt", file_body)
+            if title not in existing_docs:
                 db.add(
                     Document(
                         title=title,
@@ -129,10 +140,25 @@ def seed_campus_data(db: Session) -> None:
                         source=source,
                         doc_date=ddate,
                         office_id=oid,
+                        description=content[:180],
+                        target="all",
+                        original_filename=orig_name,
+                        content_type=content_type,
+                        file_path=stored_name,
                         content_text=content,
                         status=DocumentStatus.approved,
                         created_by=creator.id,
                     )
                 )
+            else:
+                doc = existing_docs[title]
+                if not doc.file_path or resolve_stored_file(doc.file_path) is None:
+                    doc.file_path = stored_name
+                    doc.original_filename = orig_name
+                    doc.content_type = content_type
+                if not doc.target:
+                    doc.target = "all"
+                if not doc.description:
+                    doc.description = content[:180]
 
     db.commit()

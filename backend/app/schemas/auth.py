@@ -19,6 +19,9 @@ class UserProfile(BaseModel):
     role: UserRole
     department: str | None = None
     section: str | None = None
+    full_section: str | None = None
+    roll_number: str | None = None
+    year: int | None = None
 
 
 class LoginResponse(BaseModel):
