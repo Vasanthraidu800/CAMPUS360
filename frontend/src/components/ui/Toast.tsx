@@ -6,9 +6,9 @@ import {
   type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { X } from "lucide-react";
+import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
 
-type ToastTone = "info" | "success" | "error";
+type ToastTone = "info" | "success" | "error" | "warning";
 
 interface ToastItem {
   id: number;
@@ -23,9 +23,17 @@ interface ToastContextValue {
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 const TONE_STYLES: Record<ToastTone, string> = {
-  info: "border-[#E4E2F5] bg-[#202344] text-white",
-  success: "border-[#166534] bg-[#166534] text-white",
-  error: "border-[#B91C1C] bg-[#B91C1C] text-white",
+  info: "border-[#1E3A5F] bg-[#0B1F3A] text-white",
+  success: "border-[#047857] bg-[#065F46] text-white",
+  warning: "border-[#C2410C] bg-[#9A3412] text-white",
+  error: "border-[#B91C1C] bg-[#991B1B] text-white",
+};
+
+const TONE_ICON: Record<ToastTone, typeof Info> = {
+  info: Info,
+  success: CheckCircle2,
+  warning: AlertCircle,
+  error: AlertCircle,
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -52,23 +60,29 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         aria-live="polite"
         className="fixed bottom-4 right-4 z-50 flex max-w-sm flex-col gap-2"
       >
-        {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            role="status"
-            className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-md ${TONE_STYLES[toast.tone]}`}
-          >
-            <span>{toast.message}</span>
-            <button
-              type="button"
-              aria-label={t("common.dismiss")}
-              onClick={() => dismiss(toast.id)}
-              className="rounded-lg p-1 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5146E5]"
+        {toasts.map((toast) => {
+          const Icon = TONE_ICON[toast.tone];
+          return (
+            <div
+              key={toast.id}
+              role="status"
+              className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-[0_12px_30px_rgba(11,31,58,0.22)] ${TONE_STYLES[toast.tone]}`}
             >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        ))}
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Icon className="h-4 w-4 shrink-0" />
+                <span>{toast.message}</span>
+              </div>
+              <button
+                type="button"
+                aria-label={t("common.dismiss")}
+                onClick={() => dismiss(toast.id)}
+                className="rounded-lg p-1 hover:bg-white/15 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B700]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          );
+        })}
       </div>
     </ToastContext.Provider>
   );

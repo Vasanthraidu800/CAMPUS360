@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -6,10 +6,22 @@ import {
   FileText,
   Megaphone,
   Pencil,
+  ShieldCheck,
   Trash2,
   Upload,
+  Users,
   Wrench,
 } from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 import { AppShell } from "../components/layout/AppShell";
 import { Badge, Button, Card, Input, Spinner, useToast } from "../components/ui";
@@ -23,8 +35,23 @@ import type {
   ServiceListItem,
 } from "../types/services";
 
-interface MgmtStats { total_users: number; notices: number; services: number; offices: number; documents: number; events: number; holidays: number; students_below_75: number }
-interface CampusEventItem { id: string; kind: string; title: string; event_date: string; venue: string }
+interface MgmtStats {
+  total_users: number;
+  notices: number;
+  services: number;
+  offices: number;
+  documents: number;
+  events: number;
+  holidays: number;
+  students_below_75: number;
+}
+interface CampusEventItem {
+  id: string;
+  kind: string;
+  title: string;
+  event_date: string;
+  venue: string;
+}
 
 export function ManagementDashboardPage() {
   const { t } = useTranslation();
@@ -62,11 +89,14 @@ export function ManagementDashboardPage() {
   const [svcDocsText, setSvcDocsText] = useState("");
   const [svcStepsText, setSvcStepsText] = useState("");
   const [savingSvc, setSavingSvc] = useState(false);
+
   const [stats, setStats] = useState<MgmtStats | null>(null);
   const [events, setEvents] = useState<CampusEventItem[]>([]);
   const [evKind, setEvKind] = useState("event");
   const [evTitle, setEvTitle] = useState("");
-  const [evDate, setEvDate] = useState(() => new Date(Date.now() + 86400000).toISOString().slice(0, 10));
+  const [evDate, setEvDate] = useState(() =>
+    new Date(Date.now() + 86400000).toISOString().slice(0, 10)
+  );
   const [evVenue, setEvVenue] = useState("");
   const [officeId, setOfficeId] = useState("");
   const [officeTimings, setOfficeTimings] = useState("");
@@ -78,14 +108,15 @@ export function ManagementDashboardPage() {
     setLoading(true);
     setError(null);
     try {
-      const [svcList, docList, noticeList, officeList, statsData, eventList] = await Promise.all([
-        api.get<ServiceListItem[]>("/api/services"),
-        api.get<DocumentListItem[]>("/api/documents"),
-        api.get<NoticeItem[]>("/api/notices"),
-        api.get<OfficeDetail[]>("/api/offices"),
-        api.get<MgmtStats>("/api/management/stats"),
-        api.get<CampusEventItem[]>("/api/events"),
-      ]);
+      const [svcList, docList, noticeList, officeList, statsData, eventList] =
+        await Promise.all([
+          api.get<ServiceListItem[]>("/api/services"),
+          api.get<DocumentListItem[]>("/api/documents"),
+          api.get<NoticeItem[]>("/api/notices"),
+          api.get<OfficeDetail[]>("/api/offices"),
+          api.get<MgmtStats>("/api/management/stats"),
+          api.get<CampusEventItem[]>("/api/events"),
+        ]);
       setStats(statsData);
       setEvents(eventList);
       if (officeList.length > 0) {
@@ -129,6 +160,17 @@ export function ManagementDashboardPage() {
   useEffect(() => {
     void loadConsole();
   }, [loadConsole]);
+
+  const overviewChartData = useMemo(
+    () => [
+      { label: "Services", count: services.length, color: "#1D4ED8" },
+      { label: "Documents", count: documents.length, color: "#0B1F3A" },
+      { label: "Notices", count: notices.length, color: "#F5B700" },
+      { label: "Offices", count: offices.length, color: "#059669" },
+      { label: "Events", count: events.length, color: "#EA580C" },
+    ],
+    [services.length, documents.length, notices.length, offices.length, events.length]
+  );
 
   const handleUploadDoc = async (e: FormEvent) => {
     e.preventDefault();
@@ -272,67 +314,108 @@ export function ManagementDashboardPage() {
     e.preventDefault();
     try {
       const created = await api.post<CampusEventItem>("/api/events", {
-        kind: evKind, title: evTitle.trim(), description: "", event_date: evDate, venue: evVenue.trim(), target: "all",
+        kind: evKind,
+        title: evTitle.trim(),
+        description: "",
+        event_date: evDate,
+        venue: evVenue.trim(),
+        target: "all",
       });
-      setEvents((prev) => [...prev, created]); setEvTitle(""); setEvVenue("");
+      setEvents((prev) => [...prev, created]);
+      setEvTitle("");
+      setEvVenue("");
       showToast(t("final.success"), "success");
-    } catch (err) { showToast(err instanceof ApiError ? err.detail : t("mgmtDash.loadError"), "error"); }
+    } catch (err) {
+      showToast(
+        err instanceof ApiError ? err.detail : t("mgmtDash.loadError"),
+        "error"
+      );
+    }
   };
+
   const handleSaveOffice = async (e: FormEvent) => {
     e.preventDefault();
     if (!officeId) return;
     try {
       const updated = await api.put<OfficeDetail>(`/api/offices/${officeId}`, {
-        timings: officeTimings, contact_name: officeContact, contact_phone: officePhone, contact_email: officeEmail,
+        timings: officeTimings,
+        contact_name: officeContact,
+        contact_phone: officePhone,
+        contact_email: officeEmail,
       });
       setOffices((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
       showToast(t("final.success"), "success");
-    } catch (err) { showToast(err instanceof ApiError ? err.detail : t("mgmtDash.loadError"), "error"); }
+    } catch (err) {
+      showToast(
+        err instanceof ApiError ? err.detail : t("mgmtDash.loadError"),
+        "error"
+      );
+    }
   };
+
   const selectOffice = (id: string) => {
     setOfficeId(id);
     const o = offices.find((x) => x.id === id);
-    if (o) { setOfficeTimings(o.timings); setOfficeContact(o.contact_name); setOfficePhone(o.contact_phone); setOfficeEmail(o.contact_email); }
+    if (o) {
+      setOfficeTimings(o.timings);
+      setOfficeContact(o.contact_name);
+      setOfficePhone(o.contact_phone);
+      setOfficeEmail(o.contact_email);
+    }
   };
 
   return (
     <AppShell title={t("routes.management.title")}>
       <div className="space-y-6">
-        <div className="hero-management flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-[#DDEAFE] p-5 sm:p-6">
-          <p className="text-sm font-medium text-[#202344]">
-            {t("routes.management.subtitle")}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              to="/management/notices"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#5146E5] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#4338CA]"
-            >
-              <Megaphone className="h-3.5 w-3.5" />
-              <span>{t("nav.manageNotices")}</span>
-            </Link>
-            {user?.role === "admin" && (
+        {/* Deep Navy Institutional Console Hero */}
+        <div className="hero-management relative overflow-hidden rounded-2xl p-6 shadow-[0_12px_32px_rgba(11,31,58,0.16)] sm:p-7">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-[#F5B700]/15 blur-2xl"
+          />
+          <div className="relative flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1">
+              <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#F5B700]">
+                {user?.role === "admin" ? "Administration Portal" : "Management Console"}
+              </p>
+              <h2 className="text-2xl font-bold tracking-tight text-white">
+                {t("routes.management.title")}
+              </h2>
+              <p className="text-sm text-[#CBD5E1]">
+                {t("routes.management.subtitle")}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
               <Link
-                to="/admin/audit"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E4E2F5] bg-white px-3.5 py-2 text-xs font-semibold text-[#202344] hover:bg-[#ECE9FF]"
+                to="/management/notices"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#F5B700] px-4 py-2 text-xs font-bold text-[#0B1F3A] shadow-sm hover:bg-[#E0A800] transition-colors"
               >
-                <span>{t("nav.audit")}</span>
+                <Megaphone className="h-3.5 w-3.5" />
+                <span>{t("nav.manageNotices")}</span>
               </Link>
-            )}
+              {user?.role === "admin" && (
+                <Link
+                  to="/admin/audit"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur-sm hover:bg-white/20 transition-colors"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  <span>{t("nav.audit")}</span>
+                </Link>
+              )}
+            </div>
           </div>
         </div>
 
         {loading && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[1, 2, 3, 4].map((n) => (
-              <Card key={n} className="h-24 animate-pulse bg-[#F1F0FA]">
-                <div className="h-full w-full" />
-              </Card>
+              <div key={n} className="skeleton h-28 rounded-2xl" />
             ))}
           </div>
         )}
 
         {!loading && error && (
-          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[#FEF2F2]">
+          <Card className="flex flex-col items-start gap-3 border-[#FECACA] bg-[#FEF2F2]">
             <p className="text-sm font-medium text-[#991B1B]">{error}</p>
             <Button variant="ghost" onClick={() => void loadConsole()}>
               {t("common.retry")}
@@ -342,113 +425,193 @@ export function ManagementDashboardPage() {
 
         {!loading && !error && (
           <>
-            {/* Stat Cards */}
+            {/* KPI Stat Cards */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Card>
-                <div className="flex items-center justify-between text-xs font-semibold text-[#6B6E8A]">
-                  <span>{t("mgmtDash.servicesCount")}</span>
-                  <span className="icon-tile icon-tile-lavender"><Wrench className="h-5 w-5" /></span>
+              <Card className="card-hover">
+                <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+                  <span>{stats ? "Total Users" : t("mgmtDash.servicesCount")}</span>
+                  <span className="icon-tile icon-tile-royal !h-9 !w-9">
+                    <Users className="h-4 w-4" />
+                  </span>
                 </div>
-                <p className="mt-2 text-2xl font-bold text-[#202344]">
-                  {services.length}
+                <p className="mt-2.5 text-3xl font-bold text-[#0B1F3A]">
+                  {stats ? stats.total_users : services.length}
                 </p>
+                {stats && (
+                  <p className="mt-1 text-xs text-[#EA580C] font-medium">
+                    {stats.students_below_75} student(s) below 75% attendance
+                  </p>
+                )}
               </Card>
-              <Card>
-                <div className="flex items-center justify-between text-xs font-semibold text-[#6B6E8A]">
+
+              <Card className="card-hover">
+                <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-[#64748B]">
                   <span>{t("mgmtDash.documentsCount")}</span>
-                  <span className="icon-tile icon-tile-amber"><FileText className="h-5 w-5" /></span>
+                  <span className="icon-tile icon-tile-navy !h-9 !w-9">
+                    <FileText className="h-4 w-4" />
+                  </span>
                 </div>
-                <p className="mt-2 text-2xl font-bold text-[#202344]">
+                <p className="mt-2.5 text-3xl font-bold text-[#0B1F3A]">
                   {documents.length}
                 </p>
-                <p className="text-xs text-[#166534]">
+                <p className="mt-1 text-xs font-medium text-[#059669]">
                   {t("mgmtDash.indexedCount", { indexed: indexedDocsCount })}
                 </p>
               </Card>
-              <Card>
-                <div className="flex items-center justify-between text-xs font-semibold text-[#6B6E8A]">
+
+              <Card className="card-hover">
+                <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-[#64748B]">
                   <span>{t("mgmtDash.noticesCount")}</span>
-                  <span className="icon-tile icon-tile-pink"><Megaphone className="h-5 w-5" /></span>
+                  <span className="icon-tile icon-tile-gold !h-9 !w-9">
+                    <Megaphone className="h-4 w-4" />
+                  </span>
                 </div>
-                <p className="mt-2 text-2xl font-bold text-[#202344]">
+                <p className="mt-2.5 text-3xl font-bold text-[#0B1F3A]">
                   {notices.length}
                 </p>
+                <p className="mt-1 text-xs text-[#64748B]">
+                  {services.length} campus services active
+                </p>
               </Card>
-              <Card>
-                <div className="flex items-center justify-between text-xs font-semibold text-[#6B6E8A]">
+
+              <Card className="card-hover">
+                <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-[#64748B]">
                   <span>{t("mgmtDash.officesCount")}</span>
-                  <span className="icon-tile icon-tile-blue"><Building2 className="h-5 w-5" /></span>
+                  <span className="icon-tile icon-tile-emerald !h-9 !w-9">
+                    <Building2 className="h-4 w-4" />
+                  </span>
                 </div>
-                <p className="mt-2 text-2xl font-bold text-[#202344]">
+                <p className="mt-2.5 text-3xl font-bold text-[#0B1F3A]">
                   {offices.length}
+                </p>
+                <p className="mt-1 text-xs text-[#64748B]">
+                  {events.length} scheduled events &amp; holidays
                 </p>
               </Card>
             </div>
 
-            {/* Recent Notices + Read Receipts */}
-            <Card className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-[#202344]">
-                  {t("mgmtDash.recentNotices")}
-                </h2>
-                <Link
-                  to="/management/notices"
-                  className="text-xs font-semibold text-[#202344] underline"
-                >
-                  {t("studentDash.viewAll")}
-                </Link>
-              </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {notices.slice(0, 4).map((n) => {
-                  const rec = receiptsMap[n.id];
-                  return (
-                    <div
-                      key={n.id}
-                      className="rounded-xl border border-[#E4E2F5] bg-[#F7F7FC] p-3 space-y-2"
+            {/* Institutional Activity Chart + Read Receipts */}
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+              <Card className="space-y-3 lg:col-span-6">
+                <div>
+                  <h2 className="text-base font-bold text-[#0B1F3A]">
+                    Campus Resources Overview
+                  </h2>
+                  <p className="text-xs text-[#64748B]">
+                    Live counts from connected Campus360 endpoints
+                  </p>
+                </div>
+                <div className="h-[240px] w-full min-w-0">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={overviewChartData}
+                      margin={{ top: 12, right: 12, left: -18, bottom: 0 }}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="truncate text-sm font-semibold text-[#202344]">
-                          {n.title}
-                        </p>
-                        {n.priority === "emergency" && (
-                          <Badge tone="danger">
-                            {t("notices.emergencyBadge")}
-                          </Badge>
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        vertical={false}
+                        stroke="#E2E8F0"
+                      />
+                      <XAxis
+                        dataKey="label"
+                        tick={{ fill: "#334155", fontSize: 12, fontWeight: 600 }}
+                        axisLine={{ stroke: "#CBD5E1" }}
+                        tickLine={false}
+                      />
+                      <YAxis
+                        allowDecimals={false}
+                        tick={{ fill: "#64748B", fontSize: 11 }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <Tooltip
+                        cursor={{ fill: "#F1F5F9" }}
+                        contentStyle={{
+                          borderRadius: "12px",
+                          border: "1px solid #E2E8F0",
+                          fontSize: "12px",
+                        }}
+                      />
+                      <Bar dataKey="count" radius={[8, 8, 0, 0]} maxBarSize={48}>
+                        {overviewChartData.map((d) => (
+                          <Cell key={d.label} fill={d.color} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </Card>
+
+              <Card className="space-y-3 lg:col-span-6">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-base font-bold text-[#0B1F3A]">
+                    {t("mgmtDash.recentNotices")}
+                  </h2>
+                  <Link
+                    to="/management/notices"
+                    className="text-xs font-semibold text-[#1D4ED8] hover:underline"
+                  >
+                    {t("studentDash.viewAll")}
+                  </Link>
+                </div>
+                <div className="space-y-2.5">
+                  {notices.slice(0, 4).map((n) => {
+                    const rec = receiptsMap[n.id];
+                    return (
+                      <div
+                        key={n.id}
+                        className="space-y-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="truncate text-sm font-bold text-[#0B1F3A]">
+                            {n.title}
+                          </p>
+                          {n.priority === "emergency" && (
+                            <Badge tone="danger">
+                              {t("notices.emergencyBadge")}
+                            </Badge>
+                          )}
+                        </div>
+                        {rec && (
+                          <div className="space-y-1">
+                            <div className="h-2 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
+                              <div
+                                className="h-full rounded-full bg-[#059669] transition-all duration-300"
+                                style={{
+                                  width: `${Math.min(100, rec.percent_read)}%`,
+                                }}
+                              />
+                            </div>
+                            <p className="text-xs text-[#64748B]">
+                              {t("mgmtDash.receiptsLabel", {
+                                read: rec.read_count,
+                                total: rec.total_targeted,
+                                pct: rec.percent_read,
+                              })}
+                            </p>
+                          </div>
                         )}
                       </div>
-                      {rec && (
-                        <div className="space-y-1">
-                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#ECE9FF]">
-                            <div
-                              className="h-full bg-[#16A34A]"
-                              style={{ width: `${Math.min(100, rec.percent_read)}%` }}
-                            />
-                          </div>
-                          <p className="text-xs text-[#6B6E8A]">
-                            {t("mgmtDash.receiptsLabel", {
-                              read: rec.read_count,
-                              total: rec.total_targeted,
-                              pct: rec.percent_read,
-                            })}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </Card>
+                    );
+                  })}
+                </div>
+              </Card>
+            </div>
 
             {/* Live RAG Document Management */}
             <Card className="space-y-5">
-              <h2 className="flex items-center gap-2 text-base font-semibold text-[#202344]">
-                <Upload className="h-4 w-4 text-[#5146E5]" />
-                <span>{t("mgmtDash.docsSection")}</span>
-              </h2>
+              <div className="flex items-center gap-2.5">
+                <span className="icon-tile icon-tile-royal !h-9 !w-9">
+                  <Upload className="h-4 w-4" />
+                </span>
+                <h2 className="text-base font-bold text-[#0B1F3A]">
+                  {t("mgmtDash.docsSection")}
+                </h2>
+              </div>
 
               <form
                 onSubmit={handleUploadDoc}
-                className="grid grid-cols-1 gap-3 rounded-xl border border-[#E4E2F5] bg-[#F7F7FC] p-4 sm:grid-cols-2"
+                className="grid grid-cols-1 gap-3.5 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:grid-cols-2"
               >
                 <Input
                   label={t("mgmtDash.docTitle")}
@@ -472,7 +635,7 @@ export function ManagementDashboardPage() {
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="doc-office"
-                    className="text-sm font-medium text-[#202344]"
+                    className="text-xs font-semibold uppercase tracking-[0.04em] text-[#334155]"
                   >
                     {t("mgmtDash.docOffice")}
                   </label>
@@ -480,7 +643,7 @@ export function ManagementDashboardPage() {
                     id="doc-office"
                     value={docOfficeId}
                     onChange={(e) => setDocOfficeId(e.target.value)}
-                    className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2.5 text-sm text-[#202344]"
+                    className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2.5 text-sm text-[#0B1F3A]"
                   >
                     <option value="">—</option>
                     {offices.map((o) => (
@@ -491,10 +654,10 @@ export function ManagementDashboardPage() {
                   </select>
                 </div>
 
-                <div className="sm:col-span-2 flex flex-col gap-1.5">
+                <div className="flex flex-col gap-1.5 sm:col-span-2">
                   <label
                     htmlFor="doc-file"
-                    className="text-sm font-medium text-[#202344]"
+                    className="text-xs font-semibold uppercase tracking-[0.04em] text-[#334155]"
                   >
                     {t("mgmtDash.docFile")}
                   </label>
@@ -504,7 +667,7 @@ export function ManagementDashboardPage() {
                     accept=".pdf,.txt,.md"
                     required
                     onChange={(e) => setDocFile(e.target.files?.[0] ?? null)}
-                    className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2 text-xs text-[#202344]"
+                    className="rounded-xl border border-dashed border-[#CBD5E1] bg-white px-3.5 py-3 text-xs text-[#0B1F3A]"
                   />
                 </div>
 
@@ -529,18 +692,18 @@ export function ManagementDashboardPage() {
                 {documents.map((doc) => (
                   <div
                     key={doc.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E4E2F5] bg-white px-3.5 py-2.5"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 transition-colors hover:bg-[#F8FAFC]"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-[#202344]">
+                      <p className="truncate text-sm font-bold text-[#0B1F3A]">
                         {doc.title}
                       </p>
-                      <p className="text-xs text-[#6B6E8A]">
+                      <p className="text-xs text-[#64748B]">
                         {doc.category} · {doc.doc_date} · {doc.source}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Badge tone={doc.indexed ? "success" : "amber"}>
+                      <Badge tone={doc.indexed ? "success" : "orange"}>
                         {doc.indexed
                           ? t("mgmtDash.indexedBadge", {
                               chunks: doc.chunk_count,
@@ -550,7 +713,7 @@ export function ManagementDashboardPage() {
                       {user?.role === "admin" && (
                         <Button
                           variant="danger"
-                          className="px-2.5 py-1 text-xs"
+                          className="px-2.5 py-1.5 text-xs"
                           aria-label={`${t("mgmtDash.deleteDoc")} ${doc.title}`}
                           onClick={() => void handleDeleteDoc(doc)}
                         >
@@ -565,13 +728,18 @@ export function ManagementDashboardPage() {
 
             {/* Service Directory Management */}
             <Card className="space-y-5">
-              <h2 className="text-base font-semibold text-[#202344]">
-                {t("mgmtDash.servicesSection")}
-              </h2>
+              <div className="flex items-center gap-2.5">
+                <span className="icon-tile icon-tile-navy !h-9 !w-9">
+                  <Wrench className="h-4 w-4" />
+                </span>
+                <h2 className="text-base font-bold text-[#0B1F3A]">
+                  {t("mgmtDash.servicesSection")}
+                </h2>
+              </div>
 
               <form
                 onSubmit={handleSaveService}
-                className="grid grid-cols-1 gap-3 rounded-xl border border-[#E4E2F5] bg-[#F7F7FC] p-4 sm:grid-cols-2"
+                className="grid grid-cols-1 gap-3.5 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:grid-cols-2"
               >
                 <Input
                   label={t("mgmtDash.serviceId")}
@@ -607,7 +775,7 @@ export function ManagementDashboardPage() {
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="svc-office"
-                    className="text-sm font-medium text-[#202344]"
+                    className="text-xs font-semibold uppercase tracking-[0.04em] text-[#334155]"
                   >
                     {t("mgmtDash.serviceOffice")}
                   </label>
@@ -615,7 +783,7 @@ export function ManagementDashboardPage() {
                     id="svc-office"
                     value={svcOfficeId}
                     onChange={(e) => setSvcOfficeId(e.target.value)}
-                    className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2.5 text-sm text-[#202344]"
+                    className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2.5 text-sm text-[#0B1F3A]"
                   >
                     {offices.map((o) => (
                       <option key={o.id} value={o.id}>
@@ -637,7 +805,7 @@ export function ManagementDashboardPage() {
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="svc-docs"
-                    className="text-sm font-medium text-[#202344]"
+                    className="text-xs font-semibold uppercase tracking-[0.04em] text-[#334155]"
                   >
                     {t("mgmtDash.serviceDocs")}
                   </label>
@@ -646,13 +814,13 @@ export function ManagementDashboardPage() {
                     rows={3}
                     value={svcDocsText}
                     onChange={(e) => setSvcDocsText(e.target.value)}
-                    className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2 text-sm text-[#202344]"
+                    className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0B1F3A]"
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="svc-steps"
-                    className="text-sm font-medium text-[#202344]"
+                    className="text-xs font-semibold uppercase tracking-[0.04em] text-[#334155]"
                   >
                     {t("mgmtDash.serviceSteps")}
                   </label>
@@ -661,11 +829,11 @@ export function ManagementDashboardPage() {
                     rows={3}
                     value={svcStepsText}
                     onChange={(e) => setSvcStepsText(e.target.value)}
-                    className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2 text-sm text-[#202344]"
+                    className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0B1F3A]"
                   />
                 </div>
 
-                <div className="sm:col-span-2 flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 sm:col-span-2">
                   <Button type="submit" disabled={savingSvc}>
                     {editingServiceId
                       ? t("mgmtDash.updateService")
@@ -679,23 +847,23 @@ export function ManagementDashboardPage() {
                 </div>
               </form>
 
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {services.map((svc) => (
                   <div
                     key={svc.id}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-[#E4E2F5] bg-white px-3.5 py-2.5"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 transition-colors hover:bg-[#F8FAFC]"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-[#202344]">
+                      <p className="truncate text-sm font-bold text-[#0B1F3A]">
                         {svc.name}
                       </p>
-                      <p className="text-xs text-[#6B6E8A]">
+                      <p className="text-xs text-[#64748B]">
                         {svc.category} · {svc.fee}
                       </p>
                     </div>
                     <Button
                       variant="ghost"
-                      className="px-2.5 py-1 text-xs"
+                      className="px-2.5 py-1.5 text-xs"
                       onClick={() => void startEditService(svc.id)}
                     >
                       <Pencil className="h-3.5 w-3.5" />
@@ -705,55 +873,117 @@ export function ManagementDashboardPage() {
                 ))}
               </div>
             </Card>
-            {stats && (
-              <Card className="space-y-2">
-                <h3 className="text-sm font-semibold text-[#202344]">{t("final.stats")}</h3>
-                <div className="flex flex-wrap gap-2 text-xs">
-                  <Badge tone="navy">Users: {stats.total_users}</Badge>
-                  <Badge tone="navy">Notices: {stats.notices}</Badge>
-                  <Badge tone="navy">Services: {stats.services}</Badge>
-                  <Badge tone="navy">Offices: {stats.offices}</Badge>
-                  <Badge tone="navy">Documents: {stats.documents}</Badge>
-                  <Badge tone="amber">Below 75%: {stats.students_below_75}</Badge>
-                </div>
-              </Card>
-            )}
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+
+            {/* Events & Office Editor */}
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
               <Card>
                 <form onSubmit={handlePublishEvent} className="space-y-4">
-                  <h3 className="text-sm font-semibold text-[#202344]">{t("final.eventsTitle")}</h3>
+                  <h3 className="text-base font-bold text-[#0B1F3A]">
+                    {t("final.eventsTitle")}
+                  </h3>
                   <div className="flex flex-col gap-1.5">
-                    <label htmlFor="ev-kind" className="text-sm font-medium text-[#202344]">{t("final.eventKind")}</label>
-                    <select id="ev-kind" value={evKind} onChange={(e) => setEvKind(e.target.value)} className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2.5 text-sm">
+                    <label
+                      htmlFor="ev-kind"
+                      className="text-xs font-semibold uppercase tracking-[0.04em] text-[#334155]"
+                    >
+                      {t("final.eventKind")}
+                    </label>
+                    <select
+                      id="ev-kind"
+                      value={evKind}
+                      onChange={(e) => setEvKind(e.target.value)}
+                      className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2.5 text-sm text-[#0B1F3A]"
+                    >
                       <option value="event">{t("final.event")}</option>
                       <option value="holiday">{t("final.holiday")}</option>
                     </select>
                   </div>
-                  <Input label={t("final.testTitle")} required value={evTitle} onChange={(e) => setEvTitle(e.target.value)} />
+                  <Input
+                    label={t("final.testTitle")}
+                    required
+                    value={evTitle}
+                    onChange={(e) => setEvTitle(e.target.value)}
+                  />
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <Input label={t("final.testDate")} type="date" required value={evDate} onChange={(e) => setEvDate(e.target.value)} />
-                    <Input label={t("final.venue")} value={evVenue} onChange={(e) => setEvVenue(e.target.value)} />
+                    <Input
+                      label={t("final.testDate")}
+                      type="date"
+                      required
+                      value={evDate}
+                      onChange={(e) => setEvDate(e.target.value)}
+                    />
+                    <Input
+                      label={t("final.venue")}
+                      value={evVenue}
+                      onChange={(e) => setEvVenue(e.target.value)}
+                    />
                   </div>
                   <Button type="submit">{t("final.publishEvent")}</Button>
-                  <ul className="space-y-1 text-xs text-[#5B5E7A]">
-                    {events.map((x) => <li key={x.id}>{x.event_date} · {x.kind} · {x.title} {x.venue ? `· ${x.venue}` : ""}</li>)}
+                  <ul className="space-y-1.5 pt-2 text-xs text-[#475569]">
+                    {events.map((x) => (
+                      <li
+                        key={x.id}
+                        className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2"
+                      >
+                        <strong className="text-[#0B1F3A]">{x.event_date}</strong> ·{" "}
+                        {x.kind} · {x.title}
+                        {x.venue ? ` · ${x.venue}` : ""}
+                      </li>
+                    ))}
                   </ul>
                 </form>
               </Card>
+
               <Card>
                 <form onSubmit={handleSaveOffice} className="space-y-4">
-                  <h3 className="text-sm font-semibold text-[#202344]">{t("final.officeEdit")}</h3>
+                  <h3 className="text-base font-bold text-[#0B1F3A]">
+                    {t("final.officeEdit")}
+                  </h3>
                   <div className="flex flex-col gap-1.5">
-                    <label htmlFor="office-select" className="text-sm font-medium text-[#202344]">{t("final.office")}</label>
-                    <select id="office-select" value={officeId} onChange={(e) => selectOffice(e.target.value)} className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2.5 text-sm">
-                      {offices.map((o) => <option key={o.id} value={o.id}>{o.name} · {o.building} · {o.floor}</option>)}
+                    <label
+                      htmlFor="office-select"
+                      className="text-xs font-semibold uppercase tracking-[0.04em] text-[#334155]"
+                    >
+                      {t("final.office")}
+                    </label>
+                    <select
+                      id="office-select"
+                      value={officeId}
+                      onChange={(e) => selectOffice(e.target.value)}
+                      className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2.5 text-sm text-[#0B1F3A]"
+                    >
+                      {offices.map((o) => (
+                        <option key={o.id} value={o.id}>
+                          {o.name} · {o.building} · {o.floor}
+                        </option>
+                      ))}
                     </select>
                   </div>
-                  <Input label={t("final.timings")} required value={officeTimings} onChange={(e) => setOfficeTimings(e.target.value)} />
-                  <Input label={t("final.contactName")} required value={officeContact} onChange={(e) => setOfficeContact(e.target.value)} />
+                  <Input
+                    label={t("final.timings")}
+                    required
+                    value={officeTimings}
+                    onChange={(e) => setOfficeTimings(e.target.value)}
+                  />
+                  <Input
+                    label={t("final.contactName")}
+                    required
+                    value={officeContact}
+                    onChange={(e) => setOfficeContact(e.target.value)}
+                  />
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <Input label={t("final.contactPhone")} required value={officePhone} onChange={(e) => setOfficePhone(e.target.value)} />
-                    <Input label={t("final.contactEmail")} required value={officeEmail} onChange={(e) => setOfficeEmail(e.target.value)} />
+                    <Input
+                      label={t("final.contactPhone")}
+                      required
+                      value={officePhone}
+                      onChange={(e) => setOfficePhone(e.target.value)}
+                    />
+                    <Input
+                      label={t("final.contactEmail")}
+                      required
+                      value={officeEmail}
+                      onChange={(e) => setOfficeEmail(e.target.value)}
+                    />
                   </div>
                   <Button type="submit">{t("final.saveOffice")}</Button>
                 </form>

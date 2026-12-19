@@ -131,12 +131,12 @@ export function ManagementImportPage() {
   };
 
   const cellInputCls =
-    "w-full min-w-0 rounded-lg border border-[#202344]/20 bg-white px-2.5 py-1.5 text-xs text-[#202344]";
+    "w-full min-w-0 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#0B1F3A]";
 
   return (
     <AppShell title={t("pdfImport.pageTitle")}>
       <div className="space-y-6">
-        <p className="text-sm text-[#202344]">{t("pdfImport.pageSubtitle")}</p>
+        <p className="text-sm text-[#64748B]">{t("pdfImport.pageSubtitle")}</p>
 
         {/* Step 1: Upload Form */}
         {!preview && !confirmed && (
@@ -148,7 +148,7 @@ export function ManagementImportPage() {
               <div className="sm:col-span-2 flex flex-col gap-1.5">
                 <label
                   htmlFor="pdf-import-file"
-                  className="text-sm font-medium text-[#202344]"
+                  className="text-sm font-medium text-[#0B1F3A]"
                 >
                   {t("pdfImport.fileLabel")}
                 </label>
@@ -158,7 +158,7 @@ export function ManagementImportPage() {
                   accept=".pdf,application/pdf"
                   required
                   onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                  className="rounded-xl border border-[#202344]/20 bg-white px-3 py-2 text-xs text-[#202344]"
+                  className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#0B1F3A]"
                 />
               </div>
 
@@ -204,10 +204,10 @@ export function ManagementImportPage() {
           <div className="space-y-5">
             <Card className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold text-[#202344]">
+                <h2 className="text-base font-semibold text-[#0B1F3A]">
                   {t("pdfImport.previewTitle")}: {preview.title}
                 </h2>
-                <p className="text-xs text-[#5B5E7A]">
+                <p className="text-xs text-[#475569]">
                   {preview.filename} · {preview.doc_date}
                 </p>
               </div>
@@ -236,9 +236,9 @@ export function ManagementImportPage() {
             </Card>
 
             {preview.warnings.length > 0 && (
-              <Card className="border-[#5146E5] bg-[#FFFBEB] space-y-2">
+              <Card className="border-[#F59E0B] bg-[#FFFBEB] space-y-2">
                 <h3 className="flex items-center gap-2 text-sm font-semibold text-[#78350F]">
-                  <AlertTriangle className="h-4 w-4 text-[#4338CA]" />
+                  <AlertTriangle className="h-4 w-4 text-[#D97706]" />
                   <span>{t("pdfImport.warningsTitle")}</span>
                 </h3>
                 <ul className="list-disc pl-5 space-y-1 text-xs text-[#78350F]">
@@ -252,13 +252,13 @@ export function ManagementImportPage() {
             {/* Notices */}
             <Card className="space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-[#202344]">
+                <h3 className="text-sm font-semibold text-[#0B1F3A]">
                   {t("pdfImport.sections.notices")}
                 </h3>
                 <Badge tone="navy">{draft.notices.length}</Badge>
               </div>
               {draft.notices.length === 0 ? (
-                <p className="text-xs text-[#5B5E7A]">
+                <p className="text-xs text-[#475569]">
                   {t("pdfImport.emptySection")}
                 </p>
               ) : (
@@ -266,7 +266,7 @@ export function ManagementImportPage() {
                   {draft.notices.map((n, idx) => (
                     <div
                       key={idx}
-                      className="grid grid-cols-1 gap-2 rounded-xl border border-[#202344]/10 bg-[#F7F7FC] p-3 sm:grid-cols-4"
+                      className="grid grid-cols-1 gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 sm:grid-cols-4"
                     >
                       <input
                         aria-label={t("pdfImport.cols.title")}
@@ -316,13 +316,13 @@ export function ManagementImportPage() {
             {/* Timetable Entries */}
             <Card className="space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-[#202344]">
+                <h3 className="text-sm font-semibold text-[#0B1F3A]">
                   {t("pdfImport.sections.timetable_entries")}
                 </h3>
                 <Badge tone="navy">{draft.timetable_entries.length}</Badge>
               </div>
               {draft.timetable_entries.length === 0 ? (
-                <p className="text-xs text-[#5B5E7A]">
+                <p className="text-xs text-[#475569]">
                   {t("pdfImport.emptySection")}
                 </p>
               ) : (
@@ -330,7 +330,7 @@ export function ManagementImportPage() {
                   {draft.timetable_entries.map((row, idx) => (
                     <div
                       key={idx}
-                      className="grid grid-cols-2 gap-2 rounded-xl border border-[#202344]/10 bg-[#F7F7FC] p-3 sm:grid-cols-7"
+                      className="grid grid-cols-2 gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 sm:grid-cols-7"
                     >
                       <input
                         aria-label={t("pdfImport.cols.section")}
@@ -409,13 +409,13 @@ export function ManagementImportPage() {
             {/* Attendance Records */}
             <Card className="space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-[#202344]">
+                <h3 className="text-sm font-semibold text-[#0B1F3A]">
                   {t("pdfImport.sections.attendance_records")}
                 </h3>
                 <Badge tone="navy">{draft.attendance_records.length}</Badge>
               </div>
               {draft.attendance_records.length === 0 ? (
-                <p className="text-xs text-[#5B5E7A]">
+                <p className="text-xs text-[#475569]">
                   {t("pdfImport.emptySection")}
                 </p>
               ) : (
@@ -423,7 +423,7 @@ export function ManagementImportPage() {
                   {draft.attendance_records.map((row, idx) => (
                     <div
                       key={idx}
-                      className="grid grid-cols-2 gap-2 rounded-xl border border-[#202344]/10 bg-[#F7F7FC] p-3 sm:grid-cols-5"
+                      className="grid grid-cols-2 gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 sm:grid-cols-5"
                     >
                       <input
                         aria-label={t("pdfImport.cols.roll")}
@@ -486,13 +486,13 @@ export function ManagementImportPage() {
             {/* Events */}
             <Card className="space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-[#202344]">
+                <h3 className="text-sm font-semibold text-[#0B1F3A]">
                   {t("pdfImport.sections.events")}
                 </h3>
                 <Badge tone="navy">{draft.events.length}</Badge>
               </div>
               {draft.events.length === 0 ? (
-                <p className="text-xs text-[#5B5E7A]">
+                <p className="text-xs text-[#475569]">
                   {t("pdfImport.emptySection")}
                 </p>
               ) : (
@@ -500,7 +500,7 @@ export function ManagementImportPage() {
                   {draft.events.map((row, idx) => (
                     <div
                       key={idx}
-                      className="grid grid-cols-1 gap-2 rounded-xl border border-[#202344]/10 bg-[#F7F7FC] p-3 sm:grid-cols-5"
+                      className="grid grid-cols-1 gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 sm:grid-cols-5"
                     >
                       <input
                         aria-label={t("pdfImport.cols.title")}
@@ -553,13 +553,13 @@ export function ManagementImportPage() {
             {/* Assignments */}
             <Card className="space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-[#202344]">
+                <h3 className="text-sm font-semibold text-[#0B1F3A]">
                   {t("pdfImport.sections.assignments")}
                 </h3>
                 <Badge tone="navy">{draft.assignments.length}</Badge>
               </div>
               {draft.assignments.length === 0 ? (
-                <p className="text-xs text-[#5B5E7A]">
+                <p className="text-xs text-[#475569]">
                   {t("pdfImport.emptySection")}
                 </p>
               ) : (
@@ -567,7 +567,7 @@ export function ManagementImportPage() {
                   {draft.assignments.map((row, idx) => (
                     <div
                       key={idx}
-                      className="grid grid-cols-1 gap-2 rounded-xl border border-[#202344]/10 bg-[#F7F7FC] p-3 sm:grid-cols-5"
+                      className="grid grid-cols-1 gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 sm:grid-cols-5"
                     >
                       <input
                         aria-label={t("pdfImport.cols.title")}
@@ -626,13 +626,13 @@ export function ManagementImportPage() {
             {/* Services */}
             <Card className="space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-[#202344]">
+                <h3 className="text-sm font-semibold text-[#0B1F3A]">
                   {t("pdfImport.sections.services")}
                 </h3>
                 <Badge tone="navy">{draft.services.length}</Badge>
               </div>
               {draft.services.length === 0 ? (
-                <p className="text-xs text-[#5B5E7A]">
+                <p className="text-xs text-[#475569]">
                   {t("pdfImport.emptySection")}
                 </p>
               ) : (
@@ -640,7 +640,7 @@ export function ManagementImportPage() {
                   {draft.services.map((row, idx) => (
                     <div
                       key={idx}
-                      className="grid grid-cols-1 gap-2 rounded-xl border border-[#202344]/10 bg-[#F7F7FC] p-3 sm:grid-cols-5"
+                      className="grid grid-cols-1 gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 sm:grid-cols-5"
                     >
                       <input
                         aria-label={t("pdfImport.cols.serviceName")}
@@ -728,9 +728,9 @@ export function ManagementImportPage() {
             <div className="flex flex-wrap gap-2.5 pt-2">
               <Link
                 to="/assistant"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#202344] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5146E5]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1F3A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#132F56]"
               >
-                <Bot className="h-4 w-4 text-[#5146E5]" />
+                <Bot className="h-4 w-4 text-[#F5B700]" />
                 <span>{t("pdfImport.askAssistantLink")}</span>
               </Link>
               <Button variant="ghost" onClick={resetAll}>

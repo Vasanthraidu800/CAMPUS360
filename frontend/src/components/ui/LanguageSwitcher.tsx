@@ -18,7 +18,7 @@ export function LanguageSwitcher({ variant = "light" }: LanguageSwitcherProps) {
   const wrapperCls =
     variant === "dark"
       ? "border-white/20 bg-white/10"
-      : "border-[#E4E2F5] bg-[#F7F7FC]";
+      : "border-[#E2E8F0] bg-[#F8FAFC]";
 
   return (
     <div
@@ -29,10 +29,12 @@ export function LanguageSwitcher({ variant = "light" }: LanguageSwitcherProps) {
       {LANGUAGES.map((lang) => {
         const active = current === lang.code;
         const btnCls = active
-          ? "bg-[#5146E5] text-[#202344] font-semibold"
+          ? variant === "dark"
+            ? "bg-[#F5B700] text-[#0B1F3A] font-semibold shadow-xs"
+            : "bg-[#0B1F3A] text-white font-semibold shadow-xs"
           : variant === "dark"
-            ? "text-white/85 hover:text-white"
-            : "text-[#202344] hover:bg-[#F4F2FF]";
+            ? "text-white/85 hover:text-white hover:bg-white/10"
+            : "text-[#475569] hover:text-[#0B1F3A] hover:bg-white";
 
         return (
           <button
@@ -40,7 +42,7 @@ export function LanguageSwitcher({ variant = "light" }: LanguageSwitcherProps) {
             type="button"
             onClick={() => setAppLanguage(lang.code)}
             aria-pressed={active}
-            className={`rounded-lg px-2.5 py-1 text-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5146E5] ${btnCls}`}
+            className={`rounded-lg px-2.5 py-1 text-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] ${btnCls}`}
           >
             {t(lang.key)}
           </button>

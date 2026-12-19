@@ -199,7 +199,7 @@ export function NotesPage() {
     <AppShell title={t("routes.notes.title")}>
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-[#5B5E7A]">{t("routes.notes.subtitle")}</p>
+          <p className="text-sm text-[#475569]">{t("routes.notes.subtitle")}</p>
           <Button onClick={openCreate}>
             <Plus className="h-4 w-4" />
             <span>{t("notesPage.newNote")}</span>
@@ -212,14 +212,14 @@ export function NotesPage() {
             <label htmlFor="notes-search" className="sr-only">
               {t("notesPage.searchLabel")}
             </label>
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B6E8A]" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
             <input
               id="notes-search"
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("notesPage.searchPlaceholder")}
-              className="w-full rounded-xl border border-[#E4E2F5] bg-white py-2.5 pl-10 pr-4 text-sm text-[#202344] placeholder:text-[#6B6E8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5146E5]"
+              className="w-full rounded-xl border border-[#E2E8F0] bg-white py-2.5 pl-10 pr-4 text-sm text-[#0B1F3A] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
             />
           </div>
 
@@ -230,8 +230,8 @@ export function NotesPage() {
               aria-pressed={courseFilter === "__all__"}
               className={`rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer ${
                 courseFilter === "__all__"
-                  ? "border-[#5146E5] bg-[#5146E5] text-white shadow-[0_4px_14px_rgba(81,70,229,0.25)]"
-                  : "border-[#E4E2F5] bg-white text-[#202344] hover:bg-[#F4F2FF]"
+                  ? "border-[#1D4ED8] bg-[#1D4ED8] text-white shadow-[0_4px_14px_rgba(29,78,216,0.25)]"
+                  : "border-[#E2E8F0] bg-white text-[#0B1F3A] hover:bg-[#EFF6FF]"
               }`}
             >
               {t("notesPage.allSubjects")}
@@ -242,8 +242,8 @@ export function NotesPage() {
               aria-pressed={courseFilter === "__general__"}
               className={`rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer ${
                 courseFilter === "__general__"
-                  ? "border-[#5146E5] bg-[#5146E5] text-white shadow-[0_4px_14px_rgba(81,70,229,0.25)]"
-                  : "border-[#E4E2F5] bg-white text-[#202344] hover:bg-[#F4F2FF]"
+                  ? "border-[#1D4ED8] bg-[#1D4ED8] text-white shadow-[0_4px_14px_rgba(29,78,216,0.25)]"
+                  : "border-[#E2E8F0] bg-white text-[#0B1F3A] hover:bg-[#EFF6FF]"
               }`}
             >
               {t("notesPage.generalSubject")}
@@ -256,8 +256,8 @@ export function NotesPage() {
                 aria-pressed={courseFilter === c.id}
                 className={`rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer ${
                   courseFilter === c.id
-                    ? "border-[#5146E5] bg-[#5146E5] text-white shadow-[0_4px_14px_rgba(81,70,229,0.25)]"
-                    : "border-[#E4E2F5] bg-white text-[#202344] hover:bg-[#F4F2FF]"
+                    ? "border-[#1D4ED8] bg-[#1D4ED8] text-white shadow-[0_4px_14px_rgba(29,78,216,0.25)]"
+                    : "border-[#E2E8F0] bg-white text-[#0B1F3A] hover:bg-[#EFF6FF]"
                 }`}
               >
                 {c.code}
@@ -269,7 +269,7 @@ export function NotesPage() {
         {loading && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {[1, 2, 3, 4].map((n) => (
-              <Card key={n} className="h-36 animate-pulse bg-[#F1F0FA]">
+              <Card key={n} className="h-36 animate-pulse bg-[#EEF2F6]">
                 <div className="h-full w-full" />
               </Card>
             ))}
@@ -277,7 +277,7 @@ export function NotesPage() {
         )}
 
         {!loading && error && (
-          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[#FEF2F2]">
+          <Card className="flex flex-col items-start gap-3 border-[#DC2626]/40 bg-[#FEF2F2]">
             <p className="text-sm font-medium text-[#991B1B]">{error}</p>
             <Button variant="ghost" onClick={() => void loadData()}>
               {t("common.retry")}
@@ -304,14 +304,14 @@ export function NotesPage() {
                         ? `${note.course_code} · ${note.course_name ?? ""}`
                         : t("notesPage.generalSubject")}
                     </Badge>
-                    <span className="text-[11px] text-[#8A8DA8]">
+                    <span className="text-[11px] text-[#64748B]">
                       {formatDateTime(note.updated_at)}
                     </span>
                   </div>
-                  <h2 className="text-base font-semibold text-[#202344]">
+                  <h2 className="text-base font-semibold text-[#0B1F3A]">
                     {note.title}
                   </h2>
-                  <p className="whitespace-pre-line text-sm text-[#5B5E7A] break-words">
+                  <p className="whitespace-pre-line text-sm text-[#475569] break-words">
                     {note.content}
                   </p>
                   {isSafeHttpUrl(note.resource_url) && (
@@ -319,15 +319,15 @@ export function NotesPage() {
                       href={note.resource_url!}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#202344] underline break-all"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B1F3A] underline break-all"
                     >
-                      <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#5146E5]" />
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#1D4ED8]" />
                       <span>{note.resource_url}</span>
                     </a>
                   )}
                 </div>
 
-                <div className="flex flex-wrap gap-2 border-t border-[#E4E2F5] pt-3">
+                <div className="flex flex-wrap gap-2 border-t border-[#E2E8F0] pt-3">
                   <Button
                     variant="ghost"
                     className="min-h-9 px-3 py-1.5 text-xs"
@@ -357,13 +357,13 @@ export function NotesPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="note-editor-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#F1F0FA]0 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center modal-backdrop p-4"
         >
           <Card className="max-h-[90vh] w-full max-w-lg overflow-y-auto p-5 sm:p-6">
-            <div className="flex items-center justify-between gap-2 border-b border-[#E4E2F5] pb-3">
+            <div className="flex items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
               <h2
                 id="note-editor-title"
-                className="text-lg font-semibold text-[#202344]"
+                className="text-lg font-semibold text-[#0B1F3A]"
               >
                 {editingNote
                   ? t("notesPage.editTitle")
@@ -373,7 +373,7 @@ export function NotesPage() {
                 type="button"
                 aria-label={t("common.close")}
                 onClick={() => setEditorOpen(false)}
-                className="rounded-lg p-1 text-[#202344] hover:bg-[#F4F2FF] cursor-pointer"
+                className="rounded-lg p-1 text-[#0B1F3A] hover:bg-[#EFF6FF] cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -392,7 +392,7 @@ export function NotesPage() {
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="note-course"
-                  className="text-sm font-medium text-[#202344]"
+                  className="text-sm font-medium text-[#0B1F3A]"
                 >
                   {t("notesPage.subjectLabel")}
                 </label>
@@ -400,7 +400,7 @@ export function NotesPage() {
                   id="note-course"
                   value={courseId}
                   onChange={(e) => setCourseId(e.target.value)}
-                  className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2.5 text-sm text-[#202344] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5146E5]"
+                  className="rounded-xl border border-[#E2E8F0] bg-white px-3 py-2.5 text-sm text-[#0B1F3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
                 >
                   <option value="">{t("notesPage.generalSubject")}</option>
                   {courses.map((c) => (
@@ -414,7 +414,7 @@ export function NotesPage() {
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="note-content"
-                  className="text-sm font-medium text-[#202344]"
+                  className="text-sm font-medium text-[#0B1F3A]"
                 >
                   {t("notesPage.contentLabel")}
                 </label>
@@ -425,7 +425,7 @@ export function NotesPage() {
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   placeholder={t("notesPage.contentPlaceholder")}
-                  className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2.5 text-sm text-[#202344] placeholder:text-[#6B6E8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5146E5]"
+                  className="rounded-xl border border-[#E2E8F0] bg-white px-3 py-2.5 text-sm text-[#0B1F3A] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
                 />
               </div>
 
@@ -440,7 +440,7 @@ export function NotesPage() {
               {formError && (
                 <p
                   role="alert"
-                  className="rounded-xl border border-[#EF4444]/40 bg-[#FEF2F2] px-3 py-2 text-xs font-medium text-[#991B1B]"
+                  className="rounded-xl border border-[#DC2626]/40 bg-[#FEF2F2] px-3 py-2 text-xs font-medium text-[#991B1B]"
                 >
                   {formError}
                 </p>

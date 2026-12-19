@@ -37,6 +37,19 @@ def _ensure_schema_columns() -> None:
             ("original_filename", "VARCHAR(255)"),
             ("content_type", "VARCHAR(120)"),
         ],
+        "student_certificates": [
+            ("qr_verification_url", "VARCHAR(500)"),
+            ("resubmitted_from_id", "VARCHAR(36)"),
+            ("attempt_number", "INTEGER DEFAULT 1"),
+        ],
+        "certificate_verifications": [
+            ("decoded_qr_json", "JSON DEFAULT '[]'"),
+            ("qr_url", "VARCHAR(500)"),
+            ("issuer_data_json", "JSON DEFAULT '{}'"),
+            ("field_comparison_json", "JSON DEFAULT '[]'"),
+            ("mismatches_json", "JSON DEFAULT '[]'"),
+            ("status_banner", "TEXT DEFAULT ''"),
+        ],
     }
     inspector = inspect(engine)
     existing_tables = set(inspector.get_table_names())
@@ -54,6 +67,7 @@ def init_db() -> None:
     """Create tables if they do not exist and apply additive column migrations."""
     import app.models.academics  # noqa: F401
     import app.models.campus  # noqa: F401
+    import app.models.certificates  # noqa: F401
     import app.models.user  # noqa: F401
 
     Base.metadata.create_all(bind=engine)

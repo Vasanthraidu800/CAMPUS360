@@ -3,11 +3,13 @@ import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   AlertTriangle,
+  ArrowUpRight,
   Bell,
   BookOpen,
   Bot,
   Calendar,
   CheckSquare,
+  ClipboardList,
   Clock,
   Compass,
   FileText,
@@ -48,7 +50,7 @@ export function StudentDashboardPage() {
   const [timetable, setTimetable] = useState<TimetableEntry[]>([]);
   const [notices, setNotices] = useState<NoticeItem[]>([]);
   const [assignments, setAssignments] = useState<AssignmentItem[]>([]);
-  const [noticeScope, setNoticeScope] = useState<"today" | "all">("today");
+  const [noticeScope, setNoticeScope] = useState<"today" | "all">("all");
   const [selectedNotice, setSelectedNotice] = useState<NoticeItem | null>(null);
   const [serviceQuery, setServiceQuery] = useState("");
 
@@ -89,24 +91,39 @@ export function StudentDashboardPage() {
 
   const todayFull = getTodayDay();
   const todayKey = getTodayShortDay();
+  const formattedToday = useMemo(
+    () =>
+      new Intl.DateTimeFormat(undefined, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }).format(new Date()),
+    []
+  );
+
   const todaysClasses = todayKey
     ? timetable
         .filter((e) => e.day_of_week === todayKey)
         .sort((a, b) => a.start_time.localeCompare(b.start_time))
     : [];
 
-  const lowSubjects =
-    attendance?.subjects.filter((s) => s.total > 0 && s.classes_needed_to_75 > 0) ??
-    [];
+  const pendingAssignments = useMemo(
+    () => assignments.filter((a) => !a.is_completed),
+    [assignments]
+  );
 
-  // Pick earliest incomplete upcoming assignment; fallback to earliest incomplete overdue
+  const lowSubjects =
+    attendance?.subjects.filter(
+      (s) => s.total > 0 && s.classes_needed_to_75 > 0
+    ) ?? [];
+
   const nextAssignment = useMemo(() => {
-    const incomplete = assignments.filter((a) => !a.is_completed);
-    const upcoming = incomplete.filter(
+    const upcoming = pendingAssignments.filter(
       (a) => getDeadlineInfo(a.deadline, false).kind !== "overdue"
     );
-    return upcoming[0] ?? incomplete[0] ?? null;
-  }, [assignments]);
+    return upcoming[0] ?? pendingAssignments[0] ?? null;
+  }, [pendingAssignments]);
 
   const sortedNotices = useMemo(() => {
     return [...notices].sort((a, b) => {
@@ -124,10 +141,9 @@ export function StudentDashboardPage() {
     [sortedNotices]
   );
 
-  const visibleNotices = (noticeScope === "today" ? todayNotices : sortedNotices).slice(
-    0,
-    4
-  );
+  const visibleNotices = (
+    noticeScope === "today" ? todayNotices : sortedNotices
+  ).slice(0, 4);
 
   const openNotice = async (notice: NoticeItem) => {
     setSelectedNotice(notice);
@@ -164,7 +180,7 @@ export function StudentDashboardPage() {
     }
     if (info.kind === "due_today") {
       return (
-        <Badge tone="amber">
+        <Badge tone="orange">
           {info.hoursRemaining > 0
             ? t("studentDash.dueTodayHours", {
                 hours: info.hoursRemaining,
@@ -186,78 +202,99 @@ export function StudentDashboardPage() {
 
   const displaySection = user?.full_section || user?.section;
 
+  const quickShortcuts = [
+    { to: "/assistant", label: t("studentDash.askAi"), icon: Bot, tile: "icon-tile-royal" },
+    { to: "/student/attendance", label: t("nav.attendance"), icon: CheckSquare, tile: "icon-tile-emerald" },
+    { to: "/student/timetable", label: t("nav.timetable"), icon: Calendar, tile: "icon-tile-navy" },
+    { to: "/student/assignments", label: t("nav.assignments"), icon: ClipboardList, tile: "icon-tile-orange" },
+    { to: "/student/materials", label: t("nav.materials"), icon: BookOpen, tile: "icon-tile-royal" },
+    { to: "/navigation", label: t("nav.navigation"), icon: Compass, tile: "icon-tile-emerald" },
+    { to: "/student/notes", label: t("nav.notes"), icon: NotebookPen, tile: "icon-tile-gold" },
+    { to: "/services", label: t("nav.services"), icon: FileText, tile: "icon-tile-navy" },
+  ];
+
   return (
     <AppShell title={t("routes.student.title")}>
-      <div className="space-y-5">
-        {/* Greeting + Personalized Profile Chips */}
-        <div className="hero-student flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-[#E4E2F5] p-5 sm:p-6">
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#202344]">
-              {t("studentDash.greeting", { name: user?.name ?? "" })}
-            </h2>
-            <p className="text-sm text-[#5B5E7A]">
-              {t("routes.student.subtitle")}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {user?.roll_number && (
-              <Badge tone="neutral">
-                {t("studentDash.rollChip", { roll: user.roll_number })}
-              </Badge>
-            )}
-            {user?.department && <Badge tone="navy">{user.department}</Badge>}
-            {user?.year && (
-              <Badge tone="navy">
-                {t("studentDash.yearChip", { year: user.year })}
-              </Badge>
-            )}
-            {displaySection && (
-              <Badge tone="amber">
-                {t("studentDash.sectionChip", { section: displaySection })}
-              </Badge>
-            )}
+      <div className="space-y-6">
+        {/* Deep Navy Welcome Hero Banner */}
+        <div className="hero-navy relative overflow-hidden rounded-2xl p-6 shadow-[0_12px_32px_rgba(11,31,58,0.16)] sm:p-7">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-10 -top-12 h-48 w-48 rounded-full bg-[#F5B700]/15 blur-2xl"
+          />
+          <div className="relative flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#F5B700]">
+                {formattedToday}
+              </p>
+              <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                {t("studentDash.greeting", { name: user?.name ?? "" })}
+              </h2>
+              <p className="text-sm text-[#CBD5E1]">
+                {t("routes.student.subtitle")}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {user?.roll_number && (
+                <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+                  {t("studentDash.rollChip", { roll: user.roll_number })}
+                </span>
+              )}
+              {user?.department && (
+                <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+                  {user.department}
+                </span>
+              )}
+              {user?.year && (
+                <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+                  {t("studentDash.yearChip", { year: user.year })}
+                </span>
+              )}
+              {displaySection && (
+                <span className="rounded-full border border-[#F5B700]/40 bg-[#F5B700]/20 px-3 py-1 text-xs font-semibold text-[#FDE68A]">
+                  {t("studentDash.sectionChip", { section: displaySection })}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
-        {/* Quick Search for Campus Services */}
+        {/* Quick Search Bar */}
         <form
           onSubmit={handleQuickServiceSearch}
-          className="flex flex-col gap-2 rounded-[18px] border border-[#E4E2F5] bg-white p-2.5 shadow-[0_1px_3px_rgba(32,35,68,0.05)] sm:flex-row sm:items-center"
+          className="flex flex-col gap-2 rounded-2xl border border-[#E2E8F0] bg-white p-2.5 shadow-[0_2px_10px_rgba(11,31,58,0.04)] sm:flex-row sm:items-center"
         >
           <div className="relative flex-1">
             <label htmlFor="dash-service-search" className="sr-only">
               {t("services.searchLabel")}
             </label>
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B6E8A]" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
             <input
               id="dash-service-search"
               type="search"
               value={serviceQuery}
               onChange={(e) => setServiceQuery(e.target.value)}
               placeholder={t("studentDash.quickServicePlaceholder")}
-              className="w-full rounded-xl bg-[#F7F7FC] py-2 pl-9 pr-3 text-sm text-[#202344] placeholder:text-[#6B6E8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5146E5]"
+              className="w-full rounded-xl bg-[#F8FAFC] py-2.5 pl-10 pr-3 text-sm text-[#0B1F3A] placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]/25"
             />
           </div>
-          <Button type="submit" className="min-h-10 shrink-0 px-4 text-xs">
+          <Button type="submit" className="min-h-10 shrink-0 px-5 text-xs">
             {t("studentDash.searchServicesBtn")}
           </Button>
         </form>
 
-        {/* Loading Skeleton */}
+        {/* Loading Skeletons */}
         {loading && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[1, 2, 3, 4].map((n) => (
-              <Card key={n} className="space-y-3">
-                <div className="h-4 w-1/2 rounded-full bg-[#ECE9FF] animate-pulse" />
-                <div className="h-8 w-1/3 rounded-full bg-[#ECE9FF] animate-pulse" />
-              </Card>
+              <div key={n} className="skeleton h-32 rounded-2xl" />
             ))}
           </div>
         )}
 
         {/* Error State */}
         {!loading && error && (
-          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[#FEF2F2]">
+          <Card className="flex flex-col items-start gap-3 border-[#FECACA] bg-[#FEF2F2]">
             <p className="text-sm font-medium text-[#991B1B]">{error}</p>
             <Button variant="ghost" onClick={() => void loadDashboard()}>
               {t("common.retry")}
@@ -270,15 +307,17 @@ export function StudentDashboardPage() {
             {/* Low-Attendance Banner */}
             {attendance?.low_attendance_alert &&
               (lowSubjects.length > 0 || attendance.overall_low_attendance) && (
-                <Card className="border-[#F5D98B] bg-[#FFFBEB]">
+                <Card className="border-[#FED7AA] bg-[#FFF7ED]">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-start gap-3">
-                      <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#D97706]" />
+                      <span className="icon-tile icon-tile-orange !h-9 !w-9">
+                        <AlertTriangle className="h-4 w-4" />
+                      </span>
                       <div className="space-y-1">
-                        <p className="text-sm font-semibold text-[#78350F]">
+                        <p className="text-sm font-bold text-[#9A3412]">
                           {t("studentDash.lowAttendanceBanner")}
                         </p>
-                        <ul className="space-y-0.5 text-xs text-[#78350F]">
+                        <ul className="space-y-0.5 text-xs text-[#9A3412]">
                           {attendance.overall_low_attendance &&
                             lowSubjects.length === 0 && (
                               <li>
@@ -301,12 +340,10 @@ export function StudentDashboardPage() {
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <ListenButton
-                        text={attendance.alerts.join(". ")}
-                      />
+                      <ListenButton text={attendance.alerts.join(". ")} />
                       <Link
                         to="/student/attendance"
-                        className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl bg-[#5146E5] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#4338CA]"
+                        className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl bg-[#0B1F3A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#102A52]"
                       >
                         {t("nav.attendance")}
                       </Link>
@@ -315,22 +352,24 @@ export function StudentDashboardPage() {
                 </Card>
               )}
 
-            {/* Stat Cards */}
+            {/* 4 Premium KPI Stat Cards */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Link to="/student/attendance" className="block">
-                <Card className="h-full transition-colors hover:border-[#C9C3FF]">
+                <Card className="card-hover h-full">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#6B6E8A]">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
                       {t("studentDash.overallAttendance")}
                     </span>
-                    <span className="icon-tile icon-tile-lavender"><CheckSquare className="h-5 w-5" /></span>
+                    <span className="icon-tile icon-tile-emerald">
+                      <CheckSquare className="h-5 w-5" />
+                    </span>
                   </div>
-                  <p className="mt-2 text-2xl font-bold text-[#202344]">
+                  <p className="mt-3 text-3xl font-bold tracking-tight text-[#0B1F3A]">
                     {attendance && attendance.total_classes > 0
                       ? `${attendance.overall_percent}%`
                       : "—"}
                   </p>
-                  <p className="mt-1 text-xs text-[#8A8DA8]">
+                  <p className="mt-1.5 text-xs text-[#64748B]">
                     {attendance && attendance.total_classes > 0
                       ? t("attendance.attendedOf", {
                           attended: attendance.total_attended,
@@ -341,147 +380,165 @@ export function StudentDashboardPage() {
                 </Card>
               </Link>
 
-              <Link to="/student/timetable" className="block">
-                <Card className="h-full transition-colors hover:border-[#C9C3FF]">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#6B6E8A]">
-                      {t("studentDash.todaysClasses")} ({todayFull})
-                    </span>
-                    <span className="icon-tile icon-tile-blue"><Calendar className="h-5 w-5" /></span>
-                  </div>
-                  <p className="mt-2 text-2xl font-bold text-[#202344]">
-                    {todaysClasses.length}
-                  </p>
-                </Card>
-              </Link>
-
-              <Link to="/student/notifications" className="block">
-                <Card className="h-full transition-colors hover:border-[#C9C3FF]">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#6B6E8A]">
-                      {t("studentDash.unreadNotifs")}
-                    </span>
-                    <span className="icon-tile icon-tile-amber"><Bell className="h-5 w-5" /></span>
-                  </div>
-                  <p className="mt-2 text-2xl font-bold text-[#202344]">
-                    {unreadCount}
-                  </p>
-                </Card>
-              </Link>
-
               <Link to="/student/assignments" className="block">
-                <Card className="h-full transition-colors hover:border-[#C9C3FF]">
+                <Card className="card-hover h-full">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#6B6E8A]">
-                      {t("studentDash.nextAssignment")}
+                    <span className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+                      Pending Assignments
                     </span>
-                    <span className="icon-tile icon-tile-pink"><Clock className="h-5 w-5" /></span>
+                    <span className="icon-tile icon-tile-orange">
+                      <Clock className="h-5 w-5" />
+                    </span>
                   </div>
+                  <p className="mt-3 text-3xl font-bold tracking-tight text-[#0B1F3A]">
+                    {pendingAssignments.length}
+                  </p>
                   {nextAssignment ? (
-                    <div className="mt-2 space-y-1">
-                      <p className="truncate text-sm font-semibold text-[#202344]">
-                        {nextAssignment.title}
-                      </p>
+                    <div className="mt-1.5 flex items-center gap-2">
                       {renderDeadlineBadge(nextAssignment)}
                     </div>
                   ) : (
-                    <p className="mt-2 text-xs text-[#6B6E8A]">
+                    <p className="mt-1.5 text-xs text-[#64748B]">
                       {t("studentDash.noUpcomingAssignments")}
                     </p>
                   )}
                 </Card>
               </Link>
+
+              <Link to="/student/timetable" className="block">
+                <Card className="card-hover h-full">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+                      {t("studentDash.todaysClasses")}
+                    </span>
+                    <span className="icon-tile icon-tile-royal">
+                      <Calendar className="h-5 w-5" />
+                    </span>
+                  </div>
+                  <p className="mt-3 text-3xl font-bold tracking-tight text-[#0B1F3A]">
+                    {todaysClasses.length}
+                  </p>
+                  <p className="mt-1.5 text-xs text-[#64748B]">
+                    Scheduled for {todayFull}
+                  </p>
+                </Card>
+              </Link>
+
+              <Link to="/student/notifications" className="block">
+                <Card className="card-hover h-full">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+                      {t("studentDash.unreadNotifs")}
+                    </span>
+                    <span className="icon-tile icon-tile-gold">
+                      <Bell className="h-5 w-5" />
+                    </span>
+                  </div>
+                  <p className="mt-3 text-3xl font-bold tracking-tight text-[#0B1F3A]">
+                    {unreadCount}
+                  </p>
+                  <p className="mt-1.5 text-xs text-[#64748B]">
+                    Unread campus alerts
+                  </p>
+                </Card>
+              </Link>
             </div>
 
-            {/* Quick Actions */}
-            <Card className="space-y-3">
-              <h3 className="text-sm font-semibold text-[#202344]">
-                {t("studentDash.quickActions")}
-              </h3>
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
-                <Link
-                  to="/assistant"
-                  className="flex items-center gap-2.5 rounded-xl border border-[#E4E2F5] bg-[#F7F7FC] px-3.5 py-2.5 text-sm font-semibold text-[#202344] hover:border-[#C9C3FF]"
-                >
-                  <Bot className="h-4 w-4 shrink-0 text-[#5146E5]" />
-                  <span className="truncate">{t("studentDash.askAi")}</span>
-                </Link>
-                <Link
-                  to="/services"
-                  className="flex items-center gap-2.5 rounded-xl border border-[#E4E2F5] bg-[#F7F7FC] px-3.5 py-2.5 text-sm font-semibold text-[#202344] hover:border-[#C9C3FF]"
-                >
-                  <FileText className="h-4 w-4 shrink-0 text-[#5146E5]" />
-                  <span className="truncate">{t("studentDash.findService")}</span>
-                </Link>
-                <Link
-                  to="/navigation"
-                  className="flex items-center gap-2.5 rounded-xl border border-[#E4E2F5] bg-[#F7F7FC] px-3.5 py-2.5 text-sm font-semibold text-[#202344] hover:border-[#C9C3FF]"
-                >
-                  <Compass className="h-4 w-4 shrink-0 text-[#5146E5]" />
-                  <span className="truncate">
-                    {t("studentDash.navigateCampus")}
-                  </span>
-                </Link>
-                <Link
-                  to="/student/materials"
-                  className="flex items-center gap-2.5 rounded-xl border border-[#E4E2F5] bg-[#F7F7FC] px-3.5 py-2.5 text-sm font-semibold text-[#202344] hover:border-[#C9C3FF]"
-                >
-                  <BookOpen className="h-4 w-4 shrink-0 text-[#5146E5]" />
-                  <span className="truncate">{t("nav.materials")}</span>
-                </Link>
-                <Link
-                  to="/student/notes"
-                  className="flex items-center gap-2.5 rounded-xl border border-[#E4E2F5] bg-[#F7F7FC] px-3.5 py-2.5 text-sm font-semibold text-[#202344] hover:border-[#C9C3FF]"
-                >
-                  <NotebookPen className="h-4 w-4 shrink-0 text-[#5146E5]" />
-                  <span className="truncate">{t("nav.notes")}</span>
-                </Link>
+            {/* Quick Access — All 8 Shortcuts */}
+            <Card className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold uppercase tracking-[0.04em] text-[#0B1F3A]">
+                  {t("studentDash.quickActions")}
+                </h3>
+              </div>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+                {quickShortcuts.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      className="group flex flex-col items-center gap-2.5 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-4 text-center transition-all hover:-translate-y-0.5 hover:border-[#1D4ED8]/40 hover:bg-white hover:shadow-[0_8px_20px_rgba(11,31,58,0.06)]"
+                    >
+                      <span className={`icon-tile ${item.tile}`}>
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span className="text-xs font-semibold text-[#0B1F3A] group-hover:text-[#1D4ED8]">
+                        {item.label}
+                      </span>
+                    </Link>
+                  );
+                })}
               </div>
             </Card>
 
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 [&>*:first-child]:lg:col-span-2">
-              {/* Today's Classes Preview */}
-              <Card className="space-y-3">
+            {/* Schedule & Recent Notices Timeline */}
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+              <Card className="space-y-4 lg:col-span-7">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-[#202344]">
-                    {t("studentDash.todaysClasses")}
+                  <h3 className="flex items-center gap-2 text-base font-bold text-[#0B1F3A]">
+                    <Calendar className="h-4 w-4 text-[#1D4ED8]" />
+                    <span>{t("studentDash.todaysClasses")}</span>
                   </h3>
                   <Link
                     to="/student/timetable"
-                    className="text-xs font-semibold text-[#202344] underline"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] hover:underline"
                   >
-                    {t("studentDash.viewAll")}
+                    <span>{t("studentDash.viewAll")}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
+
                 {todaysClasses.length === 0 ? (
-                  <p className="text-xs text-[#6B6E8A]">
+                  <p className="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-6 text-center text-xs text-[#64748B]">
                     {todayFull === "Sun"
                       ? t("studentDash.sundayNoClasses")
                       : t("studentDash.noClassesToday")}
                   </p>
                 ) : (
-                  <ul className="space-y-2">
+                  <ul className="space-y-2.5">
                     {todaysClasses.map((cls) => (
                       <li
                         key={cls.id}
-                        className="flex items-center justify-between gap-2 rounded-xl border border-[#E4E2F5] bg-[#F7F7FC] px-3 py-2.5"
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 transition-colors hover:border-[#CBD5E1] hover:bg-white"
                       >
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-[#202344]">
-                            {cls.course_code} · {cls.course_name}
-                          </p>
-                          <p className="text-xs text-[#5B5E7A]">
-                            {cls.start_time}–{cls.end_time} · {cls.faculty_name}
-                          </p>
-                          <p className="text-[11px] text-[#8A8DA8]">
-                            {cls.room_name || cls.room_node_id}
-                          </p>
+                        <div className="flex items-start gap-3 min-w-0">
+                          <div className="rounded-lg bg-[#0B1F3A] px-2.5 py-1.5 text-center text-[11px] font-bold text-white shrink-0">
+                            <div>{cls.start_time}</div>
+                            <div className="text-[10px] font-medium text-[#93A8C7]">
+                              {cls.end_time}
+                            </div>
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="truncate text-sm font-bold text-[#0B1F3A]">
+                                {cls.course_code} · {cls.course_name}
+                              </p>
+                              {cls.status !== "scheduled" && (
+                                <Badge
+                                  tone={
+                                    cls.status === "cancelled"
+                                      ? "danger"
+                                      : "orange"
+                                  }
+                                >
+                                  {t(`timetable.status.${cls.status}`)}
+                                </Badge>
+                              )}
+                            </div>
+                            <p className="mt-0.5 text-xs text-[#475569]">
+                              {cls.faculty_name}
+                            </p>
+                            <p className="text-[11px] text-[#64748B]">
+                              {cls.room_name || cls.room_node_id}
+                            </p>
+                          </div>
                         </div>
                         <Link
                           to={`/navigation?destination=${encodeURIComponent(
                             cls.room_node_id
                           )}`}
-                          className="shrink-0 rounded-lg border border-[#E4E2F5] bg-white px-2.5 py-1 text-xs font-semibold text-[#202344] hover:border-[#C9C3FF]"
+                          className="shrink-0 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B1F3A] hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-colors"
                         >
                           {t("timetable.navigateRoom")}
                         </Link>
@@ -491,22 +548,21 @@ export function StudentDashboardPage() {
                 )}
               </Card>
 
-              {/* Today's Alerts & Recent Notices (Clickable) */}
-              <Card className="space-y-3">
+              <Card className="space-y-4 lg:col-span-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#202344]">
-                    <Megaphone className="h-4 w-4 text-[#5146E5]" />
+                  <h3 className="flex items-center gap-2 text-base font-bold text-[#0B1F3A]">
+                    <Megaphone className="h-4 w-4 text-[#1D4ED8]" />
                     <span>{t("studentDash.recentNotices")}</span>
                   </h3>
                   <div className="flex items-center gap-2">
-                    <div className="inline-flex rounded-lg border border-[#E4E2F5] p-0.5 text-[11px]">
+                    <div className="inline-flex rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-[11px]">
                       <button
                         type="button"
                         onClick={() => setNoticeScope("today")}
-                        className={`rounded-md px-2 py-0.5 font-semibold cursor-pointer ${
+                        className={`rounded-lg px-2.5 py-1 font-semibold cursor-pointer ${
                           noticeScope === "today"
-                            ? "bg-[#5146E5] text-white"
-                            : "text-[#202344]"
+                            ? "bg-[#0B1F3A] text-white"
+                            : "text-[#475569]"
                         }`}
                       >
                         {t("notices.todayOnly")} ({todayNotices.length})
@@ -514,113 +570,117 @@ export function StudentDashboardPage() {
                       <button
                         type="button"
                         onClick={() => setNoticeScope("all")}
-                        className={`rounded-md px-2 py-0.5 font-semibold cursor-pointer ${
+                        className={`rounded-lg px-2.5 py-1 font-semibold cursor-pointer ${
                           noticeScope === "all"
-                            ? "bg-[#5146E5] text-white"
-                            : "text-[#202344]"
+                            ? "bg-[#0B1F3A] text-white"
+                            : "text-[#475569]"
                         }`}
                       >
                         {t("notices.allCategories")}
                       </button>
                     </div>
-                    <Link
-                      to="/student/notices"
-                      className="text-xs font-semibold text-[#202344] underline"
-                    >
-                      {t("studentDash.viewAll")}
-                    </Link>
                   </div>
                 </div>
 
                 {visibleNotices.length === 0 ? (
-                  <p className="text-xs text-[#6B6E8A]">
+                  <p className="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-6 text-center text-xs text-[#64748B]">
                     {noticeScope === "today"
                       ? t("studentDash.noTodayNotices")
                       : t("notices.emptyTitle")}
                   </p>
                 ) : (
-                  <ul className="space-y-2">
+                  <ul className="relative space-y-2.5 border-l-2 border-[#E2E8F0] pl-4">
                     {visibleNotices.map((n) => (
-                      <li key={n.id}>
+                      <li key={n.id} className="relative">
+                        <span
+                          aria-hidden="true"
+                          className={`absolute -left-[21px] top-3.5 h-2.5 w-2.5 rounded-full ring-4 ring-white ${
+                            n.priority === "emergency"
+                              ? "bg-[#DC2626]"
+                              : !n.is_read
+                                ? "bg-[#1D4ED8]"
+                                : "bg-[#94A3B8]"
+                          }`}
+                        />
                         <button
                           type="button"
                           onClick={() => void openNotice(n)}
-                          className={`w-full text-left rounded-xl border p-3 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5146E5] ${
+                          className={`w-full rounded-xl border p-3 text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] ${
                             n.priority === "emergency"
-                              ? "border-[#EF4444]/60 bg-[#FEF2F2] hover:border-[#DC2626]"
-                              : "border-[#E4E2F5] bg-[#F7F7FC] hover:border-[#C9C3FF]"
+                              ? "border-[#FECACA] bg-[#FEF2F2] hover:border-[#F87171]"
+                              : "border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#CBD5E1] hover:bg-white"
                           }`}
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-1.5 min-w-0">
-                              {!n.is_read && (
-                                <span
-                                  aria-label={t("notices.unreadBadge")}
-                                  className="h-2 w-2 shrink-0 rounded-full bg-[#5146E5]"
-                                />
-                              )}
-                              <p className="truncate text-sm font-semibold text-[#202344]">
-                                {n.title}
-                              </p>
-                            </div>
-                            <div className="flex items-center gap-1.5">
-                              {n.priority === "emergency" && (
-                                <Badge tone="danger">
-                                  {t("notices.emergencyBadge")}
-                                </Badge>
-                              )}
-                              <span className="text-[11px] text-[#8A8DA8]">
-                                {formatDateTime(n.created_at)}
-                              </span>
-                            </div>
+                            <p className="truncate text-xs font-bold text-[#0B1F3A]">
+                              {n.title}
+                            </p>
+                            {n.priority === "emergency" && (
+                              <Badge tone="danger">
+                                {t("notices.emergencyBadge")}
+                              </Badge>
+                            )}
                           </div>
-                          <p className="mt-1 line-clamp-2 text-xs text-[#5B5E7A]">
+                          <p className="mt-1 line-clamp-2 text-xs text-[#475569]">
                             {n.body}
+                          </p>
+                          <p className="mt-1.5 text-[11px] text-[#64748B]">
+                            {formatDateTime(n.created_at)}
                           </p>
                         </button>
                       </li>
                     ))}
                   </ul>
                 )}
+                <div className="pt-1">
+                  <Link
+                    to="/student/notices"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] hover:underline"
+                  >
+                    <span>{t("studentDash.viewAll")}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
               </Card>
             </div>
 
-            {/* Assignments Strip */}
-            <Card className="space-y-3">
+            {/* Assignments Grid */}
+            <Card className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-[#202344]">
+                <h3 className="text-base font-bold text-[#0B1F3A]">
                   {t("studentDash.assignmentsHeading")}
                 </h3>
                 <Link
                   to="/student/assignments"
-                  className="text-xs font-semibold text-[#202344] underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] hover:underline"
                 >
-                  {t("studentDash.viewAll")}
+                  <span>{t("studentDash.viewAll")}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
               {assignments.length === 0 ? (
-                <p className="text-xs text-[#6B6E8A]">
+                <p className="text-xs text-[#64748B]">
                   {t("studentDash.noUpcomingAssignments")}
                 </p>
               ) : (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                   {assignments.slice(0, 6).map((a) => (
                     <Link
                       key={a.id}
                       to="/student/assignments"
-                      className="block rounded-xl border border-[#E4E2F5] bg-[#F7F7FC] p-3.5 space-y-2 transition-colors hover:border-[#C9C3FF]"
+                      className="card-hover block space-y-2 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 hover:bg-white"
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <Badge tone="amber">{a.course_code}</Badge>
+                        <Badge tone="navy">{a.course_code}</Badge>
                         {renderDeadlineBadge(a)}
                       </div>
-                      <p className="text-sm font-semibold text-[#202344]">
+                      <p className="text-sm font-bold text-[#0B1F3A]">
                         {a.title}
                       </p>
-                      <p className="line-clamp-2 text-xs text-[#5B5E7A]">
+                      <p className="line-clamp-2 text-xs text-[#475569]">
                         {a.description}
                       </p>
-                      <p className="text-[11px] text-[#8A8DA8]">
+                      <p className="text-[11px] font-medium text-[#64748B]">
                         {t("assignmentsPage.dueLabel")}:{" "}
                         {formatDateTime(a.deadline)}
                       </p>
@@ -639,11 +699,11 @@ export function StudentDashboardPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="dash-notice-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#F1F0FA]0 p-4"
+          className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
         >
-          <Card className="max-h-[85vh] w-full max-w-lg overflow-y-auto p-5 sm:p-6 space-y-4">
-            <div className="flex items-start justify-between gap-3 border-b border-[#E4E2F5] pb-3">
-              <div className="space-y-1">
+          <Card className="max-h-[85vh] w-full max-w-lg space-y-4 overflow-y-auto p-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] pb-3.5">
+              <div className="space-y-1.5">
                 <div className="flex flex-wrap gap-1.5">
                   {selectedNotice.priority === "emergency" && (
                     <Badge tone="danger">{t("notices.emergencyBadge")}</Badge>
@@ -652,7 +712,7 @@ export function StudentDashboardPage() {
                 </div>
                 <h2
                   id="dash-notice-modal-title"
-                  className="text-lg font-semibold text-[#202344]"
+                  className="text-lg font-bold text-[#0B1F3A]"
                 >
                   {selectedNotice.title}
                 </h2>
@@ -661,13 +721,13 @@ export function StudentDashboardPage() {
                 type="button"
                 aria-label={t("common.close")}
                 onClick={() => setSelectedNotice(null)}
-                className="rounded-lg p-1 text-[#202344] hover:bg-[#F4F2FF] cursor-pointer"
+                className="rounded-lg p-1.5 text-[#475569] hover:bg-[#F1F5F9] cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <p className="whitespace-pre-line text-sm leading-relaxed text-[#202344]">
+            <p className="whitespace-pre-line text-sm leading-relaxed text-[#334155]">
               {selectedNotice.body}
             </p>
 
@@ -677,7 +737,7 @@ export function StudentDashboardPage() {
               />
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E2F5] pt-3 text-xs text-[#6B6E8A]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3 text-xs text-[#64748B]">
               <span>
                 {t("notices.postedBy", { role: selectedNotice.author_role })}
               </span>

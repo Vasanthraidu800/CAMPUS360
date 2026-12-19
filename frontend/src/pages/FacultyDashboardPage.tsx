@@ -5,8 +5,22 @@ import {
   BookOpen,
   Calendar,
   CheckSquare,
+  ClipboardList,
   Megaphone,
+  Upload,
+  Users,
 } from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 import { AppShell } from "../components/layout/AppShell";
 import { Badge, Button, Card, Input, Spinner, useToast } from "../components/ui";
@@ -22,8 +36,21 @@ import type {
 import { getTodayShortDay } from "../utils/date";
 
 type FacultyTab = "attendance" | "change" | "assignments" | "notice" | "tests";
-interface FacultyClass { section: string; course_id: string; course_code: string; course_name: string; student_count: number }
-interface ScheduledTest { id: string; course_code: string; title: string; test_date: string; start_time: string; section: string }
+interface FacultyClass {
+  section: string;
+  course_id: string;
+  course_code: string;
+  course_name: string;
+  student_count: number;
+}
+interface ScheduledTest {
+  id: string;
+  course_code: string;
+  title: string;
+  test_date: string;
+  start_time: string;
+  section: string;
+}
 
 export function FacultyDashboardPage() {
   const { t } = useTranslation();
@@ -72,11 +99,14 @@ export function FacultyDashboardPage() {
   const [noticeCategory, setNoticeCategory] = useState("Academics");
   const [noticeTarget, setNoticeTarget] = useState("section:CSE-3A");
   const [submittingNotice, setSubmittingNotice] = useState(false);
+
   const [facultyClasses, setFacultyClasses] = useState<FacultyClass[]>([]);
   const [tests, setTests] = useState<ScheduledTest[]>([]);
   const [testCourseId, setTestCourseId] = useState("cs301");
   const [testTitle, setTestTitle] = useState("");
-  const [testDate, setTestDate] = useState(() => new Date(Date.now() + 4 * 86400000).toISOString().slice(0, 10));
+  const [testDate, setTestDate] = useState(() =>
+    new Date(Date.now() + 4 * 86400000).toISOString().slice(0, 10)
+  );
   const [notesTitle, setNotesTitle] = useState("");
   const [notesCourseId, setNotesCourseId] = useState("cs301");
   const [notesFile, setNotesFile] = useState<File | null>(null);
@@ -137,8 +167,35 @@ export function FacultyDashboardPage() {
     return Array.from(map.values());
   }, [timetable]);
 
+  const rosterChartData = useMemo(
+    () =>
+      roster.map((s) => ({
+        name: s.name.split(" ")[0],
+        fullName: s.name,
+        percent: s.overall_percent,
+        color:
+          s.overall_percent >= 75
+            ? "#059669"
+            : s.overall_percent >= 65
+              ? "#EA580C"
+              : "#DC2626",
+      })),
+    [roster]
+  );
+
+  const avgRosterPercent = useMemo(() => {
+    if (roster.length === 0) return 0;
+    return Number(
+      (
+        roster.reduce((sum, s) => sum + s.overall_percent, 0) / roster.length
+      ).toFixed(1)
+    );
+  }, [roster]);
+
   const todayKey = getTodayShortDay();
   const todaysClasses = timetable.filter((e) => e.day_of_week === todayKey);
+  const below75Count = roster.filter((s) => s.overall_percent < 75).length;
+  const totalStudents = facultyClasses.reduce((s, c) => s + c.student_count, 0);
 
   const markAll = (present: boolean) => {
     const next: Record<string, boolean> = {};
@@ -283,54 +340,92 @@ export function FacultyDashboardPage() {
     e.preventDefault();
     try {
       const created = await api.post<ScheduledTest>("/api/tests", {
-        course_id: testCourseId, section: "CSE-3A", title: testTitle.trim(),
-        description: "", test_date: testDate, start_time: "10:00", room_node_id: "academic-room-101",
+        course_id: testCourseId,
+        section: "CSE-3A",
+        title: testTitle.trim(),
+        description: "",
+        test_date: testDate,
+        start_time: "10:00",
+        room_node_id: "academic-room-101",
       });
-      setTests((prev) => [...prev, created]); setTestTitle("");
+      setTests((prev) => [...prev, created]);
+      setTestTitle("");
       showToast(t("final.success"), "success");
-    } catch (err) { showToast(err instanceof ApiError ? err.detail : t("facultyDash.loadError"), "error"); }
+    } catch (err) {
+      showToast(
+        err instanceof ApiError ? err.detail : t("facultyDash.loadError"),
+        "error"
+      );
+    }
   };
+
   const handleUploadNotes = async (e: FormEvent) => {
     e.preventDefault();
     if (!notesFile) return;
     try {
       const fd = new FormData();
-      fd.append("file", notesFile); fd.append("title", notesTitle.trim());
-      fd.append("category", "Study Material"); fd.append("doc_date", new Date().toISOString().slice(0, 10));
-      fd.append("course_id", notesCourseId); fd.append("target", "department:CSE");
+      fd.append("file", notesFile);
+      fd.append("title", notesTitle.trim());
+      fd.append("category", "Study Material");
+      fd.append("doc_date", new Date().toISOString().slice(0, 10));
+      fd.append("course_id", notesCourseId);
+      fd.append("target", "department:CSE");
       await api.post("/api/documents/upload", fd);
-      setNotesTitle(""); setNotesFile(null);
+      setNotesTitle("");
+      setNotesFile(null);
       showToast(t("final.success"), "success");
-    } catch (err) { showToast(err instanceof ApiError ? err.detail : t("facultyDash.loadError"), "error"); }
+    } catch (err) {
+      showToast(
+        err instanceof ApiError ? err.detail : t("facultyDash.loadError"),
+        "error"
+      );
+    }
   };
+
+  const presentCount = roster.filter((s) => presenceMap[s.student_id]).length;
 
   return (
     <AppShell title={t("routes.faculty.title")}>
-      <div className="space-y-5">
-        <div className="hero-faculty flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-[#D9F5E5] p-5 sm:p-6">
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#202344]">
-              {t("facultyDash.greeting", { name: user?.name ?? "" })}
-            </h2>
-            <p className="text-sm text-[#5B5E7A]">
-              {t("routes.faculty.subtitle")}
-            </p>
+      <div className="space-y-6">
+        {/* Deep Navy Faculty Hero */}
+        <div className="hero-faculty relative overflow-hidden rounded-2xl p-6 shadow-[0_12px_32px_rgba(11,31,58,0.16)] sm:p-7">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-[#F5B700]/15 blur-2xl"
+          />
+          <div className="relative flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#F5B700]">
+                Faculty Portal
+              </p>
+              <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                {t("facultyDash.greeting", { name: user?.name ?? "" })}
+              </h2>
+              <p className="mt-1 text-sm text-[#CBD5E1]">
+                {t("routes.faculty.subtitle")}
+              </p>
+            </div>
+            {user?.department && (
+              <span className="rounded-full border border-[#F5B700]/40 bg-[#F5B700]/20 px-3.5 py-1.5 text-xs font-semibold text-[#FDE68A]">
+                {t("facultyDash.departmentChip", { dept: user.department })}
+              </span>
+            )}
           </div>
-          {user?.department && (
-            <Badge tone="navy">
-              {t("facultyDash.departmentChip", { dept: user.department })}
-            </Badge>
-          )}
         </div>
 
         {loading && (
-          <Card className="h-64 animate-pulse bg-[#F1F0FA]">
-            <div className="h-full w-full" />
-          </Card>
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className="skeleton h-28 rounded-2xl" />
+              ))}
+            </div>
+            <div className="skeleton h-64 rounded-2xl" />
+          </div>
         )}
 
         {!loading && error && (
-          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[#FEF2F2]">
+          <Card className="flex flex-col items-start gap-3 border-[#FECACA] bg-[#FEF2F2]">
             <p className="text-sm font-medium text-[#991B1B]">{error}</p>
             <Button variant="ghost" onClick={() => void loadWorkspace()}>
               {t("common.retry")}
@@ -340,60 +435,208 @@ export function FacultyDashboardPage() {
 
         {!loading && !error && (
           <>
-            {/* Today's Classes Strip */}
-            <Card className="space-y-3">
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-[#202344]">
-                <span className="icon-tile icon-tile-teal !h-8 !w-8"><Calendar className="h-4 w-4" /></span>
-                <span>
-                  {t("facultyDash.todaysClasses")} ({todayKey})
-                </span>
-              </h3>
-              {todaysClasses.length === 0 ? (
-                <p className="text-xs text-[#6B6E8A]">
-                  {t("facultyDash.noClassesToday")}
-                </p>
-              ) : (
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                  {todaysClasses.map((cls) => (
-                    <div
-                      key={cls.id}
-                      className="rounded-xl border border-[#E4E2F5] bg-[#F7F7FC] p-3 text-xs"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-[#202344]">
-                          {cls.start_time}–{cls.end_time}
-                        </span>
-                        <Badge tone={cls.status === "scheduled" ? "neutral" : "amber"}>
-                          {t(`timetable.status.${cls.status}`)}
-                        </Badge>
-                      </div>
-                      <p className="mt-1 font-semibold text-[#202344]">
-                        {cls.course_code} · {cls.course_name}
-                      </p>
-                      <p className="text-[#6B6E8A]">{cls.room_node_id}</p>
-                    </div>
-                  ))}
+            {/* KPI Summary Row */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <Card className="card-hover">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+                    Assigned Classes
+                  </span>
+                  <span className="icon-tile icon-tile-royal !h-9 !w-9">
+                    <BookOpen className="h-4 w-4" />
+                  </span>
                 </div>
-              )}
-            </Card>
+                <p className="mt-2.5 text-3xl font-bold text-[#0B1F3A]">
+                  {facultyClasses.length}
+                </p>
+                <p className="mt-1 text-xs text-[#64748B]">
+                  {totalStudents} total enrolled seats
+                </p>
+              </Card>
 
-            <Card className="space-y-2">
-              <h3 className="text-sm font-semibold text-[#202344]">{t("final.assignedClasses")}</h3>
-              <div className="flex flex-wrap gap-2">
-                {facultyClasses.map((c) => (
-                  <Badge key={`${c.section}-${c.course_id}`} tone="navy">{c.section} · {c.course_code} · {c.student_count}</Badge>
-                ))}
-              </div>
-            </Card>
+              <Card className="card-hover">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+                    Section Attendance Avg
+                  </span>
+                  <span className="icon-tile icon-tile-emerald !h-9 !w-9">
+                    <Users className="h-4 w-4" />
+                  </span>
+                </div>
+                <p className="mt-2.5 text-3xl font-bold text-[#0B1F3A]">
+                  {roster.length > 0 ? `${avgRosterPercent}%` : "—"}
+                </p>
+                <p className="mt-1 text-xs text-[#64748B]">
+                  {below75Count} student(s) below 75%
+                </p>
+              </Card>
+
+              <Card className="card-hover">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+                    {t("facultyDash.todaysClasses")}
+                  </span>
+                  <span className="icon-tile icon-tile-navy !h-9 !w-9">
+                    <Calendar className="h-4 w-4" />
+                  </span>
+                </div>
+                <p className="mt-2.5 text-3xl font-bold text-[#0B1F3A]">
+                  {todaysClasses.length}
+                </p>
+                <p className="mt-1 text-xs text-[#64748B]">
+                  Day: {todayKey ?? "Sun"}
+                </p>
+              </Card>
+
+              <Card className="card-hover">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+                    Assignments &amp; Tests
+                  </span>
+                  <span className="icon-tile icon-tile-gold !h-9 !w-9">
+                    <ClipboardList className="h-4 w-4" />
+                  </span>
+                </div>
+                <p className="mt-2.5 text-3xl font-bold text-[#0B1F3A]">
+                  {assignments.length + tests.length}
+                </p>
+                <p className="mt-1 text-xs text-[#64748B]">
+                  {assignments.length} assignments · {tests.length} tests
+                </p>
+              </Card>
+            </div>
+
+            {/* Schedule + Real Student Attendance Distribution Chart */}
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+              <Card className="space-y-3 lg:col-span-5">
+                <h3 className="flex items-center gap-2 text-base font-bold text-[#0B1F3A]">
+                  <Calendar className="h-4 w-4 text-[#1D4ED8]" />
+                  <span>
+                    {t("facultyDash.todaysClasses")} ({todayKey ?? "Sun"})
+                  </span>
+                </h3>
+                {todaysClasses.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-5 text-center text-xs text-[#64748B]">
+                    {t("facultyDash.noClassesToday")}
+                  </p>
+                ) : (
+                  <div className="space-y-2.5">
+                    {todaysClasses.map((cls) => (
+                      <div
+                        key={cls.id}
+                        className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="rounded-lg bg-[#0B1F3A] px-2 py-0.5 font-bold text-white">
+                            {cls.start_time}–{cls.end_time}
+                          </span>
+                          <Badge
+                            tone={cls.status === "scheduled" ? "success" : "orange"}
+                          >
+                            {t(`timetable.status.${cls.status}`)}
+                          </Badge>
+                        </div>
+                        <p className="mt-2 text-sm font-bold text-[#0B1F3A]">
+                          {cls.course_code} · {cls.course_name}
+                        </p>
+                        <p className="text-[#64748B]">
+                          {cls.room_name || cls.room_node_id}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <div className="pt-2">
+                  <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-[#64748B]">
+                    {t("final.assignedClasses")}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {facultyClasses.map((c) => (
+                      <Badge key={`${c.section}-${c.course_id}`} tone="navy">
+                        {c.section} · {c.course_code} · {c.student_count} students
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              </Card>
+
+              <Card className="space-y-3 lg:col-span-7">
+                <div>
+                  <h3 className="text-base font-bold text-[#0B1F3A]">
+                    Student Attendance Distribution (CSE-3A)
+                  </h3>
+                  <p className="text-xs text-[#64748B]">
+                    Live roster percentages with 75% eligibility line
+                  </p>
+                </div>
+                {rosterChartData.length === 0 ? (
+                  <p className="py-10 text-center text-xs text-[#64748B]">
+                    No section attendance records loaded yet.
+                  </p>
+                ) : (
+                  <div className="h-[220px] w-full min-w-0">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart
+                        data={rosterChartData}
+                        margin={{ top: 12, right: 12, left: -16, bottom: 0 }}
+                      >
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          vertical={false}
+                          stroke="#E2E8F0"
+                        />
+                        <XAxis
+                          dataKey="name"
+                          tick={{ fill: "#334155", fontSize: 12, fontWeight: 600 }}
+                          axisLine={{ stroke: "#CBD5E1" }}
+                          tickLine={false}
+                        />
+                        <YAxis
+                          domain={[0, 100]}
+                          tickFormatter={(v) => `${v}%`}
+                          tick={{ fill: "#64748B", fontSize: 11 }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <Tooltip
+                          cursor={{ fill: "#F1F5F9" }}
+                          contentStyle={{
+                            borderRadius: "12px",
+                            border: "1px solid #E2E8F0",
+                            fontSize: "12px",
+                          }}
+                          formatter={(val: unknown, _n: unknown, item: { payload?: { fullName?: string } }) => [
+                            `${String(val)}%`,
+                            item.payload?.fullName ?? "Student",
+                          ]}
+                        />
+                        <ReferenceLine
+                          y={75}
+                          stroke="#F5B700"
+                          strokeWidth={2}
+                          strokeDasharray="5 4"
+                        />
+                        <Bar dataKey="percent" radius={[6, 6, 0, 0]} maxBarSize={48}>
+                          {rosterChartData.map((entry) => (
+                            <Cell key={entry.fullName} fill={entry.color} />
+                          ))}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </Card>
+            </div>
+
             {/* Action Tabs */}
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 rounded-2xl border border-[#E2E8F0] bg-white p-1.5 shadow-[0_1px_3px_rgba(11,31,58,0.03)]">
               {(
                 [
                   ["attendance", "facultyDash.tabAttendance", CheckSquare],
                   ["change", "facultyDash.tabClassChange", Calendar],
                   ["assignments", "facultyDash.tabAssignments", BookOpen],
                   ["notice", "facultyDash.tabNotice", Megaphone],
-                  ["tests", "final.testsTab", BookOpen],
+                  ["tests", "final.testsTab", Upload],
                 ] as const
               ).map(([key, labelKey, Icon]) => {
                 const active = tab === key;
@@ -402,10 +645,10 @@ export function FacultyDashboardPage() {
                     key={key}
                     type="button"
                     onClick={() => setTab(key)}
-                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
                       active
-                        ? "border-[#5146E5] bg-[#5146E5] text-white shadow-[0_4px_14px_rgba(81,70,229,0.25)]"
-                        : "border-[#E4E2F5] bg-white text-[#202344] hover:bg-[#F4F2FF]"
+                        ? "bg-[#0B1F3A] text-white shadow-xs"
+                        : "text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0B1F3A]"
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -417,12 +660,12 @@ export function FacultyDashboardPage() {
 
             {/* Tab 1: Bulk Mark Attendance */}
             {tab === "attendance" && (
-              <Card className="space-y-4">
+              <Card className="space-y-5">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="flex flex-col gap-1.5">
                     <label
                       htmlFor="att-course"
-                      className="text-sm font-medium text-[#202344]"
+                      className="text-xs font-semibold uppercase tracking-[0.04em] text-[#334155]"
                     >
                       {t("facultyDash.courseLabel")}
                     </label>
@@ -430,7 +673,7 @@ export function FacultyDashboardPage() {
                       id="att-course"
                       value={attCourseId}
                       onChange={(e) => setAttCourseId(e.target.value)}
-                      className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2.5 text-sm text-[#202344]"
+                      className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2.5 text-sm text-[#0B1F3A]"
                     >
                       {courses.map((c) => (
                         <option key={c.id} value={c.id}>
@@ -439,7 +682,6 @@ export function FacultyDashboardPage() {
                       ))}
                     </select>
                   </div>
-
                   <Input
                     label={t("facultyDash.dateLabel")}
                     type="date"
@@ -448,8 +690,8 @@ export function FacultyDashboardPage() {
                   />
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Button
                       variant="ghost"
                       className="px-3 py-1.5 text-xs"
@@ -464,6 +706,9 @@ export function FacultyDashboardPage() {
                     >
                       {t("facultyDash.clearAll")}
                     </Button>
+                    <span className="text-xs font-semibold text-[#475569]">
+                      {presentCount}/{roster.length} marked present
+                    </span>
                   </div>
                   <Button
                     disabled={submittingAtt || roster.length === 0}
@@ -485,8 +730,8 @@ export function FacultyDashboardPage() {
                 </div>
 
                 {attResult && attResult.newly_below_75_notified > 0 && (
-                  <div className="flex items-center gap-2 rounded-xl border border-[#F5D98B] bg-[#FFFBEB] px-3.5 py-2.5 text-xs font-medium text-[#78350F]">
-                    <AlertTriangle className="h-4 w-4 shrink-0 text-[#D97706]" />
+                  <div className="flex items-center gap-2 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-3.5 py-2.5 text-xs font-medium text-[#9A3412]">
+                    <AlertTriangle className="h-4 w-4 shrink-0 text-[#EA580C]" />
                     <span>
                       {t("facultyDash.lowAttendanceNotified", {
                         count: attResult.newly_below_75_notified,
@@ -495,7 +740,7 @@ export function FacultyDashboardPage() {
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                   {roster.map((student) => {
                     const isPresent = Boolean(presenceMap[student.student_id]);
                     return (
@@ -509,17 +754,17 @@ export function FacultyDashboardPage() {
                           }))
                         }
                         aria-pressed={isPresent}
-                        className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition-colors cursor-pointer ${
+                        className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-3 text-left transition-all cursor-pointer ${
                           isPresent
-                            ? "border-[#22C55E]/40 bg-[#F0FDF4]"
-                            : "border-[#EF4444]/40 bg-[#FEF2F2]"
+                            ? "border-[#A7F3D0] bg-[#ECFDF5] hover:border-[#34D399]"
+                            : "border-[#FECACA] bg-[#FEF2F2] hover:border-[#F87171]"
                         }`}
                       >
                         <div className="min-w-0">
-                          <p className="truncate text-xs font-semibold text-[#202344]">
+                          <p className="truncate text-xs font-bold text-[#0B1F3A]">
                             {student.name}
                           </p>
-                          <p className="truncate text-[11px] text-[#6B6E8A]">
+                          <p className="truncate text-[11px] text-[#475569]">
                             {student.email} · {student.overall_percent}%
                           </p>
                         </div>
@@ -542,7 +787,7 @@ export function FacultyDashboardPage() {
                   <div className="flex flex-col gap-1.5">
                     <label
                       htmlFor="chg-entry"
-                      className="text-sm font-medium text-[#202344]"
+                      className="text-xs font-semibold uppercase tracking-[0.04em] text-[#334155]"
                     >
                       {t("facultyDash.entryLabel")}
                     </label>
@@ -550,7 +795,7 @@ export function FacultyDashboardPage() {
                       id="chg-entry"
                       value={selectedEntryId}
                       onChange={(e) => handleEntrySelect(e.target.value)}
-                      className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2.5 text-sm text-[#202344]"
+                      className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2.5 text-sm text-[#0B1F3A]"
                     >
                       {timetable.map((e) => (
                         <option key={e.id} value={e.id}>
@@ -570,7 +815,7 @@ export function FacultyDashboardPage() {
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor="chg-status"
-                        className="text-sm font-medium text-[#202344]"
+                        className="text-xs font-semibold uppercase tracking-[0.04em] text-[#334155]"
                       >
                         {t("facultyDash.statusLabel")}
                       </label>
@@ -580,7 +825,7 @@ export function FacultyDashboardPage() {
                         onChange={(e) =>
                           setChgStatus(e.target.value as TimetableStatus)
                         }
-                        className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2.5 text-sm text-[#202344]"
+                        className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2.5 text-sm text-[#0B1F3A]"
                       >
                         <option value="scheduled">
                           {t("timetable.status.scheduled")}
@@ -626,7 +871,7 @@ export function FacultyDashboardPage() {
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor="assign-course"
-                        className="text-sm font-medium text-[#202344]"
+                        className="text-xs font-semibold uppercase tracking-[0.04em] text-[#334155]"
                       >
                         {t("facultyDash.courseLabel")}
                       </label>
@@ -634,7 +879,7 @@ export function FacultyDashboardPage() {
                         id="assign-course"
                         value={assignCourseId}
                         onChange={(e) => setAssignCourseId(e.target.value)}
-                        className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2.5 text-sm text-[#202344]"
+                        className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2.5 text-sm text-[#0B1F3A]"
                       >
                         {courses.map((c) => (
                           <option key={c.id} value={c.id}>
@@ -652,7 +897,7 @@ export function FacultyDashboardPage() {
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor="assign-desc"
-                        className="text-sm font-medium text-[#202344]"
+                        className="text-xs font-semibold uppercase tracking-[0.04em] text-[#334155]"
                       >
                         {t("facultyDash.assignDesc")}
                       </label>
@@ -662,7 +907,7 @@ export function FacultyDashboardPage() {
                         rows={3}
                         value={assignDesc}
                         onChange={(e) => setAssignDesc(e.target.value)}
-                        className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2 text-sm text-[#202344]"
+                        className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0B1F3A]"
                       />
                     </div>
                     <Input
@@ -679,25 +924,25 @@ export function FacultyDashboardPage() {
                 </Card>
 
                 <Card className="space-y-3">
-                  <h3 className="text-sm font-semibold text-[#202344]">
+                  <h3 className="text-sm font-bold text-[#0B1F3A]">
                     {t("facultyDash.tabAssignments")}
                   </h3>
                   <div className="space-y-2.5">
                     {assignments.map((a) => (
                       <div
                         key={a.id}
-                        className="rounded-xl border border-[#E4E2F5] bg-[#F7F7FC] p-3"
+                        className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <Badge tone="amber">{a.course_code}</Badge>
-                          <span className="text-xs text-[#6B6E8A]">
+                          <Badge tone="navy">{a.course_code}</Badge>
+                          <span className="text-xs text-[#64748B]">
                             {new Date(a.deadline).toLocaleDateString()}
                           </span>
                         </div>
-                        <p className="mt-1 text-sm font-semibold text-[#202344]">
+                        <p className="mt-1.5 text-sm font-bold text-[#0B1F3A]">
                           {a.title}
                         </p>
-                        <p className="text-xs text-[#5B5E7A]">{a.description}</p>
+                        <p className="text-xs text-[#475569]">{a.description}</p>
                       </div>
                     ))}
                   </div>
@@ -732,7 +977,7 @@ export function FacultyDashboardPage() {
                   <div className="flex flex-col gap-1.5">
                     <label
                       htmlFor="fac-notice-body"
-                      className="text-sm font-medium text-[#202344]"
+                      className="text-xs font-semibold uppercase tracking-[0.04em] text-[#334155]"
                     >
                       {t("facultyDash.noticeBody")}
                     </label>
@@ -742,7 +987,7 @@ export function FacultyDashboardPage() {
                       rows={4}
                       value={noticeBody}
                       onChange={(e) => setNoticeBody(e.target.value)}
-                      className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2 text-sm text-[#202344]"
+                      className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#0B1F3A]"
                     />
                   </div>
                   <Button type="submit" disabled={submittingNotice}>
@@ -751,42 +996,120 @@ export function FacultyDashboardPage() {
                 </form>
               </Card>
             )}
+
+            {/* Tab 5: Schedule Tests & Upload Study Material */}
             {tab === "tests" && (
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                 <Card>
                   <form onSubmit={handleScheduleTest} className="space-y-4">
-                    <h3 className="text-sm font-semibold text-[#202344]">{t("final.scheduleTest")}</h3>
-                    <Input label={t("final.testTitle")} required value={testTitle} onChange={(e) => setTestTitle(e.target.value)} />
+                    <h3 className="text-base font-bold text-[#0B1F3A]">
+                      {t("final.scheduleTest")}
+                    </h3>
+                    <Input
+                      label={t("final.testTitle")}
+                      required
+                      value={testTitle}
+                      onChange={(e) => setTestTitle(e.target.value)}
+                    />
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div className="flex flex-col gap-1.5">
-                        <label htmlFor="test-course" className="text-sm font-medium text-[#202344]">{t("facultyDash.courseLabel")}</label>
-                        <select id="test-course" value={testCourseId} onChange={(e) => setTestCourseId(e.target.value)} className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2.5 text-sm">
-                          {courses.map((c) => <option key={c.id} value={c.id}>{c.code} · {c.name}</option>)}
+                        <label
+                          htmlFor="test-course"
+                          className="text-xs font-semibold uppercase tracking-[0.04em] text-[#334155]"
+                        >
+                          {t("facultyDash.courseLabel")}
+                        </label>
+                        <select
+                          id="test-course"
+                          value={testCourseId}
+                          onChange={(e) => setTestCourseId(e.target.value)}
+                          className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2.5 text-sm text-[#0B1F3A]"
+                        >
+                          {courses.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.code} · {c.name}
+                            </option>
+                          ))}
                         </select>
                       </div>
-                      <Input label={t("final.testDate")} type="date" required value={testDate} onChange={(e) => setTestDate(e.target.value)} />
+                      <Input
+                        label={t("final.testDate")}
+                        type="date"
+                        required
+                        value={testDate}
+                        onChange={(e) => setTestDate(e.target.value)}
+                      />
                     </div>
                     <Button type="submit">{t("final.scheduleTest")}</Button>
-                    <ul className="space-y-1 text-xs text-[#5B5E7A]">
-                      {tests.map((x) => <li key={x.id}>{x.test_date} · {x.course_code} · {x.title} ({x.section})</li>)}
+                    <ul className="space-y-1.5 pt-2 text-xs text-[#475569]">
+                      {tests.map((x) => (
+                        <li
+                          key={x.id}
+                          className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2"
+                        >
+                          <strong className="text-[#0B1F3A]">
+                            {x.test_date}
+                          </strong>{" "}
+                          · {x.course_code} · {x.title} ({x.section})
+                        </li>
+                      ))}
                     </ul>
                   </form>
                 </Card>
+
                 <Card>
                   <form onSubmit={handleUploadNotes} className="space-y-4">
-                    <h3 className="text-sm font-semibold text-[#202344]">{t("final.uploadNotes")}</h3>
-                    <Input label={t("final.notesTitle")} required value={notesTitle} onChange={(e) => setNotesTitle(e.target.value)} />
+                    <h3 className="text-base font-bold text-[#0B1F3A]">
+                      {t("final.uploadNotes")}
+                    </h3>
+                    <Input
+                      label={t("final.notesTitle")}
+                      required
+                      value={notesTitle}
+                      onChange={(e) => setNotesTitle(e.target.value)}
+                    />
                     <div className="flex flex-col gap-1.5">
-                      <label htmlFor="notes-course" className="text-sm font-medium text-[#202344]">{t("facultyDash.courseLabel")}</label>
-                      <select id="notes-course" value={notesCourseId} onChange={(e) => setNotesCourseId(e.target.value)} className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2.5 text-sm">
-                        {courses.map((c) => <option key={c.id} value={c.id}>{c.code} · {c.name}</option>)}
+                      <label
+                        htmlFor="notes-course"
+                        className="text-xs font-semibold uppercase tracking-[0.04em] text-[#334155]"
+                      >
+                        {t("facultyDash.courseLabel")}
+                      </label>
+                      <select
+                        id="notes-course"
+                        value={notesCourseId}
+                        onChange={(e) => setNotesCourseId(e.target.value)}
+                        className="rounded-xl border border-[#CBD5E1] bg-white px-3 py-2.5 text-sm text-[#0B1F3A]"
+                      >
+                        {courses.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.code} · {c.name}
+                          </option>
+                        ))}
                       </select>
                     </div>
                     <div className="flex flex-col gap-1.5">
-                      <label htmlFor="notes-file" className="text-sm font-medium text-[#202344]">{t("final.chooseFile")}</label>
-                      <input id="notes-file" type="file" accept=".pdf,.txt,.md" required onChange={(e) => setNotesFile(e.target.files?.[0] ?? null)} className="text-sm" />
+                      <label
+                        htmlFor="notes-file"
+                        className="text-xs font-semibold uppercase tracking-[0.04em] text-[#334155]"
+                      >
+                        {t("final.chooseFile")}
+                      </label>
+                      <input
+                        id="notes-file"
+                        type="file"
+                        accept=".pdf,.txt,.md"
+                        required
+                        onChange={(e) =>
+                          setNotesFile(e.target.files?.[0] ?? null)
+                        }
+                        className="rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-3 py-3 text-xs text-[#0B1F3A]"
+                      />
                     </div>
-                    <Button type="submit">{t("final.publish")}</Button>
+                    <Button type="submit">
+                      <Upload className="h-4 w-4" />
+                      <span>{t("final.publish")}</span>
+                    </Button>
                   </form>
                 </Card>
               </div>

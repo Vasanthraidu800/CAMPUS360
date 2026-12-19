@@ -2,7 +2,7 @@ from datetime import date, datetime, timezone
 import enum
 import uuid
 
-from sqlalchemy import JSON, Date, DateTime, Enum, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, Date, DateTime, Enum, Float, ForeignKey, Integer, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
@@ -85,4 +85,43 @@ class DocumentChunk(Base):
     heading: Mapped[str] = mapped_column(String(255), nullable=False, default="")
     content: Mapped[str] = mapped_column(Text, nullable=False)
     embedding_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
+
+
+class CampusLocation(Base):
+    """Outdoor/indoor campus locations supporting Google Maps and hybrid routing."""
+
+    __tablename__ = "campus_locations"
+
+    id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    name: Mapped[str] = mapped_column(String(160), nullable=False, index=True)
+    location_type: Mapped[str] = mapped_column(String(48), nullable=False, index=True)
+    latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    building_id: Mapped[str | None] = mapped_column(String(80), nullable=True, index=True)
+    building_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    floor_number: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    room_number: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    description: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    entrance_info: Mapped[str | None] = mapped_column(Text, nullable=True)
+    entrance_node_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    indoor_node_id: Mapped[str | None] = mapped_column(String(80), nullable=True, index=True)
+    office_id: Mapped[str | None] = mapped_column(String(80), ForeignKey("offices.id"), nullable=True, index=True)
+    place_id: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    is_public: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    is_entrance: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow, onupdate=_utcnow, nullable=False
+    )
+
+
+class MapApiCache(Base):
+    """Durable cache for Google Geocoding, Places, and Routes API responses."""
+
+    __tablename__ = "map_api_cache"
+
+    cache_key: Mapped[str] = mapped_column(String(128), primary_key=True)
+    namespace: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    payload_json: Mapped[str] = mapped_column(Text, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
