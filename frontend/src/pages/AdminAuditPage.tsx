@@ -45,7 +45,7 @@ export function AdminAuditPage() {
   return (
     <AppShell title={t("routes.audit.title")}>
       <div className="space-y-5">
-        <p className="text-sm text-(--ink-2)">{t("routes.audit.subtitle")}</p>
+        <p className="text-sm text-[#5B5E7A]">{t("routes.audit.subtitle")}</p>
 
         <Input
           label={t("audit.filterLabel")}
@@ -55,14 +55,14 @@ export function AdminAuditPage() {
         />
 
         {loading && (
-          <Card className="h-48 animate-pulse bg-(--tint)">
+          <Card className="h-48 animate-pulse bg-[#F1F0FA]">
             <div className="h-full w-full" />
           </Card>
         )}
 
         {!loading && error && (
-          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[color-mix(in_srgb,#B91C1C_14%,transparent)]">
-            <p className="text-sm font-medium text-(--danger-text)">{error}</p>
+          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[#FEF2F2]">
+            <p className="text-sm font-medium text-[#991B1B]">{error}</p>
             <Button variant="ghost" onClick={() => void loadLogs()}>
               {t("common.retry")}
             </Button>
@@ -85,12 +85,12 @@ export function AdminAuditPage() {
                 <Card key={log.id} className="space-y-1.5 p-4">
                   <div className="flex items-center justify-between gap-2">
                     <Badge tone="navy">{log.action}</Badge>
-                    <span className="text-[11px] text-(--muted)">
+                    <span className="text-[11px] text-[#6B6E8A]">
                       {new Date(log.created_at).toLocaleString()}
                     </span>
                   </div>
-                  <p className="text-xs text-(--ink)">{log.detail ?? "—"}</p>
-                  <p className="truncate text-[11px] text-(--muted)">
+                  <p className="text-xs text-[#202344]">{log.detail ?? "—"}</p>
+                  <p className="truncate text-[11px] text-[#6B6E8A]">
                     {t("audit.colUser")}: {log.user_id ?? "—"}
                   </p>
                 </Card>
@@ -100,7 +100,7 @@ export function AdminAuditPage() {
             {/* Desktop Table (>=768px) */}
             <Card className="hidden md:block overflow-x-auto p-0">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-(--line) bg-(--bg) text-xs font-semibold text-(--ink-2)">
+                <thead className="border-b border-[#E4E2F5] bg-[#F7F7FC] text-xs font-semibold text-[#5B5E7A]">
                   <tr>
                     <th className="px-4 py-3">{t("audit.colTime")}</th>
                     <th className="px-4 py-3">{t("audit.colAction")}</th>
@@ -108,19 +108,19 @@ export function AdminAuditPage() {
                     <th className="px-4 py-3">{t("audit.colDetail")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-(--line)">
+                <tbody className="divide-y divide-[#EFEAFB]">
                   {filtered.map((log) => (
                     <tr key={log.id}>
-                      <td className="whitespace-nowrap px-4 py-3 text-xs text-(--muted)">
+                      <td className="whitespace-nowrap px-4 py-3 text-xs text-[#6B6E8A]">
                         {new Date(log.created_at).toLocaleString()}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3">
                         <Badge tone="navy">{log.action}</Badge>
                       </td>
-                      <td className="px-4 py-3 text-xs font-mono text-(--ink-2)">
+                      <td className="px-4 py-3 text-xs font-mono text-[#5B5E7A]">
                         {log.user_id ?? "—"}
                       </td>
-                      <td className="px-4 py-3 text-xs text-(--ink)">
+                      <td className="px-4 py-3 text-xs text-[#202344]">
                         {log.detail ?? "—"}
                       </td>
                     </tr>

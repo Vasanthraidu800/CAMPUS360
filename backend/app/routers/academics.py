@@ -1,11 +1,12 @@
 import re
 from datetime import date, datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
+from app.core.rate_limit import limiter, write_limit
 from app.core.security import get_current_user, require_role
 from app.models.academics import (
     Assignment,
@@ -144,7 +145,8 @@ def get_my_timetable(
 
 
 @router.post("/api/timetable/change", response_model=TimetableEntryOut)
-def change_timetable_entry(
+@limiter.limit(write_limit)
+def change_timetable_entry(request: Request, 
     payload: TimetableChangeRequest,
     current_user: User = Depends(require_role(UserRole.faculty, UserRole.management)),
     db: Session = Depends(get_db),
@@ -302,7 +304,8 @@ def calculate_attendance(
 
 
 @router.post("/api/attendance/mark", response_model=AttendanceMarkResponse)
-def mark_attendance_bulk(
+@limiter.limit(write_limit)
+def mark_attendance_bulk(request: Request, 
     payload: AttendanceMarkRequest,
     current_user: User = Depends(require_role(UserRole.faculty)),
     db: Session = Depends(get_db),
@@ -542,7 +545,8 @@ def get_notice(
 
 
 @router.post("/api/notices", response_model=NoticeOut, status_code=status.HTTP_201_CREATED)
-def create_notice(
+@limiter.limit(write_limit)
+def create_notice(request: Request, 
     payload: NoticeCreateRequest,
     current_user: User = Depends(
         require_role(UserRole.faculty, UserRole.management, UserRole.admin)
@@ -767,7 +771,8 @@ def list_assignments(
 
 
 @router.post("/api/assignments", response_model=AssignmentOut, status_code=status.HTTP_201_CREATED)
-def create_assignment(
+@limiter.limit(write_limit)
+def create_assignment(request: Request, 
     payload: AssignmentCreateRequest,
     current_user: User = Depends(require_role(UserRole.faculty)),
     db: Session = Depends(get_db),
@@ -961,7 +966,8 @@ def list_events(kind: str | None = Query(default=None), current_user: User = Dep
 
 
 @router.post("/api/events", response_model=CampusEventOut, status_code=201)
-def create_event(payload: CampusEventCreate, current_user: User = Depends(require_role(UserRole.management, UserRole.admin)), db: Session = Depends(get_db)):
+@limiter.limit(write_limit)
+def create_event(request: Request, payload: CampusEventCreate, current_user: User = Depends(require_role(UserRole.management, UserRole.admin)), db: Session = Depends(get_db)):
     ev = CampusEvent(**payload.model_dump(), created_by=current_user.id)
     db.add(ev); db.flush()
     targeted = [u for u in get_targeted_users(db, payload.target) if u.id != current_user.id]
@@ -1006,7 +1012,8 @@ def list_tests(current_user: User = Depends(get_current_user), db: Session = Dep
 
 
 @router.post("/api/tests", response_model=ScheduledTestOut, status_code=201)
-def create_test(payload: ScheduledTestCreate, current_user: User = Depends(require_role(UserRole.faculty)), db: Session = Depends(get_db)):
+@limiter.limit(write_limit)
+def create_test(request: Request, payload: ScheduledTestCreate, current_user: User = Depends(require_role(UserRole.faculty)), db: Session = Depends(get_db)):
     course = db.get(Course, payload.course_id)
     if course is None:
         raise HTTPException(status_code=404, detail="Course not found")

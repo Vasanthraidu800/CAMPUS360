@@ -20,8 +20,8 @@ export function ProtectedRoute({
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-(--bg)">
-        <div className="flex items-center gap-3 text-sm font-medium text-(--ink)">
+      <div className="flex min-h-screen items-center justify-center bg-[#F7F7FC]">
+        <div className="flex items-center gap-3 text-sm font-medium text-[#202344]">
           <Spinner size="md" />
           <span>{t("common.loading")}</span>
         </div>

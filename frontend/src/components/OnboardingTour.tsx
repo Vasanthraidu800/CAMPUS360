@@ -52,16 +52,16 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="onboarding-tour-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-(--solid)/60 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#202344]/60 p-4"
     >
       <Card className="w-full max-w-md space-y-5 p-6">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-(--solid) text-(--accent)">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] icon-tile-lavender">
               <Icon className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-(--muted)">
+              <p className="text-xs font-semibold text-[#6B6E8A]">
                 {t("tour.stepCounter", {
                   current: step + 1,
                   total: TOUR_STEPS.length,
@@ -69,7 +69,7 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
               </p>
               <h2
                 id="onboarding-tour-title"
-                className="text-lg font-bold text-(--ink)"
+                className="text-lg font-bold text-[#202344]"
               >
                 {t(`tour.steps.${current.key}.title`)}
               </h2>
@@ -79,13 +79,13 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
             type="button"
             aria-label={t("tour.skip")}
             onClick={onClose}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-(--ink) hover:bg-(--tint) cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-[#202344] hover:bg-[#F4F2FF] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5146E5]"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <p className="text-sm leading-relaxed text-(--ink-2)">
+        <p className="text-sm leading-relaxed text-[#5B5E7A]">
           {t(`tour.steps.${current.key}.body`)}
         </p>
 
@@ -98,7 +98,7 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
             <span
               key={s.key}
               className={`h-2 rounded-full transition-all ${
-                idx === step ? "w-6 bg-(--accent)" : "w-2 bg-(--solid)/20"
+                idx === step ? "w-6 bg-[#5146E5]" : "w-2 bg-[#202344]/20"
               }`}
             />
           ))}

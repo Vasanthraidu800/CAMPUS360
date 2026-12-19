@@ -2,13 +2,14 @@ from datetime import date
 import io
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status, Request
 from fastapi.responses import FileResponse
 from pypdf import PdfReader
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
+from app.core.rate_limit import limiter, write_limit
 from app.core.security import get_current_user, require_role
 from app.models.academics import Course
 from app.models.campus import Document, DocumentChunk, DocumentStatus, Office
@@ -162,7 +163,8 @@ def download_document(
 
 
 @router.post("", response_model=DocumentDetailOut, status_code=status.HTTP_201_CREATED)
-def create_document(
+@limiter.limit(write_limit)
+def create_document(request: Request, 
     payload: DocumentCreate,
     current_user: User = Depends(require_role(UserRole.faculty, UserRole.management, UserRole.admin)),
     db: Session = Depends(get_db),
@@ -190,7 +192,9 @@ def create_document(
 
 
 @router.post("/upload", response_model=DocumentDetailOut, status_code=status.HTTP_201_CREATED)
+@limiter.limit(write_limit)
 async def upload_document(
+    request: Request,
     file: UploadFile = File(...),
     title: str = Form(...),
     category: str = Form(...),

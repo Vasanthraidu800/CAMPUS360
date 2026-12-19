@@ -9,7 +9,6 @@ import { AssignmentsPage } from "./pages/AssignmentsPage";
 import { AssistantPage } from "./pages/AssistantPage";
 import { AttendancePage } from "./pages/AttendancePage";
 import { FacultyDashboardPage } from "./pages/FacultyDashboardPage";
-import { LandingPage } from "./pages/LandingPage";
 import { LoginPage } from "./pages/LoginPage";
 import { ManagementDashboardPage } from "./pages/ManagementDashboardPage";
 import { ManagementImportPage } from "./pages/ManagementImportPage";
@@ -27,7 +26,7 @@ import { getRoleLandingPath } from "./types/auth";
 function RootRedirect() {
   const { user, loading } = useAuth();
   if (loading) return null;
-  if (!user) return <LandingPage />;
+  if (!user) return <Navigate to="/login" replace />;
   return <Navigate to={getRoleLandingPath(user.role)} replace />;
 }
 

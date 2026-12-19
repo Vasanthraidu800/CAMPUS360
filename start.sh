@@ -43,5 +43,12 @@ finally:
 print("Seed complete.")
 PY
 
+export JWT_SECRET="${JWT_SECRET:-$(python3 -c 'import secrets;print(secrets.token_urlsafe(48))')}"
 echo "Starting Campus360 API on http://localhost:8000 ..."
-exec "$PYTHON_EXE" -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+"$PYTHON_EXE" -m uvicorn app.main:app --host 0.0.0.0 --port 8000 &
+BACKEND_PID=$!
+trap 'kill $BACKEND_PID' EXIT INT TERM
+cd "$REPO_ROOT/frontend"
+[ -d node_modules ] || npm install
+echo "Starting Campus360 frontend on http://localhost:5173 ..."
+exec npm run dev
