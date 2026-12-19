@@ -6,7 +6,7 @@ Campus360 is a smart campus platform: React + TypeScript frontend (`frontend/`) 
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full Mermaid diagram and component breakdown:
 - **Hybrid RAG Assistant**: `fastembed` (`BAAI/bge-small-en-v1.5`) + local FAISS `IndexFlatIP` + `rank_bm25` fused with RRF (`k=60`), reranked by `Xenova/ms-marco-MiniLM-L-6-v2`, with confidence-threshold abstention and Gemini/Groq or offline extractive fallback.
-- **Indoor Navigation**: `heapq` Dijkstra shortest-path routing across a 2-building (`Admin Block`, `Academic Block`), 32-node, 37-edge campus graph with 7 QR starting points and accessible (lift/ramp) routing.
+- **Indoor Navigation**: `heapq` Dijkstra shortest-path routing across a 2-building (`Admin Block`, `Academic Block`), 36-node, 41-edge campus graph with 13 QR starting points (6 corridor junctions) and accessible (lift/ramp) routing.
 - **Academics & Operations**: JWT auth with 4 RBAC roles, campus services directory, Mon–Sat timetable with instant change notifications, bulk 60-student attendance marking with 75% math (`classes_needed_to_75`, `safe_to_skip`), targeted notices with read receipts, and assignments.
 
 ## Prerequisites
