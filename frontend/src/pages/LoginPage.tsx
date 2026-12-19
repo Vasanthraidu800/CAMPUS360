@@ -18,6 +18,7 @@ import { useAuth } from "../context/AuthContext";
 import { ApiError } from "../services/api";
 import { getRoleLandingPath, type UserRole } from "../types/auth";
 import { Button, Input, LanguageSwitcher, Spinner } from "../components/ui";
+import { campusHero } from "../assets/campusHero";
 
 const ROLE_TILES: Record<UserRole, { icon: typeof GraduationCap; tile: string }> = {
   student: { icon: GraduationCap, tile: "icon-tile-royal" },
@@ -95,7 +96,7 @@ export function LoginPage() {
       {/* LEFT: Cinematic University Campus Hero */}
       <section className="relative flex min-h-[260px] flex-col justify-between overflow-hidden bg-[#0B1F3A] px-6 py-7 text-white sm:px-10 lg:col-span-7 lg:min-h-screen lg:px-14 lg:py-12">
         <img
-          src="/campus-hero.jpg"
+          src={campusHero}
           alt="Modern university campus courtyard at golden hour"
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
