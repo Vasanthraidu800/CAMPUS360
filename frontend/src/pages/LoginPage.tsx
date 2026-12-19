@@ -227,7 +227,7 @@ export function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={t("login.passwordPlaceholder")}
-                    className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 pr-11 text-sm text-[#0B1F3A] placeholder:text-[#94A3B8] transition-all hover:border-[#94A3B8] focus-visible:border-[#1D4ED8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]/25"
+                    className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 pr-11 text-sm text-[#0B1F3A] placeholder:text-[#64748B] transition-all hover:border-[#94A3B8] focus-visible:border-[#1D4ED8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]/25"
                   />
                   <button
                     type="button"

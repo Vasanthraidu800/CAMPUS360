@@ -312,7 +312,9 @@
     "exitConfirmTitle": "नेविगेशन बंद करें?",
     "exitConfirmDesc": "लाइव GPS ट्रैकिंग और ध्वनि निर्देश बंद हो जाएंगे।",
     "recentDestinations": "हाल के गंतव्य",
-    "clearRoute": "मार्ग साफ़ करें"
+    "clearRoute": "मार्ग साफ़ करें",
+    "campusOverviewAria": "परिसर अवलोकन मानचित्र",
+    "campusOverviewDesc": "परिसर भवनों और मार्गों का अवलोकन।"
   },
   "studentDash": {
     "greeting": "नमस्ते, {{name}}",

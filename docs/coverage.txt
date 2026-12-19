@@ -1,8 +1,5 @@
-Campus360 backend test coverage (fresh run 2026-12-19, branch campus360-score-40)
+Campus360 backend test coverage (fresh run 2026-12-20, branch campus360-phase2-polish)
 Command: cd backend && .venv/bin/python -m pytest -q --cov=app --cov-report=term
-Result: 59 passed, 1 warning in 151s
-TOTAL coverage: 88% (2755 statements, 332 missed) — requirement >=60%
-Key modules: routers/auth 100%, routers/assistant 97%, routers/admin 98%,
-routers/navigation 90%, services/navigation 95%, services/retrieval 90%,
-routers/academics 84%, routers/documents 77%
-Frontend: cd frontend && npm test -> 5 passed (vitest: attendance math + EN/TE/HI i18n parity); npm run build -> success
+Result: 85 passed, 1 warning in 288.30s
+TOTAL coverage: 81% (6043 statements, 1136 missed) — requirement >=60%
+Frontend: cd frontend && npm test -> 20 passed (vitest); npm run build -> success

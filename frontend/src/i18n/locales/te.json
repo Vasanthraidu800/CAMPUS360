@@ -312,7 +312,9 @@
     "exitConfirmTitle": "నావిగేషన్ నిష్క్రమించాలా?",
     "exitConfirmDesc": "లైవ్ GPS ట్రాకింగ్ మరియు వాయిస్ సూచనలు ఆగిపోతాయి.",
     "recentDestinations": "ఇటీవలి గమ్యస్థానాలు",
-    "clearRoute": "మార్గాన్ని క్లియర్ చేయండి"
+    "clearRoute": "మార్గాన్ని క్లియర్ చేయండి",
+    "campusOverviewAria": "క్యాంపస్ అవలోకన పటం",
+    "campusOverviewDesc": "క్యాంపస్ భవనాలు మరియు మార్గాల అవలోకనం."
   },
   "studentDash": {
     "greeting": "నమస్కారం, {{name}}",

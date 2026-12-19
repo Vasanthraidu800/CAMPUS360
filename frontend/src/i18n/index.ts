@@ -35,11 +35,14 @@ i18n.use(initReactI18next).init({
 
 export function setAppLanguage(lang: SupportedLang): void {
   i18n.changeLanguage(lang);
+  if (typeof document !== "undefined") document.documentElement.lang = lang;
   try {
     localStorage.setItem(LANG_STORAGE_KEY, lang);
   } catch {
     // Ignore storage access errors
   }
 }
+
+if (typeof document !== "undefined") document.documentElement.lang = i18n.language;
 
 export default i18n;
