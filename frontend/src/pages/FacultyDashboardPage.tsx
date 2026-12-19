@@ -309,10 +309,10 @@ export function FacultyDashboardPage() {
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold text-[#0B1F3A]">
+            <h2 className="text-xl font-bold text-(--ink)">
               {t("facultyDash.greeting", { name: user?.name ?? "" })}
             </h2>
-            <p className="text-sm text-[#334155]">
+            <p className="text-sm text-(--ink-2)">
               {t("routes.faculty.subtitle")}
             </p>
           </div>
@@ -324,14 +324,14 @@ export function FacultyDashboardPage() {
         </div>
 
         {loading && (
-          <Card className="h-64 animate-pulse bg-[#0B1F3A]/5">
+          <Card className="h-64 animate-pulse bg-(--tint)">
             <div className="h-full w-full" />
           </Card>
         )}
 
         {!loading && error && (
-          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[#FEF2F2]">
-            <p className="text-sm font-medium text-[#991B1B]">{error}</p>
+          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[color-mix(in_srgb,#B91C1C_14%,transparent)]">
+            <p className="text-sm font-medium text-(--danger-text)">{error}</p>
             <Button variant="ghost" onClick={() => void loadWorkspace()}>
               {t("common.retry")}
             </Button>
@@ -342,14 +342,14 @@ export function FacultyDashboardPage() {
           <>
             {/* Today's Classes Strip */}
             <Card className="space-y-3">
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-[#0B1F3A]">
-                <Calendar className="h-4 w-4 text-[#F59E0B]" />
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-(--ink)">
+                <Calendar className="h-4 w-4 text-(--accent)" />
                 <span>
                   {t("facultyDash.todaysClasses")} ({todayKey})
                 </span>
               </h3>
               {todaysClasses.length === 0 ? (
-                <p className="text-xs text-[#475569]">
+                <p className="text-xs text-(--muted)">
                   {t("facultyDash.noClassesToday")}
                 </p>
               ) : (
@@ -357,20 +357,20 @@ export function FacultyDashboardPage() {
                   {todaysClasses.map((cls) => (
                     <div
                       key={cls.id}
-                      className="rounded-xl border border-[#0B1F3A]/10 bg-[#F8F7F4] p-3 text-xs"
+                      className="rounded-xl border border-(--line) bg-(--bg) p-3 text-xs"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-[#0B1F3A]">
+                        <span className="font-bold text-(--ink)">
                           {cls.start_time}–{cls.end_time}
                         </span>
                         <Badge tone={cls.status === "scheduled" ? "neutral" : "amber"}>
                           {t(`timetable.status.${cls.status}`)}
                         </Badge>
                       </div>
-                      <p className="mt-1 font-semibold text-[#0B1F3A]">
+                      <p className="mt-1 font-semibold text-(--ink)">
                         {cls.course_code} · {cls.course_name}
                       </p>
-                      <p className="text-[#475569]">{cls.room_node_id}</p>
+                      <p className="text-(--muted)">{cls.room_node_id}</p>
                     </div>
                   ))}
                 </div>
@@ -378,7 +378,7 @@ export function FacultyDashboardPage() {
             </Card>
 
             <Card className="space-y-2">
-              <h3 className="text-sm font-semibold text-[#0B1F3A]">{t("final.assignedClasses")}</h3>
+              <h3 className="text-sm font-semibold text-(--ink)">{t("final.assignedClasses")}</h3>
               <div className="flex flex-wrap gap-2">
                 {facultyClasses.map((c) => (
                   <Badge key={`${c.section}-${c.course_id}`} tone="navy">{c.section} · {c.course_code} · {c.student_count}</Badge>
@@ -404,8 +404,8 @@ export function FacultyDashboardPage() {
                     onClick={() => setTab(key)}
                     className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer ${
                       active
-                        ? "border-[#0B1F3A] bg-[#0B1F3A] text-white"
-                        : "border-[#0B1F3A]/15 bg-white text-[#0B1F3A] hover:bg-[#0B1F3A]/5"
+                        ? "border-(--line-strong) bg-(--solid) text-white"
+                        : "border-(--line) bg-(--surface) text-(--ink) hover:bg-(--tint)"
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -422,7 +422,7 @@ export function FacultyDashboardPage() {
                   <div className="flex flex-col gap-1.5">
                     <label
                       htmlFor="att-course"
-                      className="text-sm font-medium text-[#0B1F3A]"
+                      className="text-sm font-medium text-(--ink)"
                     >
                       {t("facultyDash.courseLabel")}
                     </label>
@@ -430,7 +430,7 @@ export function FacultyDashboardPage() {
                       id="att-course"
                       value={attCourseId}
                       onChange={(e) => setAttCourseId(e.target.value)}
-                      className="rounded-xl border border-[#0B1F3A]/20 bg-white px-3 py-2.5 text-sm text-[#0B1F3A]"
+                      className="rounded-xl border border-(--line) bg-(--surface) px-3 py-2.5 text-sm text-(--ink)"
                     >
                       {courses.map((c) => (
                         <option key={c.id} value={c.id}>
@@ -485,8 +485,8 @@ export function FacultyDashboardPage() {
                 </div>
 
                 {attResult && attResult.newly_below_75_notified > 0 && (
-                  <div className="flex items-center gap-2 rounded-xl border border-[#F59E0B] bg-[#FFFBEB] px-3.5 py-2.5 text-xs font-medium text-[#78350F]">
-                    <AlertTriangle className="h-4 w-4 shrink-0 text-[#D97706]" />
+                  <div className="flex items-center gap-2 rounded-xl border border-(--accent) bg-(--accent-soft) px-3.5 py-2.5 text-xs font-medium text-(--ink)">
+                    <AlertTriangle className="h-4 w-4 shrink-0 text-(--accent)" />
                     <span>
                       {t("facultyDash.lowAttendanceNotified", {
                         count: attResult.newly_below_75_notified,
@@ -511,15 +511,15 @@ export function FacultyDashboardPage() {
                         aria-pressed={isPresent}
                         className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition-colors cursor-pointer ${
                           isPresent
-                            ? "border-[#22C55E]/40 bg-[#F0FDF4]"
-                            : "border-[#EF4444]/40 bg-[#FEF2F2]"
+                            ? "border-[#22C55E]/40 bg-[color-mix(in_srgb,#16A34A_14%,transparent)]"
+                            : "border-[#EF4444]/40 bg-[color-mix(in_srgb,#B91C1C_14%,transparent)]"
                         }`}
                       >
                         <div className="min-w-0">
-                          <p className="truncate text-xs font-semibold text-[#0B1F3A]">
+                          <p className="truncate text-xs font-semibold text-(--ink)">
                             {student.name}
                           </p>
-                          <p className="truncate text-[11px] text-[#475569]">
+                          <p className="truncate text-[11px] text-(--muted)">
                             {student.email} · {student.overall_percent}%
                           </p>
                         </div>
@@ -542,7 +542,7 @@ export function FacultyDashboardPage() {
                   <div className="flex flex-col gap-1.5">
                     <label
                       htmlFor="chg-entry"
-                      className="text-sm font-medium text-[#0B1F3A]"
+                      className="text-sm font-medium text-(--ink)"
                     >
                       {t("facultyDash.entryLabel")}
                     </label>
@@ -550,7 +550,7 @@ export function FacultyDashboardPage() {
                       id="chg-entry"
                       value={selectedEntryId}
                       onChange={(e) => handleEntrySelect(e.target.value)}
-                      className="rounded-xl border border-[#0B1F3A]/20 bg-white px-3 py-2.5 text-sm text-[#0B1F3A]"
+                      className="rounded-xl border border-(--line) bg-(--surface) px-3 py-2.5 text-sm text-(--ink)"
                     >
                       {timetable.map((e) => (
                         <option key={e.id} value={e.id}>
@@ -570,7 +570,7 @@ export function FacultyDashboardPage() {
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor="chg-status"
-                        className="text-sm font-medium text-[#0B1F3A]"
+                        className="text-sm font-medium text-(--ink)"
                       >
                         {t("facultyDash.statusLabel")}
                       </label>
@@ -580,7 +580,7 @@ export function FacultyDashboardPage() {
                         onChange={(e) =>
                           setChgStatus(e.target.value as TimetableStatus)
                         }
-                        className="rounded-xl border border-[#0B1F3A]/20 bg-white px-3 py-2.5 text-sm text-[#0B1F3A]"
+                        className="rounded-xl border border-(--line) bg-(--surface) px-3 py-2.5 text-sm text-(--ink)"
                       >
                         <option value="scheduled">
                           {t("timetable.status.scheduled")}
@@ -626,7 +626,7 @@ export function FacultyDashboardPage() {
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor="assign-course"
-                        className="text-sm font-medium text-[#0B1F3A]"
+                        className="text-sm font-medium text-(--ink)"
                       >
                         {t("facultyDash.courseLabel")}
                       </label>
@@ -634,7 +634,7 @@ export function FacultyDashboardPage() {
                         id="assign-course"
                         value={assignCourseId}
                         onChange={(e) => setAssignCourseId(e.target.value)}
-                        className="rounded-xl border border-[#0B1F3A]/20 bg-white px-3 py-2.5 text-sm text-[#0B1F3A]"
+                        className="rounded-xl border border-(--line) bg-(--surface) px-3 py-2.5 text-sm text-(--ink)"
                       >
                         {courses.map((c) => (
                           <option key={c.id} value={c.id}>
@@ -652,7 +652,7 @@ export function FacultyDashboardPage() {
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor="assign-desc"
-                        className="text-sm font-medium text-[#0B1F3A]"
+                        className="text-sm font-medium text-(--ink)"
                       >
                         {t("facultyDash.assignDesc")}
                       </label>
@@ -662,7 +662,7 @@ export function FacultyDashboardPage() {
                         rows={3}
                         value={assignDesc}
                         onChange={(e) => setAssignDesc(e.target.value)}
-                        className="rounded-xl border border-[#0B1F3A]/20 bg-white px-3 py-2 text-sm text-[#0B1F3A]"
+                        className="rounded-xl border border-(--line) bg-(--surface) px-3 py-2 text-sm text-(--ink)"
                       />
                     </div>
                     <Input
@@ -679,25 +679,25 @@ export function FacultyDashboardPage() {
                 </Card>
 
                 <Card className="space-y-3">
-                  <h3 className="text-sm font-semibold text-[#0B1F3A]">
+                  <h3 className="text-sm font-semibold text-(--ink)">
                     {t("facultyDash.tabAssignments")}
                   </h3>
                   <div className="space-y-2.5">
                     {assignments.map((a) => (
                       <div
                         key={a.id}
-                        className="rounded-xl border border-[#0B1F3A]/10 bg-[#F8F7F4] p-3"
+                        className="rounded-xl border border-(--line) bg-(--bg) p-3"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <Badge tone="amber">{a.course_code}</Badge>
-                          <span className="text-xs text-[#475569]">
+                          <span className="text-xs text-(--muted)">
                             {new Date(a.deadline).toLocaleDateString()}
                           </span>
                         </div>
-                        <p className="mt-1 text-sm font-semibold text-[#0B1F3A]">
+                        <p className="mt-1 text-sm font-semibold text-(--ink)">
                           {a.title}
                         </p>
-                        <p className="text-xs text-[#334155]">{a.description}</p>
+                        <p className="text-xs text-(--ink-2)">{a.description}</p>
                       </div>
                     ))}
                   </div>
@@ -732,7 +732,7 @@ export function FacultyDashboardPage() {
                   <div className="flex flex-col gap-1.5">
                     <label
                       htmlFor="fac-notice-body"
-                      className="text-sm font-medium text-[#0B1F3A]"
+                      className="text-sm font-medium text-(--ink)"
                     >
                       {t("facultyDash.noticeBody")}
                     </label>
@@ -742,7 +742,7 @@ export function FacultyDashboardPage() {
                       rows={4}
                       value={noticeBody}
                       onChange={(e) => setNoticeBody(e.target.value)}
-                      className="rounded-xl border border-[#0B1F3A]/20 bg-white px-3 py-2 text-sm text-[#0B1F3A]"
+                      className="rounded-xl border border-(--line) bg-(--surface) px-3 py-2 text-sm text-(--ink)"
                     />
                   </div>
                   <Button type="submit" disabled={submittingNotice}>
@@ -755,35 +755,35 @@ export function FacultyDashboardPage() {
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <Card>
                   <form onSubmit={handleScheduleTest} className="space-y-4">
-                    <h3 className="text-sm font-semibold text-[#0B1F3A]">{t("final.scheduleTest")}</h3>
+                    <h3 className="text-sm font-semibold text-(--ink)">{t("final.scheduleTest")}</h3>
                     <Input label={t("final.testTitle")} required value={testTitle} onChange={(e) => setTestTitle(e.target.value)} />
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div className="flex flex-col gap-1.5">
-                        <label htmlFor="test-course" className="text-sm font-medium text-[#0B1F3A]">{t("facultyDash.courseLabel")}</label>
-                        <select id="test-course" value={testCourseId} onChange={(e) => setTestCourseId(e.target.value)} className="rounded-xl border border-[#0B1F3A]/20 bg-white px-3 py-2.5 text-sm">
+                        <label htmlFor="test-course" className="text-sm font-medium text-(--ink)">{t("facultyDash.courseLabel")}</label>
+                        <select id="test-course" value={testCourseId} onChange={(e) => setTestCourseId(e.target.value)} className="rounded-xl border border-(--line) bg-(--surface) px-3 py-2.5 text-sm">
                           {courses.map((c) => <option key={c.id} value={c.id}>{c.code} · {c.name}</option>)}
                         </select>
                       </div>
                       <Input label={t("final.testDate")} type="date" required value={testDate} onChange={(e) => setTestDate(e.target.value)} />
                     </div>
                     <Button type="submit">{t("final.scheduleTest")}</Button>
-                    <ul className="space-y-1 text-xs text-[#334155]">
+                    <ul className="space-y-1 text-xs text-(--ink-2)">
                       {tests.map((x) => <li key={x.id}>{x.test_date} · {x.course_code} · {x.title} ({x.section})</li>)}
                     </ul>
                   </form>
                 </Card>
                 <Card>
                   <form onSubmit={handleUploadNotes} className="space-y-4">
-                    <h3 className="text-sm font-semibold text-[#0B1F3A]">{t("final.uploadNotes")}</h3>
+                    <h3 className="text-sm font-semibold text-(--ink)">{t("final.uploadNotes")}</h3>
                     <Input label={t("final.notesTitle")} required value={notesTitle} onChange={(e) => setNotesTitle(e.target.value)} />
                     <div className="flex flex-col gap-1.5">
-                      <label htmlFor="notes-course" className="text-sm font-medium text-[#0B1F3A]">{t("facultyDash.courseLabel")}</label>
-                      <select id="notes-course" value={notesCourseId} onChange={(e) => setNotesCourseId(e.target.value)} className="rounded-xl border border-[#0B1F3A]/20 bg-white px-3 py-2.5 text-sm">
+                      <label htmlFor="notes-course" className="text-sm font-medium text-(--ink)">{t("facultyDash.courseLabel")}</label>
+                      <select id="notes-course" value={notesCourseId} onChange={(e) => setNotesCourseId(e.target.value)} className="rounded-xl border border-(--line) bg-(--surface) px-3 py-2.5 text-sm">
                         {courses.map((c) => <option key={c.id} value={c.id}>{c.code} · {c.name}</option>)}
                       </select>
                     </div>
                     <div className="flex flex-col gap-1.5">
-                      <label htmlFor="notes-file" className="text-sm font-medium text-[#0B1F3A]">{t("final.chooseFile")}</label>
+                      <label htmlFor="notes-file" className="text-sm font-medium text-(--ink)">{t("final.chooseFile")}</label>
                       <input id="notes-file" type="file" accept=".pdf,.txt,.md" required onChange={(e) => setNotesFile(e.target.files?.[0] ?? null)} className="text-sm" />
                     </div>
                     <Button type="submit">{t("final.publish")}</Button>

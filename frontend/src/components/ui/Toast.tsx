@@ -23,7 +23,7 @@ interface ToastContextValue {
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 const TONE_STYLES: Record<ToastTone, string> = {
-  info: "border-[#0B1F3A]/20 bg-[#0B1F3A] text-white",
+  info: "border-(--line) bg-(--solid) text-white",
   success: "border-[#166534] bg-[#166534] text-white",
   error: "border-[#B91C1C] bg-[#B91C1C] text-white",
 };
@@ -63,7 +63,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               type="button"
               aria-label={t("common.dismiss")}
               onClick={() => dismiss(toast.id)}
-              className="rounded-lg p-1 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+              className="rounded-lg p-1 hover:bg-(--tint-2) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
             >
               <X className="h-4 w-4" />
             </button>

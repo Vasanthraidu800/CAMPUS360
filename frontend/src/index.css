@@ -1,23 +1,191 @@
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/500.css";
-@import "@fontsource/inter/600.css";
-@import "@fontsource/inter/700.css";
+@import "@fontsource/space-grotesk/400.css";
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/600.css";
+@import "@fontsource/space-grotesk/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --color-navy: #0B1F3A;
-  --color-navy-light: #132F56;
-  --color-amber-accent: #F59E0B;
-  --color-canvas: #F8F7F4;
+/* ============================================================
+   Campus360 design system — TetherFlow palette, dual theme.
+   Five colours only: #000505 ink · #3B3355 violet · #5D5D81 slate
+   #BFCDE0 pale · #FEFCFD paper. Dark = ink ground, paper type.
+   Light = exact reverse. Everything else is a mix of these.
+   ============================================================ */
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000505;
+  --surface: color-mix(in srgb, #3b3355 34%, #000505);
+  --surface-2: color-mix(in srgb, #3b3355 52%, #000505);
+  --panel: color-mix(in srgb, #3b3355 55%, transparent);
+  --ink: #fefcfd;
+  --ink-2: #bfcde0;
+  --muted: color-mix(in srgb, #bfcde0 68%, #5d5d81);
+  --line: color-mix(in srgb, #5d5d81 38%, transparent);
+  --line-strong: color-mix(in srgb, #5d5d81 72%, transparent);
+  --tint: color-mix(in srgb, #bfcde0 6%, transparent);
+  --tint-2: color-mix(in srgb, #bfcde0 12%, transparent);
+  --accent: #bfcde0;
+  --accent-ink: #000505;
+  --accent-soft: color-mix(in srgb, #5d5d81 32%, transparent);
+  --solid: #3b3355;
+  --solid-hover: color-mix(in srgb, #3b3355 78%, #5d5d81);
+  --on-solid: #fefcfd;
+  --btn-bg: #fefcfd;
+  --btn-ink: #000505;
+  --btn-hover: #bfcde0;
+  --sidebar-bg: color-mix(in srgb, #3b3355 30%, #000505);
+  --sidebar-ink: #fefcfd;
+  --sidebar-ink-2: color-mix(in srgb, #bfcde0 82%, transparent);
+  --selection-bg: #5d5d81;
+  --selection-ink: #fefcfd;
+  --focus: #bfcde0;
+  --dot: #5d5d81;
+  --danger-text: #fca5a5;
+  --success-text: #4ade80;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #fefcfd;
+  --surface: color-mix(in srgb, #bfcde0 26%, #fefcfd);
+  --surface-2: color-mix(in srgb, #bfcde0 45%, #fefcfd);
+  --panel: color-mix(in srgb, #bfcde0 42%, transparent);
+  --ink: #000505;
+  --ink-2: #3b3355;
+  --muted: #5d5d81;
+  --line: color-mix(in srgb, #5d5d81 32%, transparent);
+  --line-strong: color-mix(in srgb, #5d5d81 62%, transparent);
+  --tint: color-mix(in srgb, #3b3355 5%, transparent);
+  --tint-2: color-mix(in srgb, #3b3355 10%, transparent);
+  --accent: #3b3355;
+  --accent-ink: #fefcfd;
+  --accent-soft: color-mix(in srgb, #bfcde0 55%, transparent);
+  --solid: #000505;
+  --solid-hover: #3b3355;
+  --on-solid: #fefcfd;
+  --btn-bg: #000505;
+  --btn-ink: #fefcfd;
+  --btn-hover: #3b3355;
+  --sidebar-bg: #000505;
+  --sidebar-ink: #fefcfd;
+  --sidebar-ink-2: color-mix(in srgb, #bfcde0 85%, transparent);
+  --selection-bg: #bfcde0;
+  --selection-ink: #000505;
+  --focus: #3b3355;
+  --dot: #5d5d81;
+  --danger-text: #991b1b;
+  --success-text: #166534;
+}
+
+@theme inline {
+  --font-sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --color-navy: var(--ink);
+  --color-navy-light: var(--solid-hover);
+  --color-amber-accent: var(--accent);
+  --color-canvas: var(--bg);
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
   html,
   body {
     font-family: var(--font-sans);
-    background-color: #F8F7F4;
-    color: #0B1F3A;
+    background-color: var(--bg);
+    color: var(--ink);
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
+  ::selection {
+    background: var(--selection-bg);
+    color: var(--selection-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  table,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Shape discipline: one radius language, hairlines over shadows.
+   Unlayered so it wins over Tailwind utilities in existing pages. */
+.rounded-xl,
+.rounded-2xl,
+.rounded-lg,
+.rounded-md,
+.rounded-r,
+.rounded-br {
+  border-radius: 2px;
+}
+button.rounded-full {
+  border-radius: 2px;
+}
+.shadow-xs,
+.shadow-sm,
+.shadow-md,
+.shadow-xl {
+  box-shadow: none;
+}
+
+/* Shared design primitives */
+.micro-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.hairline-t {
+  border-top: 1px solid var(--line);
+}
+.hairline-b {
+  border-bottom: 1px solid var(--line);
+}
+.display-type {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.page-enter {
+  animation: page-enter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
 }

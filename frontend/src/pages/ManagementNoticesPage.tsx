@@ -98,13 +98,13 @@ export function ManagementNoticesPage() {
   return (
     <AppShell title={t("routes.managementNotices.title")}>
       <div className="space-y-6">
-        <p className="text-sm text-[#334155]">
+        <p className="text-sm text-(--ink-2)">
           {t("routes.managementNotices.subtitle")}
         </p>
 
         <Card>
-          <h2 className="flex items-center gap-2 text-base font-semibold text-[#0B1F3A]">
-            <Megaphone className="h-4 w-4 text-[#F59E0B]" />
+          <h2 className="flex items-center gap-2 text-base font-semibold text-(--ink)">
+            <Megaphone className="h-4 w-4 text-(--accent)" />
             <span>{t("mgmtNotices.formTitle")}</span>
           </h2>
           <form onSubmit={handlePublish} className="mt-4 space-y-4">
@@ -124,7 +124,7 @@ export function ManagementNoticesPage() {
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="notice-target-select"
-                  className="text-sm font-medium text-[#0B1F3A]"
+                  className="text-sm font-medium text-(--ink)"
                 >
                   {t("mgmtNotices.targetLabel")}
                 </label>
@@ -132,7 +132,7 @@ export function ManagementNoticesPage() {
                   id="notice-target-select"
                   value={target}
                   onChange={(e) => setTarget(e.target.value)}
-                  className="rounded-xl border border-[#0B1F3A]/20 bg-white px-3 py-2.5 text-sm text-[#0B1F3A]"
+                  className="rounded-xl border border-(--line) bg-(--surface) px-3 py-2.5 text-sm text-(--ink)"
                 >
                   <option value="all">{t("mgmtNotices.targetAll")}</option>
                   <option value="section:CSE-3A">
@@ -148,7 +148,7 @@ export function ManagementNoticesPage() {
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="mgmt-notice-body"
-                className="text-sm font-medium text-[#0B1F3A]"
+                className="text-sm font-medium text-(--ink)"
               >
                 {t("mgmtNotices.bodyLabel")}
               </label>
@@ -158,11 +158,11 @@ export function ManagementNoticesPage() {
                 rows={4}
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
-                className="rounded-xl border border-[#0B1F3A]/20 bg-white px-3 py-2 text-sm text-[#0B1F3A]"
+                className="rounded-xl border border-(--line) bg-(--surface) px-3 py-2 text-sm text-(--ink)"
               />
             </div>
 
-            <label className="flex items-start gap-2.5 rounded-xl border border-[#EF4444]/30 bg-[#FEF2F2] p-3 text-xs font-medium text-[#991B1B] cursor-pointer">
+            <label className="flex items-start gap-2.5 rounded-xl border border-[#EF4444]/30 bg-[color-mix(in_srgb,#B91C1C_14%,transparent)] p-3 text-xs font-medium text-(--danger-text) cursor-pointer">
               <input
                 type="checkbox"
                 checked={isEmergency}
@@ -182,14 +182,14 @@ export function ManagementNoticesPage() {
         </Card>
 
         {loading && (
-          <Card className="h-40 animate-pulse bg-[#0B1F3A]/5">
+          <Card className="h-40 animate-pulse bg-(--tint)">
             <div className="h-full w-full" />
           </Card>
         )}
 
         {!loading && error && (
-          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[#FEF2F2]">
-            <p className="text-sm font-medium text-[#991B1B]">{error}</p>
+          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[color-mix(in_srgb,#B91C1C_14%,transparent)]">
+            <p className="text-sm font-medium text-(--danger-text)">{error}</p>
             <Button variant="ghost" onClick={() => void loadNotices()}>
               {t("common.retry")}
             </Button>
@@ -198,7 +198,7 @@ export function ManagementNoticesPage() {
 
         {!loading && !error && (
           <Card className="space-y-3">
-            <h2 className="text-sm font-semibold text-[#0B1F3A]">
+            <h2 className="text-sm font-semibold text-(--ink)">
               {t("mgmtNotices.receiptsHeading")}
             </h2>
             <div className="space-y-3">
@@ -209,12 +209,12 @@ export function ManagementNoticesPage() {
                     key={n.id}
                     className={`rounded-xl border p-4 space-y-2 ${
                       n.priority === "emergency"
-                        ? "border-[#EF4444]/50 bg-[#FEF2F2]"
-                        : "border-[#0B1F3A]/10 bg-[#F8F7F4]"
+                        ? "border-[#EF4444]/50 bg-[color-mix(in_srgb,#B91C1C_14%,transparent)]"
+                        : "border-(--line) bg-(--bg)"
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-sm font-semibold text-[#0B1F3A]">
+                      <h3 className="text-sm font-semibold text-(--ink)">
                         {n.title}
                       </h3>
                       <div className="flex items-center gap-1.5">
@@ -226,16 +226,16 @@ export function ManagementNoticesPage() {
                         <Badge tone="neutral">{n.target}</Badge>
                       </div>
                     </div>
-                    <p className="text-xs text-[#334155]">{n.body}</p>
+                    <p className="text-xs text-(--ink-2)">{n.body}</p>
                     {rec && (
                       <div className="space-y-1 pt-1">
-                        <div className="h-2 w-full overflow-hidden rounded-full bg-[#0B1F3A]/10">
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-(--tint-2)">
                           <div
                             className="h-full bg-[#16A34A]"
                             style={{ width: `${Math.min(100, rec.percent_read)}%` }}
                           />
                         </div>
-                        <p className="text-xs font-medium text-[#334155]">
+                        <p className="text-xs font-medium text-(--ink-2)">
                           {t("mgmtDash.receiptsLabel", {
                             read: rec.read_count,
                             total: rec.total_targeted,

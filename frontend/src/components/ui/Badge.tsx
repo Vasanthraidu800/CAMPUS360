@@ -9,11 +9,11 @@ interface BadgeProps {
 }
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
-  neutral: "bg-[#F1EFEA] text-[#0B1F3A] border-[#0B1F3A]/10",
-  amber: "bg-[#FEF3C7] text-[#78350F] border-[#F59E0B]/40",
-  navy: "bg-[#0B1F3A] text-white border-[#0B1F3A]",
-  danger: "bg-[#FEE2E2] text-[#991B1B] border-[#EF4444]/30",
-  success: "bg-[#DCFCE7] text-[#166534] border-[#22C55E]/30",
+  neutral: "bg-(--tint-2) text-(--ink) border-(--line)",
+  amber: "bg-(--accent-soft) text-(--ink) border-(--line-strong)",
+  navy: "bg-(--solid) text-(--on-solid) border-(--solid)",
+  danger: "bg-[color-mix(in_srgb,#B91C1C_18%,transparent)] text-(--danger-text) border-[#EF4444]/30",
+  success: "bg-[color-mix(in_srgb,#16A34A_18%,transparent)] text-(--success-text) border-[#22C55E]/30",
 };
 
 export function Badge({
@@ -23,7 +23,8 @@ export function Badge({
 }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${TONE_CLASSES[tone]} ${className}`}
+      className={`inline-flex items-center border px-2 py-0.5 font-mono text-[11px] font-medium tracking-wide ${TONE_CLASSES[tone]} ${className}`}
+      style={{ borderRadius: 2 }}
     >
       {children}
     </span>

@@ -17,22 +17,22 @@ export function Input({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label
-        htmlFor={inputId}
-        className="text-sm font-medium text-[#0B1F3A]"
-      >
+      <label htmlFor={inputId} className="micro-label">
         {label}
       </label>
       <input
         id={inputId}
         aria-invalid={Boolean(error)}
-        className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-[#0B1F3A] placeholder:text-[#475569] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] ${
-          error ? "border-[#B91C1C]" : "border-[#0B1F3A]/20 hover:border-[#0B1F3A]/40"
+        className={`w-full border bg-(--bg) px-3.5 py-2.5 text-sm text-(--ink) placeholder:text-(--muted) transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) ${
+          error
+            ? "border-[#B91C1C]"
+            : "border-(--line) hover:border-(--line-strong)"
         } ${className}`}
+        style={{ borderRadius: 2 }}
         {...props}
       />
       {error && (
-        <p role="alert" className="text-xs font-medium text-[#B91C1C]">
+        <p role="alert" className="text-xs font-medium text-[#EF4444]">
           {error}
         </p>
       )}

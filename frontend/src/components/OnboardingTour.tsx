@@ -52,16 +52,16 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="onboarding-tour-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1F3A]/60 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-(--solid)/60 p-4"
     >
       <Card className="w-full max-w-md space-y-5 p-6">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0B1F3A] text-[#F59E0B]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-(--solid) text-(--accent)">
               <Icon className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-[#475569]">
+              <p className="text-xs font-semibold text-(--muted)">
                 {t("tour.stepCounter", {
                   current: step + 1,
                   total: TOUR_STEPS.length,
@@ -69,7 +69,7 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
               </p>
               <h2
                 id="onboarding-tour-title"
-                className="text-lg font-bold text-[#0B1F3A]"
+                className="text-lg font-bold text-(--ink)"
               >
                 {t(`tour.steps.${current.key}.title`)}
               </h2>
@@ -79,13 +79,13 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
             type="button"
             aria-label={t("tour.skip")}
             onClick={onClose}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-[#0B1F3A] hover:bg-[#0B1F3A]/5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-(--ink) hover:bg-(--tint) cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <p className="text-sm leading-relaxed text-[#334155]">
+        <p className="text-sm leading-relaxed text-(--ink-2)">
           {t(`tour.steps.${current.key}.body`)}
         </p>
 
@@ -98,7 +98,7 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
             <span
               key={s.key}
               className={`h-2 rounded-full transition-all ${
-                idx === step ? "w-6 bg-[#F59E0B]" : "w-2 bg-[#0B1F3A]/20"
+                idx === step ? "w-6 bg-(--accent)" : "w-2 bg-(--solid)/20"
               }`}
             />
           ))}

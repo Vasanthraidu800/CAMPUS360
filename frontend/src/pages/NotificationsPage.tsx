@@ -101,7 +101,7 @@ export function NotificationsPage() {
     <AppShell title={t("routes.notifications.title")}>
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-[#334155]">
+          <p className="text-sm text-(--ink-2)">
             {t("routes.notifications.subtitle")}
           </p>
           <Button
@@ -133,8 +133,8 @@ export function NotificationsPage() {
               aria-pressed={filter === key}
               className={`rounded-full border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
                 filter === key
-                  ? "border-[#0B1F3A] bg-[#0B1F3A] text-white"
-                  : "border-[#0B1F3A]/15 bg-white text-[#0B1F3A] hover:bg-[#0B1F3A]/5"
+                  ? "border-(--line-strong) bg-(--solid) text-white"
+                  : "border-(--line) bg-(--surface) text-(--ink) hover:bg-(--tint)"
               }`}
             >
               {label}
@@ -145,7 +145,7 @@ export function NotificationsPage() {
         {loading && (
           <div className="space-y-3">
             {[1, 2, 3].map((n) => (
-              <Card key={n} className="h-24 animate-pulse bg-[#0B1F3A]/5">
+              <Card key={n} className="h-24 animate-pulse bg-(--tint)">
                 <div className="h-full w-full" />
               </Card>
             ))}
@@ -153,8 +153,8 @@ export function NotificationsPage() {
         )}
 
         {!loading && error && (
-          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[#FEF2F2]">
-            <p className="text-sm font-medium text-[#991B1B]">
+          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[color-mix(in_srgb,#B91C1C_14%,transparent)]">
+            <p className="text-sm font-medium text-(--danger-text)">
               {t("notificationsPanel.loadError")}
             </p>
             <Button variant="ghost" onClick={() => void loadNotifications()}>
@@ -181,7 +181,7 @@ export function NotificationsPage() {
                   className={`space-y-2.5 ${
                     n.is_read
                       ? "opacity-85"
-                      : "border-[#F59E0B]/70 bg-[#FFFBEB]/60"
+                      : "border-(--accent)/70 bg-(--accent-soft)"
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
@@ -189,10 +189,10 @@ export function NotificationsPage() {
                       {!n.is_read && (
                         <span
                           aria-label={t("notificationsPanel.unreadTag")}
-                          className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#F59E0B]"
+                          className="h-2.5 w-2.5 shrink-0 rounded-full bg-(--accent)"
                         />
                       )}
-                      <h2 className="text-sm font-semibold text-[#0B1F3A]">
+                      <h2 className="text-sm font-semibold text-(--ink)">
                         {n.title}
                       </h2>
                     </div>
@@ -210,12 +210,12 @@ export function NotificationsPage() {
                     </div>
                   </div>
 
-                  <p className="whitespace-pre-line text-sm text-[#334155]">
+                  <p className="whitespace-pre-line text-sm text-(--ink-2)">
                     {n.body}
                   </p>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#0B1F3A]/10 pt-2.5">
-                    <span className="text-xs text-[#64748B]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-(--line) pt-2.5">
+                    <span className="text-xs text-(--muted)">
                       {formatDateTime(n.created_at)}
                     </span>
                     <div className="flex flex-wrap gap-2">

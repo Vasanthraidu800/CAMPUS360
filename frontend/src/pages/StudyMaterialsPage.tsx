@@ -152,7 +152,7 @@ export function StudyMaterialsPage() {
   return (
     <AppShell title={t("routes.materials.title")}>
       <div className="space-y-5">
-        <p className="text-sm text-[#334155]">
+        <p className="text-sm text-(--ink-2)">
           {t("routes.materials.subtitle")}
         </p>
 
@@ -163,14 +163,14 @@ export function StudyMaterialsPage() {
               <label htmlFor="materials-search" className="sr-only">
                 {t("materialsPage.searchLabel")}
               </label>
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569]" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-(--muted)" />
               <input
                 id="materials-search"
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t("materialsPage.searchPlaceholder")}
-                className="w-full rounded-xl border border-[#0B1F3A]/20 bg-white py-2.5 pl-10 pr-4 text-sm text-[#0B1F3A] placeholder:text-[#475569] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+                className="w-full rounded-xl border border-(--line) bg-(--surface) py-2.5 pl-10 pr-4 text-sm text-(--ink) placeholder:text-(--muted) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
               />
             </div>
 
@@ -178,7 +178,7 @@ export function StudyMaterialsPage() {
               aria-label={t("materialsPage.categoryFilter")}
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-full sm:w-48 rounded-xl border border-[#0B1F3A]/20 bg-white px-3 py-2.5 text-sm text-[#0B1F3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+              className="w-full sm:w-48 rounded-xl border border-(--line) bg-(--surface) px-3 py-2.5 text-sm text-(--ink) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
             >
               <option value="__all__">{t("materialsPage.allCategories")}</option>
               {categories.map((c) => (
@@ -197,8 +197,8 @@ export function StudyMaterialsPage() {
               aria-pressed={courseFilter === "__all__"}
               className={`rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer ${
                 courseFilter === "__all__"
-                  ? "border-[#0B1F3A] bg-[#0B1F3A] text-white"
-                  : "border-[#0B1F3A]/15 bg-white text-[#0B1F3A] hover:bg-[#0B1F3A]/5"
+                  ? "border-(--line-strong) bg-(--solid) text-white"
+                  : "border-(--line) bg-(--surface) text-(--ink) hover:bg-(--tint)"
               }`}
             >
               {t("materialsPage.allSubjects")}
@@ -211,8 +211,8 @@ export function StudyMaterialsPage() {
                 aria-pressed={courseFilter === cid}
                 className={`rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer ${
                   courseFilter === cid
-                    ? "border-[#0B1F3A] bg-[#0B1F3A] text-white"
-                    : "border-[#0B1F3A]/15 bg-white text-[#0B1F3A] hover:bg-[#0B1F3A]/5"
+                    ? "border-(--line-strong) bg-(--solid) text-white"
+                    : "border-(--line) bg-(--surface) text-(--ink) hover:bg-(--tint)"
                 }`}
               >
                 {label.split(" · ")[0]}
@@ -224,8 +224,8 @@ export function StudyMaterialsPage() {
               aria-pressed={courseFilter === "__general__"}
               className={`rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer ${
                 courseFilter === "__general__"
-                  ? "border-[#0B1F3A] bg-[#0B1F3A] text-white"
-                  : "border-[#0B1F3A]/15 bg-white text-[#0B1F3A] hover:bg-[#0B1F3A]/5"
+                  ? "border-(--line-strong) bg-(--solid) text-white"
+                  : "border-(--line) bg-(--surface) text-(--ink) hover:bg-(--tint)"
               }`}
             >
               {t("materialsPage.generalCirculars")}
@@ -236,7 +236,7 @@ export function StudyMaterialsPage() {
         {loading && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3, 4, 5, 6].map((n) => (
-              <Card key={n} className="h-36 animate-pulse bg-[#0B1F3A]/5">
+              <Card key={n} className="h-36 animate-pulse bg-(--tint)">
                 <div className="h-full w-full" />
               </Card>
             ))}
@@ -244,8 +244,8 @@ export function StudyMaterialsPage() {
         )}
 
         {!loading && error && (
-          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[#FEF2F2]">
-            <p className="text-sm font-medium text-[#991B1B]">{error}</p>
+          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[color-mix(in_srgb,#B91C1C_14%,transparent)]">
+            <p className="text-sm font-medium text-(--danger-text)">{error}</p>
             <Button variant="ghost" onClick={() => void loadDocuments()}>
               {t("common.retry")}
             </Button>
@@ -275,25 +275,25 @@ export function StudyMaterialsPage() {
                       )}
                       {ext && <Badge tone="neutral">{ext}</Badge>}
                     </div>
-                    <h2 className="text-sm font-semibold text-[#0B1F3A]">
+                    <h2 className="text-sm font-semibold text-(--ink)">
                       {doc.title}
                     </h2>
                     {doc.course_name && (
-                      <p className="text-xs font-medium text-[#475569]">
+                      <p className="text-xs font-medium text-(--muted)">
                         {doc.course_name}
                       </p>
                     )}
                     {doc.description && (
-                      <p className="line-clamp-3 text-xs text-[#334155]">
+                      <p className="line-clamp-3 text-xs text-(--ink-2)">
                         {doc.description}
                       </p>
                     )}
-                    <p className="text-[11px] text-[#64748B]">
+                    <p className="text-[11px] text-(--muted)">
                       {formatDateOnly(doc.doc_date)} · {doc.source}
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap gap-2 border-t border-[#0B1F3A]/10 pt-3">
+                  <div className="flex flex-wrap gap-2 border-t border-(--line) pt-3">
                     <Button
                       variant="ghost"
                       className="min-h-9 flex-1 px-3 py-1.5 text-xs"
@@ -330,10 +330,10 @@ export function StudyMaterialsPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="material-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1F3A]/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
         >
           <Card className="max-h-[85vh] w-full max-w-2xl overflow-y-auto p-5 sm:p-6 space-y-4">
-            <div className="flex items-start justify-between gap-3 border-b border-[#0B1F3A]/10 pb-3">
+            <div className="flex items-start justify-between gap-3 border-b border-(--line) pb-3">
               <div className="space-y-1 min-w-0">
                 <div className="flex flex-wrap gap-1.5">
                   {previewDoc?.course_code && (
@@ -345,7 +345,7 @@ export function StudyMaterialsPage() {
                 </div>
                 <h2
                   id="material-modal-title"
-                  className="text-lg font-semibold text-[#0B1F3A]"
+                  className="text-lg font-semibold text-(--ink)"
                 >
                   {previewDoc?.title ?? t("materialsPage.previewTitle")}
                 </h2>
@@ -354,28 +354,28 @@ export function StudyMaterialsPage() {
                 type="button"
                 aria-label={t("common.close")}
                 onClick={() => setPreviewOpen(false)}
-                className="rounded-lg p-1 text-[#0B1F3A] hover:bg-[#0B1F3A]/5 cursor-pointer"
+                className="rounded-lg p-1 text-(--ink) hover:bg-(--tint) cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             {previewLoading && (
-              <div className="flex items-center gap-2.5 py-8 text-sm text-[#334155]">
+              <div className="flex items-center gap-2.5 py-8 text-sm text-(--ink-2)">
                 <Spinner size="sm" />
                 <span>{t("common.loading")}</span>
               </div>
             )}
 
             {previewError && (
-              <p className="text-sm font-medium text-[#B91C1C]">
+              <p className="text-sm font-medium text-(--danger-text)">
                 {previewError}
               </p>
             )}
 
             {previewDoc && (
               <>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#475569]">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-(--muted)">
                   <span className="inline-flex items-center gap-1">
                     <FileText className="h-3.5 w-3.5" />
                     {previewDoc.original_filename || previewDoc.source}
@@ -383,12 +383,12 @@ export function StudyMaterialsPage() {
                   <span>{formatDateOnly(previewDoc.doc_date)}</span>
                   <span>{previewDoc.source}</span>
                 </div>
-                <div className="rounded-xl border border-[#0B1F3A]/10 bg-[#F8F7F4] p-4">
-                  <p className="whitespace-pre-line text-sm leading-relaxed text-[#0B1F3A]">
+                <div className="rounded-xl border border-(--line) bg-(--bg) p-4">
+                  <p className="whitespace-pre-line text-sm leading-relaxed text-(--ink)">
                     {previewDoc.content_text}
                   </p>
                 </div>
-                <div className="space-y-3 rounded-xl border border-[#F59E0B]/40 bg-[#FFFBEB] p-4">
+                <div className="space-y-3 rounded-xl border border-(--line-strong) bg-(--accent-soft) p-4">
                   <div className="flex flex-wrap gap-2">
                     <Button variant="ghost" onClick={() => void (async () => {
                       try {
@@ -397,11 +397,11 @@ export function StudyMaterialsPage() {
                       } catch (err) { showToast(err instanceof ApiError ? err.detail : t("materialsPage.loadError"), "error"); }
                     })()}>{t("final.summarize")}</Button>
                   </div>
-                  {aiSummary && <p className="text-sm text-[#0B1F3A]"><strong>{t("final.summary")}:</strong> {aiSummary}</p>}
+                  {aiSummary && <p className="text-sm text-(--ink)"><strong>{t("final.summary")}:</strong> {aiSummary}</p>}
                   <div className="flex flex-wrap gap-2">
                     <input aria-label={t("final.askNotes")} placeholder={t("final.askNotes")} value={aiQuestion}
                       onChange={(e) => setAiQuestion(e.target.value)}
-                      className="min-w-0 flex-1 rounded-xl border border-[#0B1F3A]/20 bg-white px-3 py-2 text-sm" />
+                      className="min-w-0 flex-1 rounded-xl border border-(--line) bg-(--surface) px-3 py-2 text-sm" />
                     <Button onClick={() => void (async () => {
                       try {
                         const r = await api.post<{answer:string}>("/api/assistant/notes-ask", { document_id: previewDoc.id, question: aiQuestion });
@@ -409,7 +409,7 @@ export function StudyMaterialsPage() {
                       } catch (err) { showToast(err instanceof ApiError ? err.detail : t("materialsPage.loadError"), "error"); }
                     })()}>{t("final.ask")}</Button>
                   </div>
-                  {aiAnswer && <p className="text-sm text-[#0B1F3A]">{aiAnswer}</p>}
+                  {aiAnswer && <p className="text-sm text-(--ink)">{aiAnswer}</p>}
                 </div>
                 {previewDoc.has_file && (
                   <div className="flex justify-end">

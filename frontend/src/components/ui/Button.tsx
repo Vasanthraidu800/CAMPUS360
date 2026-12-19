@@ -9,11 +9,11 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#0B1F3A] text-white hover:bg-[#132F56] border border-[#0B1F3A] shadow-xs",
+    "bg-(--btn-bg) text-(--btn-ink) hover:bg-(--btn-hover) border border-(--btn-bg) hover:border-(--btn-hover)",
   ghost:
-    "bg-transparent text-[#0B1F3A] hover:bg-[#0B1F3A]/5 border border-[#0B1F3A]/15",
+    "bg-transparent text-(--ink) hover:bg-(--tint) border border-(--line-strong) hover:border-(--accent)",
   danger:
-    "bg-[#B91C1C] text-white hover:bg-[#991B1B] border border-[#B91C1C] shadow-xs",
+    "bg-[#B91C1C] text-white hover:bg-[#991B1B] border border-[#B91C1C]",
 };
 
 export function Button({
@@ -26,7 +26,8 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2 ${VARIANT_CLASSES[variant]} ${className}`}
+      className={`inline-flex cursor-pointer items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold tracking-tight transition-[background-color,border-color,transform] duration-150 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg) ${VARIANT_CLASSES[variant]} ${className}`}
+      style={{ borderRadius: 2 }}
       {...props}
     >
       {children}

@@ -17,7 +17,7 @@ export function Spinner({ size = "md", label }: SpinnerProps) {
     <span
       role="status"
       aria-label={label ?? t("common.loading")}
-      className={`inline-block animate-spin rounded-full border-[#0B1F3A]/20 border-t-[#F59E0B] ${SIZE_CLASSES[size]}`}
+      className={`inline-block animate-spin rounded-full border-(--line) border-t-(--accent) ${SIZE_CLASSES[size]}`}
     />
   );
 }

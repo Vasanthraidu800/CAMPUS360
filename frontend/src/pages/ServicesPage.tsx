@@ -124,7 +124,7 @@ export function ServicesPage() {
   return (
     <AppShell title={t("routes.services.title")}>
       <div className="space-y-5">
-        <p className="text-sm text-[#334155]">
+        <p className="text-sm text-(--ink-2)">
           {t("routes.services.subtitle")}
         </p>
 
@@ -134,14 +134,14 @@ export function ServicesPage() {
             <label htmlFor="service-search-input" className="sr-only">
               {t("services.searchLabel")}
             </label>
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569]" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-(--muted)" />
             <input
               id="service-search-input"
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("services.searchPlaceholder")}
-              className="w-full rounded-xl border border-[#0B1F3A]/20 bg-white py-2.5 pl-10 pr-4 text-sm text-[#0B1F3A] placeholder:text-[#475569] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+              className="w-full rounded-xl border border-(--line) bg-(--surface) py-2.5 pl-10 pr-4 text-sm text-(--ink) placeholder:text-(--muted) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
             />
           </div>
 
@@ -150,10 +150,10 @@ export function ServicesPage() {
               type="button"
               onClick={() => setSelectedCategory("__all__")}
               aria-pressed={selectedCategory === "__all__"}
-              className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] ${
+              className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) ${
                 selectedCategory === "__all__"
-                  ? "border-[#0B1F3A] bg-[#0B1F3A] text-white"
-                  : "border-[#0B1F3A]/15 bg-white text-[#0B1F3A] hover:bg-[#0B1F3A]/5"
+                  ? "border-(--line-strong) bg-(--solid) text-white"
+                  : "border-(--line) bg-(--surface) text-(--ink) hover:bg-(--tint)"
               }`}
             >
               {t("services.allCategories")}
@@ -166,10 +166,10 @@ export function ServicesPage() {
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
                   aria-pressed={active}
-                  className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] ${
+                  className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) ${
                     active
-                      ? "border-[#0B1F3A] bg-[#0B1F3A] text-white"
-                      : "border-[#0B1F3A]/15 bg-white text-[#0B1F3A] hover:bg-[#0B1F3A]/5"
+                      ? "border-(--line-strong) bg-(--solid) text-white"
+                      : "border-(--line) bg-(--surface) text-(--ink) hover:bg-(--tint)"
                   }`}
                 >
                   {cat}
@@ -184,9 +184,9 @@ export function ServicesPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3, 4, 5, 6].map((n) => (
               <Card key={n} className="space-y-3">
-                <div className="h-4 w-1/3 rounded-full bg-[#0B1F3A]/10 animate-pulse" />
-                <div className="h-5 w-3/4 rounded-full bg-[#0B1F3A]/10 animate-pulse" />
-                <div className="h-10 w-full rounded-xl bg-[#0B1F3A]/5 animate-pulse" />
+                <div className="h-4 w-1/3 rounded-full bg-(--tint-2) animate-pulse" />
+                <div className="h-5 w-3/4 rounded-full bg-(--tint-2) animate-pulse" />
+                <div className="h-10 w-full rounded-xl bg-(--tint) animate-pulse" />
               </Card>
             ))}
           </div>
@@ -194,8 +194,8 @@ export function ServicesPage() {
 
         {/* Error State */}
         {!loading && error && (
-          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[#FEF2F2]">
-            <p className="text-sm font-medium text-[#991B1B]">{error}</p>
+          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[color-mix(in_srgb,#B91C1C_14%,transparent)]">
+            <p className="text-sm font-medium text-(--danger-text)">{error}</p>
             <Button variant="ghost" onClick={() => void fetchServices()}>
               {t("common.retry")}
             </Button>
@@ -219,32 +219,32 @@ export function ServicesPage() {
                 key={svc.id}
                 type="button"
                 onClick={() => void openDetail(svc.id)}
-                className="text-left rounded-2xl border border-[#0B1F3A]/10 bg-white p-5 shadow-xs transition-all hover:border-[#F59E0B] hover:shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+                className="text-left rounded-2xl border border-(--line) bg-(--surface) p-5 shadow-xs transition-all hover:border-(--accent) hover:shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <h2 className="text-base font-semibold text-[#0B1F3A]">
+                  <h2 className="text-base font-semibold text-(--ink)">
                     {svc.name}
                   </h2>
                   <Badge tone="amber">{svc.category}</Badge>
                 </div>
-                <p className="mt-2 line-clamp-2 text-sm text-[#334155]">
+                <p className="mt-2 line-clamp-2 text-sm text-(--ink-2)">
                   {svc.description}
                 </p>
-                <div className="mt-4 space-y-2 border-t border-[#0B1F3A]/10 pt-3 text-xs text-[#334155]">
+                <div className="mt-4 space-y-2 border-t border-(--line) pt-3 text-xs text-(--ink-2)">
                   <div className="flex flex-wrap gap-x-4 gap-y-1.5">
                     <span className="inline-flex items-center gap-1">
-                      <IndianRupee className="h-3.5 w-3.5 text-[#0B1F3A]" />
+                      <IndianRupee className="h-3.5 w-3.5 text-(--ink)" />
                       <strong>{t("services.feeLabel")}:</strong> {svc.fee}
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5 text-[#0B1F3A]" />
+                      <Clock className="h-3.5 w-3.5 text-(--ink)" />
                       <strong>{t("services.timeLabel")}:</strong>{" "}
                       {svc.processing_time}
                     </span>
                   </div>
                   {svc.office && (
-                    <p className="flex items-center gap-1.5 text-[#475569]">
-                      <Building2 className="h-3.5 w-3.5 shrink-0 text-[#F59E0B]" />
+                    <p className="flex items-center gap-1.5 text-(--muted)">
+                      <Building2 className="h-3.5 w-3.5 shrink-0 text-(--accent)" />
                       <span className="truncate">
                         {svc.office.name} · {svc.office.building},{" "}
                         {svc.office.floor} ({t("services.room")}{" "}
@@ -265,14 +265,14 @@ export function ServicesPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="service-drawer-title"
-          className="fixed inset-0 z-50 flex justify-end bg-[#0B1F3A]/50"
+          className="fixed inset-0 z-50 flex justify-end bg-black/60"
         >
-          <div className="flex h-full w-full max-w-lg flex-col bg-white shadow-xl">
-            <div className="flex items-start justify-between gap-3 border-b border-[#0B1F3A]/10 px-5 py-4">
+          <div className="flex h-full w-full max-w-lg flex-col bg-(--surface) shadow-xl">
+            <div className="flex items-start justify-between gap-3 border-b border-(--line) px-5 py-4">
               <div className="min-w-0">
                 <h2
                   id="service-drawer-title"
-                  className="truncate text-lg font-semibold text-[#0B1F3A]"
+                  className="truncate text-lg font-semibold text-(--ink)"
                 >
                   {detail?.name ?? t("routes.services.title")}
                 </h2>
@@ -286,7 +286,7 @@ export function ServicesPage() {
                 type="button"
                 aria-label={t("common.close")}
                 onClick={() => setDrawerOpen(false)}
-                className="rounded-lg p-1.5 text-[#0B1F3A] hover:bg-[#0B1F3A]/5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+                className="rounded-lg p-1.5 text-(--ink) hover:bg-(--tint) cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -294,52 +294,52 @@ export function ServicesPage() {
 
             <div className="flex-1 overflow-y-auto p-5 space-y-5">
               {detailLoading && (
-                <div className="flex items-center gap-2.5 py-8 text-sm text-[#334155]">
+                <div className="flex items-center gap-2.5 py-8 text-sm text-(--ink-2)">
                   <Spinner size="sm" />
                   <span>{t("services.detailLoading")}</span>
                 </div>
               )}
 
               {detailError && (
-                <p className="text-sm font-medium text-[#B91C1C]">
+                <p className="text-sm font-medium text-(--danger-text)">
                   {detailError}
                 </p>
               )}
 
               {detail && (
                 <>
-                  <p className="text-sm text-[#334155]">{detail.description}</p>
+                  <p className="text-sm text-(--ink-2)">{detail.description}</p>
 
-                  <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#F8F7F4] p-3.5 text-xs">
+                  <div className="grid grid-cols-2 gap-3 rounded-xl bg-(--bg) p-3.5 text-xs">
                     <div>
-                      <p className="font-semibold text-[#475569]">
+                      <p className="font-semibold text-(--muted)">
                         {t("services.feeLabel")}
                       </p>
-                      <p className="mt-0.5 font-semibold text-[#0B1F3A]">
+                      <p className="mt-0.5 font-semibold text-(--ink)">
                         {detail.fee}
                       </p>
                     </div>
                     <div>
-                      <p className="font-semibold text-[#475569]">
+                      <p className="font-semibold text-(--muted)">
                         {t("services.timeLabel")}
                       </p>
-                      <p className="mt-0.5 font-semibold text-[#0B1F3A]">
+                      <p className="mt-0.5 font-semibold text-(--ink)">
                         {detail.processing_time}
                       </p>
                     </div>
                   </div>
 
                   <div>
-                    <h3 className="text-sm font-semibold text-[#0B1F3A]">
+                    <h3 className="text-sm font-semibold text-(--ink)">
                       {t("services.requiredDocs")}
                     </h3>
                     <ul className="mt-2 space-y-1.5">
                       {detail.required_documents.map((doc) => (
                         <li
                           key={doc}
-                          className="flex items-start gap-2 text-sm text-[#334155]"
+                          className="flex items-start gap-2 text-sm text-(--ink-2)"
                         >
-                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#166534]" />
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-(--success-text)" />
                           <span>{doc}</span>
                         </li>
                       ))}
@@ -347,16 +347,16 @@ export function ServicesPage() {
                   </div>
 
                   <div>
-                    <h3 className="text-sm font-semibold text-[#0B1F3A]">
+                    <h3 className="text-sm font-semibold text-(--ink)">
                       {t("services.procedureSteps")}
                     </h3>
                     <ol className="mt-2 space-y-2">
                       {detail.procedure_steps.map((step, idx) => (
                         <li
                           key={step}
-                          className="flex items-start gap-2.5 text-sm text-[#334155]"
+                          className="flex items-start gap-2.5 text-sm text-(--ink-2)"
                         >
-                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0B1F3A] text-xs font-semibold text-white">
+                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-(--solid) text-xs font-semibold text-white">
                             {idx + 1}
                           </span>
                           <span>{step}</span>
@@ -365,22 +365,22 @@ export function ServicesPage() {
                     </ol>
                   </div>
 
-                  <div className="rounded-xl border border-[#0B1F3A]/10 bg-[#F8F7F4] p-4 space-y-1.5">
-                    <h3 className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
+                  <div className="rounded-xl border border-(--line) bg-(--bg) p-4 space-y-1.5">
+                    <h3 className="text-xs font-semibold uppercase tracking-wide text-(--muted)">
                       {t("services.officeInfo")}
                     </h3>
-                    <p className="flex items-center gap-1.5 text-sm font-semibold text-[#0B1F3A]">
-                      <Building2 className="h-4 w-4 text-[#F59E0B]" />
+                    <p className="flex items-center gap-1.5 text-sm font-semibold text-(--ink)">
+                      <Building2 className="h-4 w-4 text-(--accent)" />
                       <span>{detail.office.name}</span>
                     </p>
-                    <p className="text-xs text-[#334155]">
+                    <p className="text-xs text-(--ink-2)">
                       {detail.office.building} · {detail.office.floor} ·{" "}
                       {t("services.room")} {detail.office.room}
                     </p>
-                    <p className="text-xs text-[#334155]">
+                    <p className="text-xs text-(--ink-2)">
                       {t("services.timings")}: {detail.office.timings}
                     </p>
-                    <p className="flex items-center gap-1.5 text-xs text-[#334155]">
+                    <p className="flex items-center gap-1.5 text-xs text-(--ink-2)">
                       <Phone className="h-3.5 w-3.5" />
                       <span>
                         {detail.office.contact_name} ·{" "}
@@ -394,7 +394,7 @@ export function ServicesPage() {
             </div>
 
             {detail && (
-              <div className="border-t border-[#0B1F3A]/10 p-4">
+              <div className="border-t border-(--line) p-4">
                 <Button
                   className="w-full"
                   onClick={() =>

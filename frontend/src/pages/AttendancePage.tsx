@@ -31,8 +31,8 @@ function getTone(
   if (total === 0) {
     return {
       badgeTone: "neutral",
-      barColor: "bg-[#94A3B8]",
-      strokeColor: "#94A3B8",
+      barColor: "bg-(--muted)",
+      strokeColor: "var(--muted)",
       labelKey: "attendance.noRecordsBadge",
     };
   }
@@ -47,8 +47,8 @@ function getTone(
   if (percent >= 65) {
     return {
       badgeTone: "amber",
-      barColor: "bg-[#F59E0B]",
-      strokeColor: "#F59E0B",
+      barColor: "bg-(--accent)",
+      strokeColor: "var(--accent)",
       labelKey: "attendance.warningLabel",
     };
   }
@@ -193,18 +193,18 @@ export function AttendancePage() {
   return (
     <AppShell title={t("routes.attendance.title")}>
       <div className="space-y-5">
-        <p className="text-sm text-[#334155]">
+        <p className="text-sm text-(--ink-2)">
           {t("routes.attendance.subtitle")}
         </p>
 
         {loading && (
           <div className="space-y-4">
-            <Card className="h-32 animate-pulse bg-[#0B1F3A]/5">
+            <Card className="h-32 animate-pulse bg-(--tint)">
               <div className="h-full w-full" />
             </Card>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {[1, 2, 3, 4].map((n) => (
-                <Card key={n} className="h-36 animate-pulse bg-[#0B1F3A]/5">
+                <Card key={n} className="h-36 animate-pulse bg-(--tint)">
                   <div className="h-full w-full" />
                 </Card>
               ))}
@@ -213,8 +213,8 @@ export function AttendancePage() {
         )}
 
         {!loading && error && (
-          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[#FEF2F2]">
-            <p className="text-sm font-medium text-[#991B1B]">{error}</p>
+          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[color-mix(in_srgb,#B91C1C_14%,transparent)]">
+            <p className="text-sm font-medium text-(--danger-text)">{error}</p>
             <Button variant="ghost" onClick={() => void loadAttendance()}>
               {t("common.retry")}
             </Button>
@@ -224,11 +224,11 @@ export function AttendancePage() {
         {!loading && !error && data && (
           <>
             {data.low_attendance_alert && data.alerts.length > 0 && (
-              <Card className="border-[#F59E0B] bg-[#FFFBEB]">
+              <Card className="border-(--accent) bg-(--accent-soft)">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-start gap-2.5">
-                    <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#D97706]" />
-                    <ul className="space-y-1 text-xs font-medium text-[#78350F]">
+                    <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-(--accent)" />
+                    <ul className="space-y-1 text-xs font-medium text-(--ink)">
                       {data.alerts.map((msg) => (
                         <li key={msg}>{msg}</li>
                       ))}
@@ -248,7 +248,7 @@ export function AttendancePage() {
                     cy="50"
                     r={ringRadius}
                     fill="none"
-                    stroke="#E2E8F0"
+                    stroke="var(--line)"
                     strokeWidth="10"
                   />
                   <circle
@@ -265,17 +265,17 @@ export function AttendancePage() {
                 </svg>
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-(--muted)">
                       {t("attendance.overallTitle")}
                     </p>
                     <Badge tone={overallTone.badgeTone}>
                       {t(overallTone.labelKey)}
                     </Badge>
                   </div>
-                  <p className="text-3xl font-bold text-[#0B1F3A]">
+                  <p className="text-3xl font-bold text-(--ink)">
                     {totalClasses === 0 ? "—" : `${overall}%`}
                   </p>
-                  <p className="mt-0.5 text-xs font-medium text-[#334155]">
+                  <p className="mt-0.5 text-xs font-medium text-(--ink-2)">
                     {totalClasses === 0
                       ? t("attendance.noRecordsYet")
                       : t("attendance.attendedOf", {
@@ -283,13 +283,13 @@ export function AttendancePage() {
                           total: data.total_classes,
                         })}
                   </p>
-                  <p className="mt-1 text-xs text-[#64748B]">
+                  <p className="mt-1 text-xs text-(--muted)">
                     {t("attendance.targetNote")}
                   </p>
                 </div>
               </div>
               <div className="w-full sm:w-56 space-y-1.5">
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#0B1F3A]/10">
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-(--tint-2)">
                   <div
                     className={`h-full rounded-full ${overallTone.barColor}`}
                     style={{
@@ -303,12 +303,12 @@ export function AttendancePage() {
             {/* Interactive Attendance Calculators (Features 7 & 8) */}
             <Card className="space-y-4">
               <div className="flex items-center gap-2">
-                <Calculator className="h-4 w-4 text-[#F59E0B]" />
-                <h2 className="text-base font-semibold text-[#0B1F3A]">
+                <Calculator className="h-4 w-4 text-(--accent)" />
+                <h2 className="text-base font-semibold text-(--ink)">
                   {t("attendance.calcTitle")}
                 </h2>
               </div>
-              <p className="text-xs text-[#475569]">
+              <p className="text-xs text-(--muted)">
                 {t("attendance.calcSubtitle")}
               </p>
 
@@ -319,7 +319,7 @@ export function AttendancePage() {
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="calc-subject"
-                    className="text-sm font-medium text-[#0B1F3A]"
+                    className="text-sm font-medium text-(--ink)"
                   >
                     {t("attendance.calcSubjectLabel")}
                   </label>
@@ -327,7 +327,7 @@ export function AttendancePage() {
                     id="calc-subject"
                     value={calcSubjectId}
                     onChange={(e) => handleSubjectPreset(e.target.value)}
-                    className="rounded-xl border border-[#0B1F3A]/20 bg-white px-3 py-2.5 text-sm text-[#0B1F3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+                    className="rounded-xl border border-(--line) bg-(--surface) px-3 py-2.5 text-sm text-(--ink) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
                   >
                     <option value="">{t("attendance.calcCustom")}</option>
                     {data.subjects.map((s) => (
@@ -382,45 +382,45 @@ export function AttendancePage() {
               {calcError && (
                 <p
                   role="alert"
-                  className="rounded-xl border border-[#EF4444]/40 bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-medium text-[#991B1B]"
+                  className="rounded-xl border border-[#EF4444]/40 bg-[color-mix(in_srgb,#B91C1C_14%,transparent)] px-3.5 py-2.5 text-xs font-medium text-(--danger-text)"
                 >
                   {calcError}
                 </p>
               )}
 
               {calcResult && (
-                <div className="space-y-3 rounded-xl border border-[#0B1F3A]/10 bg-[#F8F7F4] p-4">
+                <div className="space-y-3 rounded-xl border border-(--line) bg-(--bg) p-4">
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <div className="rounded-lg bg-white p-3 border border-[#0B1F3A]/10">
-                      <p className="text-[11px] font-semibold uppercase text-[#475569]">
+                    <div className="rounded-lg bg-(--surface) p-3 border border-(--line)">
+                      <p className="text-[11px] font-semibold uppercase text-(--muted)">
                         {t("attendance.calcCurrentLabel")}
                       </p>
-                      <p className="mt-1 text-xl font-bold text-[#0B1F3A]">
+                      <p className="mt-1 text-xl font-bold text-(--ink)">
                         {calcResult.total === 0 ? "—" : `${calcResult.percent}%`}
                       </p>
                     </div>
-                    <div className="rounded-lg bg-white p-3 border border-[#0B1F3A]/10">
-                      <p className="text-[11px] font-semibold uppercase text-[#475569]">
+                    <div className="rounded-lg bg-(--surface) p-3 border border-(--line)">
+                      <p className="text-[11px] font-semibold uppercase text-(--muted)">
                         {t("attendance.calcNeededLabel", {
                           pct: calcResult.threshold,
                         })}
                       </p>
-                      <p className="mt-1 text-xl font-bold text-[#991B1B]">
+                      <p className="mt-1 text-xl font-bold text-(--danger-text)">
                         {calcResult.classes_needed}
                       </p>
                     </div>
-                    <div className="rounded-lg bg-white p-3 border border-[#0B1F3A]/10">
-                      <p className="text-[11px] font-semibold uppercase text-[#475569]">
+                    <div className="rounded-lg bg-(--surface) p-3 border border-(--line)">
+                      <p className="text-[11px] font-semibold uppercase text-(--muted)">
                         {t("attendance.calcSafeSkipLabel", {
                           pct: calcResult.threshold,
                         })}
                       </p>
-                      <p className="mt-1 text-xl font-bold text-[#166534]">
+                      <p className="mt-1 text-xl font-bold text-(--success-text)">
                         {calcResult.safe_to_skip}
                       </p>
                     </div>
                   </div>
-                  <p className="text-xs font-medium text-[#0B1F3A]">
+                  <p className="text-xs font-medium text-(--ink)">
                     {calcResult.message}
                   </p>
                 </div>
@@ -442,10 +442,10 @@ export function AttendancePage() {
                     <Card key={sub.course_id} className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-[#475569]">
+                          <p className="text-xs font-semibold text-(--muted)">
                             {sub.course_code}
                           </p>
-                          <h2 className="truncate text-base font-semibold text-[#0B1F3A]">
+                          <h2 className="truncate text-base font-semibold text-(--ink)">
                             {sub.course_name}
                           </h2>
                         </div>
@@ -455,10 +455,10 @@ export function AttendancePage() {
                       </div>
 
                       <div className="flex items-baseline justify-between">
-                        <span className="text-2xl font-bold text-[#0B1F3A]">
+                        <span className="text-2xl font-bold text-(--ink)">
                           {sub.total === 0 ? "—" : `${sub.percent}%`}
                         </span>
-                        <span className="text-xs font-medium text-[#334155]">
+                        <span className="text-xs font-medium text-(--ink-2)">
                           {t("attendance.attendedOf", {
                             attended: sub.attended,
                             total: sub.total,
@@ -466,7 +466,7 @@ export function AttendancePage() {
                         </span>
                       </div>
 
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-[#0B1F3A]/10">
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-(--tint-2)">
                         <div
                           className={`h-full rounded-full ${tone.barColor}`}
                           style={{
@@ -478,10 +478,10 @@ export function AttendancePage() {
                       <p
                         className={`text-xs font-medium ${
                           sub.total === 0
-                            ? "text-[#475569]"
+                            ? "text-(--muted)"
                             : sub.classes_needed_to_75 > 0
-                              ? "text-[#991B1B]"
-                              : "text-[#166534]"
+                              ? "text-(--danger-text)"
+                              : "text-(--success-text)"
                         }`}
                       >
                         {renderGuidance(sub)}

@@ -19,16 +19,16 @@ export function ListenButton({ text, className = "" }: ListenButtonProps) {
       type="button"
       onClick={() => (speaking ? stop() : speak(text))}
       aria-label={speaking ? t("tts.stop") : t("tts.listen")}
-      className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#0B1F3A]/15 bg-[#F8F7F4] px-3 py-1.5 text-xs font-semibold text-[#0B1F3A] transition-colors hover:border-[#F59E0B] hover:bg-[#FEF3C7]/40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] ${className}`}
+      className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-(--line) bg-(--bg) px-3 py-1.5 text-xs font-semibold text-(--ink) transition-colors hover:border-(--accent) hover:bg-(--accent-soft)/40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) ${className}`}
     >
       {speaking ? (
         <>
-          <Square className="h-3.5 w-3.5 fill-current text-[#B91C1C]" />
+          <Square className="h-3.5 w-3.5 fill-current text-(--danger-text)" />
           <span>{t("tts.stop")}</span>
         </>
       ) : (
         <>
-          <Volume2 className="h-3.5 w-3.5 text-[#0B1F3A]" />
+          <Volume2 className="h-3.5 w-3.5 text-(--ink)" />
           <span>{t("tts.listen")}</span>
         </>
       )}

@@ -170,7 +170,7 @@ export function AssignmentsPage() {
   return (
     <AppShell title={t("routes.assignments.title")}>
       <div className="space-y-5">
-        <p className="text-sm text-[#334155]">
+        <p className="text-sm text-(--ink-2)">
           {t("routes.assignments.subtitle")}
         </p>
 
@@ -178,34 +178,34 @@ export function AssignmentsPage() {
         {!loading && !error && (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Card className="p-4">
-              <p className="text-xs font-semibold text-[#475569]">
+              <p className="text-xs font-semibold text-(--muted)">
                 {t("assignmentsPage.statTotal")}
               </p>
-              <p className="mt-1 text-2xl font-bold text-[#0B1F3A]">
+              <p className="mt-1 text-2xl font-bold text-(--ink)">
                 {stats.total}
               </p>
             </Card>
             <Card className="p-4">
-              <p className="text-xs font-semibold text-[#475569]">
+              <p className="text-xs font-semibold text-(--muted)">
                 {t("assignmentsPage.statPending")}
               </p>
-              <p className="mt-1 text-2xl font-bold text-[#0B1F3A]">
+              <p className="mt-1 text-2xl font-bold text-(--ink)">
                 {stats.pending}
               </p>
             </Card>
             <Card className="p-4">
-              <p className="text-xs font-semibold text-[#991B1B]">
+              <p className="text-xs font-semibold text-(--danger-text)">
                 {t("assignmentsPage.statOverdue")}
               </p>
-              <p className="mt-1 text-2xl font-bold text-[#991B1B]">
+              <p className="mt-1 text-2xl font-bold text-(--danger-text)">
                 {stats.overdue}
               </p>
             </Card>
             <Card className="p-4">
-              <p className="text-xs font-semibold text-[#166534]">
+              <p className="text-xs font-semibold text-(--success-text)">
                 {t("assignmentsPage.statCompleted")}
               </p>
-              <p className="mt-1 text-2xl font-bold text-[#166534]">
+              <p className="mt-1 text-2xl font-bold text-(--success-text)">
                 {stats.completed}
               </p>
             </Card>
@@ -231,8 +231,8 @@ export function AssignmentsPage() {
                 aria-pressed={statusFilter === key}
                 className={`rounded-full border px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
                   statusFilter === key
-                    ? "border-[#0B1F3A] bg-[#0B1F3A] text-white"
-                    : "border-[#0B1F3A]/15 bg-white text-[#0B1F3A] hover:bg-[#0B1F3A]/5"
+                    ? "border-(--line-strong) bg-(--solid) text-white"
+                    : "border-(--line) bg-(--surface) text-(--ink) hover:bg-(--tint)"
                 }`}
               >
                 {t(labelKey)}
@@ -245,7 +245,7 @@ export function AssignmentsPage() {
               aria-label={t("assignmentsPage.subjectFilter")}
               value={courseFilter}
               onChange={(e) => setCourseFilter(e.target.value)}
-              className="w-full sm:w-56 rounded-xl border border-[#0B1F3A]/20 bg-white px-3 py-2 text-xs font-medium text-[#0B1F3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+              className="w-full sm:w-56 rounded-xl border border-(--line) bg-(--surface) px-3 py-2 text-xs font-medium text-(--ink) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
             >
               <option value="__all__">{t("assignmentsPage.allSubjects")}</option>
               {courses.map(([id, label]) => (
@@ -257,14 +257,14 @@ export function AssignmentsPage() {
           )}
         </div>
 
-        <p className="text-xs text-[#475569]">
+        <p className="text-xs text-(--muted)">
           {t("assignmentsPage.trackingNote")}
         </p>
 
         {loading && (
           <div className="space-y-3">
             {[1, 2, 3].map((n) => (
-              <Card key={n} className="h-28 animate-pulse bg-[#0B1F3A]/5">
+              <Card key={n} className="h-28 animate-pulse bg-(--tint)">
                 <div className="h-full w-full" />
               </Card>
             ))}
@@ -272,8 +272,8 @@ export function AssignmentsPage() {
         )}
 
         {!loading && error && (
-          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[#FEF2F2]">
-            <p className="text-sm font-medium text-[#991B1B]">{error}</p>
+          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[color-mix(in_srgb,#B91C1C_14%,transparent)]">
+            <p className="text-sm font-medium text-(--danger-text)">{error}</p>
             <Button variant="ghost" onClick={() => void loadAssignments()}>
               {t("common.retry")}
             </Button>
@@ -297,11 +297,11 @@ export function AssignmentsPage() {
                   key={item.id}
                   className={`space-y-3 ${
                     item.is_completed
-                      ? "border-[#22C55E]/40 bg-[#F0FDF4]/60"
+                      ? "border-[#22C55E]/40 bg-[color-mix(in_srgb,#16A34A_14%,transparent)]/60"
                       : info.kind === "overdue"
-                        ? "border-[#EF4444]/50 bg-[#FEF2F2]/60"
+                        ? "border-[#EF4444]/50 bg-[color-mix(in_srgb,#B91C1C_14%,transparent)]/60"
                         : info.kind === "due_today"
-                          ? "border-[#F59E0B]/60 bg-[#FFFBEB]/60"
+                          ? "border-(--line-strong) bg-(--accent-soft)"
                           : ""
                   }`}
                 >
@@ -319,7 +319,7 @@ export function AssignmentsPage() {
                           info.overdueLabel
                         )}
                       </div>
-                      <h2 className="text-base font-semibold text-[#0B1F3A]">
+                      <h2 className="text-base font-semibold text-(--ink)">
                         {item.title}
                       </h2>
                     </div>
@@ -333,7 +333,7 @@ export function AssignmentsPage() {
                       {busy ? (
                         <Spinner size="sm" />
                       ) : item.is_completed ? (
-                        <CheckCircle2 className="h-4 w-4 text-[#166534]" />
+                        <CheckCircle2 className="h-4 w-4 text-(--success-text)" />
                       ) : (
                         <Circle className="h-4 w-4" />
                       )}
@@ -345,11 +345,11 @@ export function AssignmentsPage() {
                     </Button>
                   </div>
 
-                  <p className="whitespace-pre-line text-sm text-[#334155]">
+                  <p className="whitespace-pre-line text-sm text-(--ink-2)">
                     {item.description}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-[#0B1F3A]/10 pt-2.5 text-xs text-[#475569]">
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-(--line) pt-2.5 text-xs text-(--muted)">
                     <span className="inline-flex items-center gap-1.5">
                       <UserIcon className="h-3.5 w-3.5" />
                       <span>{item.faculty_name}</span>
@@ -358,13 +358,13 @@ export function AssignmentsPage() {
                       <CalendarClock className="h-3.5 w-3.5" />
                       <span>
                         {t("assignmentsPage.dueLabel")}:{" "}
-                        <strong className="text-[#0B1F3A]">
+                        <strong className="text-(--ink)">
                           {formatDateTime(item.deadline)}
                         </strong>
                       </span>
                     </span>
                     {item.is_completed && item.completed_at && (
-                      <span className="inline-flex items-center gap-1.5 text-[#166534]">
+                      <span className="inline-flex items-center gap-1.5 text-(--success-text)">
                         <Clock className="h-3.5 w-3.5" />
                         <span>
                           {t("assignmentsPage.completedOn", {

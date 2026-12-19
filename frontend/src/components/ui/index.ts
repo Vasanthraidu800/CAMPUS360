@@ -7,3 +7,4 @@ export { LanguageSwitcher } from "./LanguageSwitcher";
 export { ListenButton } from "./ListenButton";
 export { Spinner } from "./Spinner";
 export { ToastProvider, useToast } from "./Toast";
+export { ThemeToggle } from "./ThemeToggle";
