@@ -11,6 +11,7 @@ import {
   ClipboardList,
   Compass,
   FileText,
+  FileUp,
   HelpCircle,
   Home,
   LogOut,
@@ -113,6 +114,12 @@ const NAV_ITEMS: NavItem[] = [
     to: "/management/notices",
     labelKey: "nav.manageNotices",
     icon: Megaphone,
+    roles: ["management", "admin"],
+  },
+  {
+    to: "/management/import",
+    labelKey: "nav.importPdf",
+    icon: FileUp,
     roles: ["management", "admin"],
   },
   {

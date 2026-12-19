@@ -11,6 +11,7 @@ import { AttendancePage } from "./pages/AttendancePage";
 import { FacultyDashboardPage } from "./pages/FacultyDashboardPage";
 import { LoginPage } from "./pages/LoginPage";
 import { ManagementDashboardPage } from "./pages/ManagementDashboardPage";
+import { ManagementImportPage } from "./pages/ManagementImportPage";
 import { ManagementNoticesPage } from "./pages/ManagementNoticesPage";
 import { NavigationPage } from "./pages/NavigationPage";
 import { NotesPage } from "./pages/NotesPage";
@@ -148,6 +149,14 @@ export function App() {
               element={
                 <ProtectedRoute allowedRoles={["management", "admin"]}>
                   <ManagementNoticesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/management/import"
+              element={
+                <ProtectedRoute allowedRoles={["management", "admin"]}>
+                  <ManagementImportPage />
                 </ProtectedRoute>
               }
             />

@@ -310,6 +310,13 @@ export function ManagementDashboardPage() {
               <Megaphone className="h-3.5 w-3.5" />
               <span>{t("nav.manageNotices")}</span>
             </Link>
+            <Link
+              to="/management/import"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#F59E0B] bg-[#FEF3C7] px-3.5 py-2 text-xs font-semibold text-[#78350F] hover:bg-[#FDE68A]"
+            >
+              <Upload className="h-3.5 w-3.5" />
+              <span>{t("nav.importPdf")}</span>
+            </Link>
             {user?.role === "admin" && (
               <Link
                 to="/admin/audit"
