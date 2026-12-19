@@ -314,24 +314,24 @@ export function NavigationPage() {
   return (
     <AppShell title={t("routes.navigation.title")}>
       <div className="space-y-5">
-        <p className="text-sm text-(--ink-2)">
+        <p className="text-sm text-[#5B5E7A]">
           {t("routes.navigation.subtitle")}
         </p>
 
         {initialLoading && (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            <Card className="lg:col-span-7 h-80 animate-pulse bg-(--tint)">
-              <div className="h-full w-full rounded-xl bg-(--tint)" />
+            <Card className="lg:col-span-7 h-80 animate-pulse bg-[#F1F0FA]">
+              <div className="h-full w-full rounded-xl bg-[#F1F0FA]" />
             </Card>
-            <Card className="lg:col-span-5 h-80 animate-pulse bg-(--tint)">
-              <div className="h-full w-full rounded-xl bg-(--tint)" />
+            <Card className="lg:col-span-5 h-80 animate-pulse bg-[#F1F0FA]">
+              <div className="h-full w-full rounded-xl bg-[#F1F0FA]" />
             </Card>
           </div>
         )}
 
         {!initialLoading && loadError && (
-          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[color-mix(in_srgb,#B91C1C_14%,transparent)]">
-            <p className="text-sm font-medium text-(--danger-text)">{loadError}</p>
+          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[#FEF2F2]">
+            <p className="text-sm font-medium text-[#991B1B]">{loadError}</p>
             <Button variant="ghost" onClick={() => void loadGraphData()}>
               {t("common.retry")}
             </Button>
@@ -359,10 +359,10 @@ export function NavigationPage() {
                           role="tab"
                           aria-selected={active}
                           onClick={() => handleBuildingSelect(b)}
-                          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) ${
+                          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5146E5] ${
                             active
-                              ? "border-(--line-strong) bg-(--solid) text-white"
-                              : "border-(--line) bg-(--bg) text-(--ink) hover:bg-(--tint)"
+                              ? "border-[#5146E5] bg-[#5146E5] text-white shadow-[0_4px_14px_rgba(81,70,229,0.25)]"
+                              : "border-[#E4E2F5] bg-white text-[#5B5E7A] hover:bg-[#ECE9FF] hover:text-[#5146E5]"
                           }`}
                         >
                           <Building2 className="h-3.5 w-3.5" />
@@ -394,17 +394,17 @@ export function NavigationPage() {
                               hasRoute ? t("navigation.floorHasRoute") : undefined
                             }
                             onClick={() => setActiveFloor(fl)}
-                            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) ${
+                            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5146E5] ${
                               active
-                                ? "border-(--accent) bg-(--accent-soft) text-(--ink)"
-                                : "border-(--line) bg-(--surface) text-(--ink) hover:bg-(--tint)"
+                                ? "border-[#5146E5] bg-[#ECE9FF] text-[#5146E5]"
+                                : "border-[#E4E2F5] bg-white text-[#5B5E7A] hover:bg-[#F4F2FF]"
                             }`}
                           >
                             <span>{fl}</span>
                             {hasRoute && (
                               <span
                                 aria-label={t("navigation.floorHasRoute")}
-                                className="h-2 w-2 rounded-full bg-(--accent)"
+                                className="h-2 w-2 rounded-full bg-[#5146E5]"
                               />
                             )}
                           </button>
@@ -430,9 +430,9 @@ export function NavigationPage() {
               {/* Route Output Panel */}
               <div aria-live="polite">
                 {routeError && (
-                  <Card className="flex items-start gap-2.5 border-[#EF4444]/40 bg-[color-mix(in_srgb,#B91C1C_14%,transparent)]">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-(--danger-text)" />
-                    <p className="text-sm font-medium text-(--danger-text)">
+                  <Card className="flex items-start gap-2.5 border-[#EF4444]/40 bg-[#FEF2F2]">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#B91C1C]" />
+                    <p className="text-sm font-medium text-[#991B1B]">
                       {routeError}
                     </p>
                   </Card>
@@ -467,14 +467,14 @@ export function NavigationPage() {
                           {t("navigation.accessibleBadge")}
                         </Badge>
                       )}
-                      <span className="text-xs text-(--ink-2)">
+                      <span className="text-xs text-[#5B5E7A]">
                         <strong>{t("navigation.buildingsCrossed")}:</strong>{" "}
                         {routeResult.buildings_crossed.join(" → ")}
                       </span>
                     </div>
 
                     <div>
-                      <h2 className="text-sm font-semibold text-(--ink)">
+                      <h2 className="text-sm font-semibold text-[#202344]">
                         {t("navigation.stepsHeading")}
                       </h2>
                       <ol className="mt-3 space-y-2.5">
@@ -483,24 +483,24 @@ export function NavigationPage() {
                             key={`${step.from}-${step.to}-${idx}`}
                             className={`flex items-start gap-3 rounded-xl border p-3 ${
                               step.floor_change
-                                ? "border-(--line-strong) bg-(--accent-soft)"
-                                : "border-(--line) bg-(--bg)"
+                                ? "border-[#F5D98B]/60 bg-[#FFFBEB]"
+                                : "border-[#E4E2F5] bg-[#F7F7FC]"
                             }`}
                           >
                             <span
                               className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                                 step.floor_change
-                                  ? "bg-(--accent) text-(--ink)"
-                                  : "bg-(--solid) text-white"
+                                  ? "bg-[#5146E5] text-[#202344]"
+                                  : "bg-[#5146E5] text-white"
                               }`}
                             >
                               {idx + 1}
                             </span>
                             <div className="min-w-0 flex-1">
-                              <p className="text-sm font-medium text-(--ink)">
+                              <p className="text-sm font-medium text-[#202344]">
                                 {step.instruction}
                               </p>
-                              <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-(--muted)">
+                              <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#6B6E8A]">
                                 <span>
                                   {t("navigation.stepDistance", {
                                     meters: step.distance_m,
@@ -528,7 +528,7 @@ export function NavigationPage() {
                 <div className="space-y-2">
                   <label
                     htmlFor="nav-source-filter"
-                    className="block text-sm font-medium text-(--ink)"
+                    className="block text-sm font-medium text-[#202344]"
                   >
                     {t("navigation.sourceLabel")}
                   </label>
@@ -538,13 +538,13 @@ export function NavigationPage() {
                     value={sourceFilter}
                     onChange={(e) => setSourceFilter(e.target.value)}
                     placeholder={t("navigation.sourceSearchPlaceholder")}
-                    className="w-full rounded-xl border border-(--line) bg-(--bg) px-3 py-2 text-xs text-(--ink) placeholder:text-(--muted) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
+                    className="w-full rounded-xl border border-[#E4E2F5] bg-[#F7F7FC] px-3 py-2 text-xs text-[#202344] placeholder:text-[#6B6E8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5146E5]"
                   />
                   <select
                     aria-label={t("navigation.sourceLabel")}
                     value={sourceId}
                     onChange={(e) => setSourceId(e.target.value)}
-                    className="w-full rounded-xl border border-(--line) bg-(--surface) px-3 py-2.5 text-sm text-(--ink) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
+                    className="w-full rounded-xl border border-[#E4E2F5] bg-white px-3 py-2.5 text-sm text-[#202344] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5146E5]"
                   >
                     <option value="">{t("navigation.selectNodePlaceholder")}</option>
                     {startingCandidates.map((n) => (
@@ -573,7 +573,7 @@ export function NavigationPage() {
                 <div className="space-y-2">
                   <label
                     htmlFor="nav-dest-filter"
-                    className="block text-sm font-medium text-(--ink)"
+                    className="block text-sm font-medium text-[#202344]"
                   >
                     {t("navigation.destinationLabel")}
                   </label>
@@ -583,13 +583,13 @@ export function NavigationPage() {
                     value={destFilter}
                     onChange={(e) => setDestFilter(e.target.value)}
                     placeholder={t("navigation.destinationSearchPlaceholder")}
-                    className="w-full rounded-xl border border-(--line) bg-(--bg) px-3 py-2 text-xs text-(--ink) placeholder:text-(--muted) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
+                    className="w-full rounded-xl border border-[#E4E2F5] bg-[#F7F7FC] px-3 py-2 text-xs text-[#202344] placeholder:text-[#6B6E8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5146E5]"
                   />
                   <select
                     aria-label={t("navigation.destinationLabel")}
                     value={destinationId}
                     onChange={(e) => setDestinationId(e.target.value)}
-                    className="w-full rounded-xl border border-(--line) bg-(--surface) px-3 py-2.5 text-sm text-(--ink) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
+                    className="w-full rounded-xl border border-[#E4E2F5] bg-white px-3 py-2.5 text-sm text-[#202344] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5146E5]"
                   >
                     <option value="">{t("navigation.selectNodePlaceholder")}</option>
                     {destinationId &&
@@ -609,12 +609,12 @@ export function NavigationPage() {
                   </select>
                 </div>
 
-                <label className="flex items-start gap-2.5 rounded-xl border border-(--line) bg-(--bg) p-3 text-xs font-medium text-(--ink) cursor-pointer">
+                <label className="flex items-start gap-2.5 rounded-xl border border-[#E4E2F5] bg-[#F7F7FC] p-3 text-xs font-medium text-[#202344] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={accessibleOnly}
                     onChange={(e) => setAccessibleOnly(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 accent-(--accent)"
+                    className="mt-0.5 h-4 w-4 accent-[#202344]"
                   />
                   <span>{t("navigation.accessibleToggle")}</span>
                 </label>
@@ -641,8 +641,8 @@ export function NavigationPage() {
               {/* QR Anchor Card */}
               <Card className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="flex items-center gap-2 text-sm font-semibold text-(--ink)">
-                    <QrCode className="h-4 w-4 text-(--accent)" />
+                  <h2 className="flex items-center gap-2 text-sm font-semibold text-[#202344]">
+                    <QrCode className="h-4 w-4 text-[#5146E5]" />
                     <span>{t("navigation.qrTitle")}</span>
                   </h2>
                   <Button
@@ -682,7 +682,7 @@ export function NavigationPage() {
                         setQrInput(code);
                         void applyQrCode(code);
                       }}
-                      className="rounded-lg border border-(--line) bg-(--bg) px-2.5 py-1 text-[11px] font-medium text-(--ink) hover:border-(--accent) hover:bg-(--accent-soft)/40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
+                      className="rounded-lg border border-[#E4E2F5] bg-[#F7F7FC] px-2.5 py-1 text-[11px] font-medium text-[#202344] hover:border-[#C9C3FF] hover:bg-[#FEF3C7]/40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5146E5]"
                     >
                       {code}
                     </button>
@@ -690,7 +690,7 @@ export function NavigationPage() {
                 </div>
 
                 {qrBanner && (
-                  <p className="rounded-xl border border-[#22C55E]/30 bg-[color-mix(in_srgb,#16A34A_18%,transparent)] px-3 py-2 text-xs font-medium text-(--success-text)">
+                  <p className="rounded-xl border border-[#22C55E]/30 bg-[#DCFCE7] px-3 py-2 text-xs font-medium text-[#166534]">
                     {qrBanner}
                   </p>
                 )}

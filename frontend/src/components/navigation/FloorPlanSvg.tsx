@@ -52,7 +52,7 @@ export function FloorPlanSvg({
 
   return (
     <div className="space-y-3">
-      <div className="overflow-hidden rounded-xl border border-(--line) bg-(--bg)">
+      <div className="overflow-hidden rounded-xl border border-[#E4E2F5] bg-[#F7F7FC]">
         <svg
           viewBox="-4 8 108 94"
           role="img"
@@ -74,7 +74,7 @@ export function FloorPlanSvg({
               <path
                 d="M 10 0 L 0 0 0 10"
                 fill="none"
-                stroke="var(--line-strong)"
+                stroke="#202344"
                 strokeOpacity="0.05"
                 strokeWidth="0.3"
               />
@@ -93,7 +93,7 @@ export function FloorPlanSvg({
                 y1={a.y}
                 x2={b.x}
                 y2={b.y}
-                stroke="var(--line-strong)"
+                stroke="#202344"
                 strokeOpacity="0.22"
                 strokeWidth="1.1"
                 strokeDasharray={edge.kind === "ramp" ? "2 1.5" : undefined}
@@ -106,7 +106,7 @@ export function FloorPlanSvg({
             <polyline
               key={`run-${idx}`}
               fill="none"
-              stroke="var(--accent)"
+              stroke="#5146E5"
               strokeWidth="2.4"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -120,17 +120,17 @@ export function FloorPlanSvg({
             const isEnd = node.id === destinationId && routePath.length > 0;
             const onRoute = routeSet.has(node.id);
 
-            let fill = "var(--ink-2)";
+            let fill = "#202344";
             let tag = "";
             if (node.type === "office") {
-              fill = isEnd ? "#B91C1C" : "var(--ink-2)";
+              fill = isEnd ? "#B91C1C" : "#202344";
             } else if (node.type === "classroom") {
               fill = isEnd ? "#B91C1C" : "#1E40AF";
             } else if (node.type === "lift") {
-              fill = "var(--accent)";
+              fill = "#0369A1";
               tag = "L";
             } else if (node.type === "stairs") {
-              fill = "var(--muted)";
+              fill = "#8A8DA8";
               tag = "S";
             } else if (node.type === "ramp") {
               fill = "#15803D";
@@ -139,7 +139,7 @@ export function FloorPlanSvg({
               fill = "#15803D";
               tag = "E";
             } else {
-              fill = onRoute ? "var(--accent)" : "var(--muted)";
+              fill = onRoute ? "#5146E5" : "#94A3B8";
             }
 
             const r = node.type === "junction" ? 1.5 : 2.6;
@@ -152,7 +152,7 @@ export function FloorPlanSvg({
                     cy={node.y}
                     r={4.3}
                     fill="none"
-                    stroke={isStart ? "#16A34A" : "var(--accent)"}
+                    stroke={isStart ? "#16A34A" : "#E11D63"}
                     strokeWidth="1.2"
                   />
                 )}
@@ -164,7 +164,7 @@ export function FloorPlanSvg({
                     height={5.2}
                     rx={1.1}
                     fill={fill}
-                    stroke="var(--bg)"
+                    stroke="#FFFFFF"
                     strokeWidth="0.6"
                   />
                 ) : (
@@ -173,7 +173,7 @@ export function FloorPlanSvg({
                     cy={node.y}
                     r={r}
                     fill={fill}
-                    stroke="var(--bg)"
+                    stroke="#FFFFFF"
                     strokeWidth="0.6"
                   />
                 )}
@@ -185,7 +185,7 @@ export function FloorPlanSvg({
                     textAnchor="middle"
                     fontSize="2.5"
                     fontWeight="700"
-                    fill="var(--on-solid)"
+                    fill="#FFFFFF"
                   >
                     {tag}
                   </text>
@@ -202,7 +202,7 @@ export function FloorPlanSvg({
                         ? "600"
                         : "500"
                     }
-                    fill="var(--ink)"
+                    fill="#202344"
                   >
                     {node.name.length > 22
                       ? `${node.name.slice(0, 20)}…`
@@ -216,17 +216,17 @@ export function FloorPlanSvg({
       </div>
 
       {/* Legend */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-(--ink-2)">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#5B5E7A]">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-(--solid)" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#5146E5]" />
           {t("navigation.legendOffice")}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-xs bg-(--accent)" />
+          <span className="h-2.5 w-2.5 rounded-xs bg-[#0369A1]" />
           {t("navigation.legendLift")}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-xs bg-(--muted)" />
+          <span className="h-2.5 w-2.5 rounded-xs bg-[#8A8DA8]" />
           {t("navigation.legendStairs")}
         </span>
         <span className="inline-flex items-center gap-1.5">
@@ -238,7 +238,7 @@ export function FloorPlanSvg({
           {t("navigation.legendStart")}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full border-2 border-(--accent)" />
+          <span className="h-2.5 w-2.5 rounded-full border-2 border-[#F5D98B]" />
           {t("navigation.legendEnd")}
         </span>
       </div>

@@ -94,14 +94,14 @@ export function NoticesPage() {
   return (
     <AppShell title={t("routes.notices.title")}>
       <div className="space-y-5">
-        <p className="text-sm text-(--ink-2)">
+        <p className="text-sm text-[#5B5E7A]">
           {t("routes.notices.subtitle")}
         </p>
 
         {events.length > 0 && (
           <Card className="space-y-2">
-            <h2 className="text-sm font-semibold text-(--ink)">{t("final.eventsTitle")}</h2>
-            <ul className="space-y-1 text-xs text-(--ink-2)">
+            <h2 className="text-sm font-semibold text-[#202344]">{t("final.eventsTitle")}</h2>
+            <ul className="space-y-1 text-xs text-[#5B5E7A]">
               {events.map((e) => <li key={e.id}>{e.event_date} · {e.kind === "holiday" ? t("final.holiday") : t("final.event")} · {e.title}{e.venue ? ` · ${e.venue}` : ""}</li>)}
             </ul>
           </Card>
@@ -113,8 +113,8 @@ export function NoticesPage() {
             onClick={() => setCategoryFilter("__all__")}
             className={`rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer ${
               categoryFilter === "__all__"
-                ? "border-(--line-strong) bg-(--solid) text-white"
-                : "border-(--line) bg-(--surface) text-(--ink)"
+                ? "border-[#5146E5] bg-[#5146E5] text-white shadow-[0_4px_14px_rgba(81,70,229,0.25)]"
+                : "border-[#E4E2F5] bg-white text-[#202344]"
             }`}
           >
             {t("notices.allCategories")}
@@ -124,8 +124,8 @@ export function NoticesPage() {
             onClick={() => setCategoryFilter("__today__")}
             className={`rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer ${
               categoryFilter === "__today__"
-                ? "border-(--line-strong) bg-(--solid) text-white"
-                : "border-(--line) bg-(--surface) text-(--ink)"
+                ? "border-[#5146E5] bg-[#5146E5] text-white shadow-[0_4px_14px_rgba(81,70,229,0.25)]"
+                : "border-[#E4E2F5] bg-white text-[#202344]"
             }`}
           >
             {t("notices.todayOnly")}
@@ -137,8 +137,8 @@ export function NoticesPage() {
               onClick={() => setCategoryFilter(cat)}
               className={`rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer ${
                 categoryFilter === cat
-                  ? "border-(--line-strong) bg-(--solid) text-white"
-                  : "border-(--line) bg-(--surface) text-(--ink)"
+                  ? "border-[#5146E5] bg-[#5146E5] text-white shadow-[0_4px_14px_rgba(81,70,229,0.25)]"
+                  : "border-[#E4E2F5] bg-white text-[#202344]"
               }`}
             >
               {cat}
@@ -149,7 +149,7 @@ export function NoticesPage() {
         {loading && (
           <div className="space-y-3">
             {[1, 2, 3].map((n) => (
-              <Card key={n} className="h-24 animate-pulse bg-(--tint)">
+              <Card key={n} className="h-24 animate-pulse bg-[#F1F0FA]">
                 <div className="h-full w-full" />
               </Card>
             ))}
@@ -157,8 +157,8 @@ export function NoticesPage() {
         )}
 
         {!loading && error && (
-          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[color-mix(in_srgb,#B91C1C_14%,transparent)]">
-            <p className="text-sm font-medium text-(--danger-text)">{error}</p>
+          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[#FEF2F2]">
+            <p className="text-sm font-medium text-[#991B1B]">{error}</p>
             <Button variant="ghost" onClick={() => void loadNotices()}>
               {t("common.retry")}
             </Button>
@@ -182,10 +182,10 @@ export function NoticesPage() {
                   key={n.id}
                   type="button"
                   onClick={() => void openNotice(n)}
-                  className={`w-full text-left rounded-2xl border p-4 sm:p-5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent) ${
+                  className={`w-full text-left rounded-2xl border p-4 sm:p-5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5146E5] ${
                     isEmergency
-                      ? "border-[#EF4444]/60 bg-[color-mix(in_srgb,#B91C1C_14%,transparent)] hover:border-[#DC2626]"
-                      : "border-(--line) bg-(--surface) hover:border-(--accent)"
+                      ? "border-[#EF4444]/60 bg-[#FEF2F2] hover:border-[#DC2626]"
+                      : "border-[#E4E2F5] bg-white hover:border-[#C9C3FF]"
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -193,13 +193,13 @@ export function NoticesPage() {
                       {!n.is_read && (
                         <span
                           aria-label={t("notices.unreadBadge")}
-                          className="h-2.5 w-2.5 shrink-0 rounded-full bg-(--accent)"
+                          className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#5146E5]"
                         />
                       )}
                       {isEmergency && (
                         <AlertTriangle className="h-4 w-4 shrink-0 text-[#DC2626]" />
                       )}
-                      <h2 className="truncate text-base font-semibold text-(--ink)">
+                      <h2 className="truncate text-base font-semibold text-[#202344]">
                         {n.title}
                       </h2>
                     </div>
@@ -218,10 +218,10 @@ export function NoticesPage() {
                       </Badge>
                     </div>
                   </div>
-                  <p className="mt-2 line-clamp-2 text-sm text-(--ink-2)">
+                  <p className="mt-2 line-clamp-2 text-sm text-[#5B5E7A]">
                     {n.body}
                   </p>
-                  <p className="mt-2 text-xs text-(--muted)">
+                  <p className="mt-2 text-xs text-[#8A8DA8]">
                     {formatDateTime(n.created_at)}
                   </p>
                 </button>
@@ -237,10 +237,10 @@ export function NoticesPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="notice-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#F1F0FA]0 p-4"
         >
           <Card className="max-h-[85vh] w-full max-w-lg overflow-y-auto p-5 sm:p-6 space-y-4">
-            <div className="flex items-start justify-between gap-3 border-b border-(--line) pb-3">
+            <div className="flex items-start justify-between gap-3 border-b border-[#E4E2F5] pb-3">
               <div className="space-y-1">
                 <div className="flex flex-wrap gap-1.5">
                   {selectedNotice.priority === "emergency" && (
@@ -250,7 +250,7 @@ export function NoticesPage() {
                 </div>
                 <h2
                   id="notice-modal-title"
-                  className="text-lg font-semibold text-(--ink)"
+                  className="text-lg font-semibold text-[#202344]"
                 >
                   {selectedNotice.title}
                 </h2>
@@ -259,13 +259,13 @@ export function NoticesPage() {
                 type="button"
                 aria-label={t("common.close")}
                 onClick={() => setSelectedNotice(null)}
-                className="rounded-lg p-1 text-(--ink) hover:bg-(--tint) cursor-pointer"
+                className="rounded-lg p-1 text-[#202344] hover:bg-[#F4F2FF] cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <p className="whitespace-pre-line text-sm leading-relaxed text-(--ink)">
+            <p className="whitespace-pre-line text-sm leading-relaxed text-[#202344]">
               {selectedNotice.body}
             </p>
 
@@ -277,7 +277,7 @@ export function NoticesPage() {
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-(--line) pt-3 text-xs text-(--muted)">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E2F5] pt-3 text-xs text-[#6B6E8A]">
               <span>
                 {t("notices.postedBy", { role: selectedNotice.author_role })}
               </span>

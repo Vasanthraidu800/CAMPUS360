@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="540" viewBox="0 0 1160 540">
+<rect width="1160" height="540" fill="#F8F7F4"/>
+<text x="580" y="45" text-anchor="middle" font-family="sans-serif" font-size="30" font-weight="bold" fill="#0B1F3A">Campus360 — Architecture (SPARTANS HWA26-W5G2)</text>
+<rect x="40" y="90" width="300" height="150" rx="14" fill="white" stroke="#0B1F3A" stroke-width="2"/>
+<rect x="40" y="90" width="300" height="38" rx="14" fill="#0B1F3A"/>
+<text x="190.0" y="115" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="white">Frontend — React+TS+Vite</text>
+<text x="190.0" y="158" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">Student · Faculty · Management/Admin</text>
+<text x="190.0" y="182" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">AI Assistant · Service Finder</text>
+<text x="190.0" y="206" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">Indoor Navigation (SVG floors)</text>
+<text x="190.0" y="230" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">EN/TE/HI i18n · TTS · 360px</text>
+<rect x="430" y="90" width="300" height="150" rx="14" fill="white" stroke="#0B1F3A" stroke-width="2"/>
+<rect x="430" y="90" width="300" height="38" rx="14" fill="#0B1F3A"/>
+<text x="580.0" y="115" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="white">Backend — FastAPI</text>
+<text x="580.0" y="158" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">JWT 4-role RBAC · 403 · audit log</text>
+<text x="580.0" y="182" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">Rate limits login/ask/main writes (429)</text>
+<text x="580.0" y="206" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">Timetable · attendance 75% · notices</text>
+<text x="580.0" y="230" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">read receipts · assignments · events</text>
+<rect x="820" y="90" width="300" height="150" rx="14" fill="white" stroke="#0B1F3A" stroke-width="2"/>
+<rect x="820" y="90" width="300" height="38" rx="14" fill="#0B1F3A"/>
+<text x="970.0" y="115" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="white">Data</text>
+<text x="970.0" y="158" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">PostgreSQL (Docker) / SQLite (native)</text>
+<text x="970.0" y="182" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">Users · courses · attendance · notices</text>
+<text x="970.0" y="206" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">Offices · services · documents</text>
+<text x="970.0" y="230" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">Synthetic seed data</text>
+<rect x="40" y="320" width="300" height="150" rx="14" fill="white" stroke="#0B1F3A" stroke-width="2"/>
+<rect x="40" y="320" width="300" height="38" rx="14" fill="#0B1F3A"/>
+<text x="190.0" y="345" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="white">AI Assistant (R2)</text>
+<text x="190.0" y="388" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">20+ documents chunked + embedded</text>
+<text x="190.0" y="412" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">fastembed bge-small + FAISS + BM25</text>
+<text x="190.0" y="436" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">RRF fusion + cross-encoder rerank</text>
+<text x="190.0" y="460" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">Citations doc+date · abstain · redirect</text>
+<rect x="430" y="320" width="300" height="150" rx="14" fill="white" stroke="#0B1F3A" stroke-width="2"/>
+<rect x="430" y="320" width="300" height="38" rx="14" fill="#0B1F3A"/>
+<text x="580.0" y="345" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="white">Navigation (R1)</text>
+<text x="580.0" y="388" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">2 buildings · 36 nodes · 41 edges</text>
+<text x="580.0" y="412" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">Dijkstra &lt;1s · turn-by-turn</text>
+<text x="580.0" y="436" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">Accessible = lift/ramp, no stairs</text>
+<text x="580.0" y="460" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">13 QR points (6 corridor junctions)</text>
+<rect x="820" y="320" width="300" height="150" rx="14" fill="white" stroke="#0B1F3A" stroke-width="2"/>
+<rect x="820" y="320" width="300" height="38" rx="14" fill="#0B1F3A"/>
+<text x="970.0" y="345" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="white">Notifications &amp; Ops</text>
+<text x="970.0" y="388" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">In-app notifications, 15s polling (&lt;1 min)</text>
+<text x="970.0" y="412" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">One command: docker compose up</text>
+<text x="970.0" y="436" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">or .\start.ps1 / ./start.sh (both tiers)</text>
+<text x="970.0" y="460" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0B1F3A">pytest + vitest · coverage · perf · eval</text>
+<line x1="340" y1="165" x2="430" y2="165" stroke="#F59E0B" stroke-width="4" marker-end="url(#a)"/>
+<line x1="730" y1="165" x2="820" y2="165" stroke="#F59E0B" stroke-width="4" marker-end="url(#a)"/>
+<line x1="190" y1="240" x2="190" y2="320" stroke="#F59E0B" stroke-width="4" marker-end="url(#a)"/>
+<line x1="580" y1="240" x2="580" y2="320" stroke="#F59E0B" stroke-width="4" marker-end="url(#a)"/>
+<line x1="970" y1="240" x2="970" y2="320" stroke="#F59E0B" stroke-width="4" marker-end="url(#a)"/>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6" fill="#F59E0B"/></marker></defs>
+<text x="580" y="515" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#475569">Ask AI → verified cited answer → Navigate to exact office → attendance/notices connected</text></svg>

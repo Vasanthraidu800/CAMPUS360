@@ -117,7 +117,7 @@ export function AssistantPage() {
       <div className="flex min-h-[calc(100vh-10rem)] flex-col justify-between gap-4">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-(--ink-2)">
+            <p className="text-sm text-[#5B5E7A]">
               {t("routes.assistant.subtitle")}
             </p>
             {messages.length > 0 && (
@@ -135,21 +135,21 @@ export function AssistantPage() {
           {messages.length === 0 && (
             <Card className="p-5 sm:p-6">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-(--solid) text-(--accent)">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] icon-tile-lavender">
                   <Bot className="h-5 w-5" />
                 </div>
                 <div>
-                  <h2 className="text-base font-semibold text-(--ink)">
+                  <h2 className="text-base font-semibold text-[#202344]">
                     {t("assistant.welcomeTitle")}
                   </h2>
-                  <p className="mt-1 text-sm text-(--ink-2)">
+                  <p className="mt-1 text-sm text-[#5B5E7A]">
                     {t("assistant.welcomeSubtitle")}
                   </p>
                 </div>
               </div>
 
               <div className="mt-5">
-                <p className="text-xs font-semibold uppercase tracking-wide text-(--muted)">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#6B6E8A]">
                   {t("assistant.suggestedLabel")}
                 </p>
                 <div className="mt-2.5 flex flex-wrap gap-2">
@@ -160,7 +160,7 @@ export function AssistantPage() {
                         key={key}
                         type="button"
                         onClick={() => void askQuestion(q)}
-                        className="rounded-xl border border-(--line) bg-(--bg) px-3 py-2 text-left text-xs font-medium text-(--ink) transition-colors hover:border-(--accent) hover:bg-(--accent-soft)/40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
+                        className="rounded-full border border-[#E4E2F5] bg-white px-3.5 py-2 text-left text-xs font-medium text-[#5146E5] transition-colors hover:border-[#C9C3FF] hover:bg-[#ECE9FF] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5146E5]"
                       >
                         {q}
                       </button>
@@ -177,7 +177,7 @@ export function AssistantPage() {
               if (msg.role === "user") {
                 return (
                   <div key={msg.id} className="flex justify-end">
-                    <div className="max-w-[85%] sm:max-w-xl rounded-2xl rounded-br-sm bg-(--solid) px-4 py-3 text-sm text-white shadow-xs">
+                    <div className="max-w-[85%] sm:max-w-xl rounded-[18px] rounded-br-md bg-[#ECE9FF] px-4 py-3 text-sm text-[#202344] shadow-[0_1px_3px_rgba(32,35,68,0.06)]">
                       {msg.text}
                     </div>
                   </div>
@@ -192,28 +192,28 @@ export function AssistantPage() {
                 <div key={msg.id} className="flex justify-start">
                   <Card
                     className={`w-full max-w-2xl p-4 sm:p-5 ${
-                      abstained ? "border-(--line-strong) bg-(--accent-soft)" : "bg-(--surface)"
+                      abstained ? "border-[#F5D98B]/60 bg-[#FFFBEB]" : "bg-white"
                     }`}
                   >
                     {abstained && (
-                      <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-(--ink)">
-                        <AlertTriangle className="h-4 w-4 shrink-0 text-(--accent)" />
+                      <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-[#78350F]">
+                        <AlertTriangle className="h-4 w-4 shrink-0 text-[#D97706]" />
                         <span>{t("assistant.abstainedTitle")}</span>
                       </div>
                     )}
 
-                    <p className="whitespace-pre-line text-sm leading-relaxed text-(--ink)">
+                    <p className="whitespace-pre-line text-sm leading-relaxed text-[#202344]">
                       {msg.text}
                     </p>
 
                     {res && (
-                      <div className="mt-4 space-y-3 border-t border-(--line) pt-3">
+                      <div className="mt-4 space-y-3 border-t border-[#E4E2F5] pt-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2">
                             <Badge tone={abstained ? "amber" : "navy"}>
                               {t("assistant.confidence", { pct })}
                             </Badge>
-                            <span className="text-xs text-(--muted)">
+                            <span className="text-xs text-[#6B6E8A]">
                               {t("assistant.latency", { ms: res.latency_ms })}
                             </span>
                           </div>
@@ -222,7 +222,7 @@ export function AssistantPage() {
 
                         {res.citations.length > 0 && (
                           <div>
-                            <p className="mb-1.5 text-xs font-semibold text-(--muted)">
+                            <p className="mb-1.5 text-xs font-semibold text-[#6B6E8A]">
                               {t("assistant.citationsLabel")}
                             </p>
                             <div className="flex flex-wrap gap-2">
@@ -233,9 +233,9 @@ export function AssistantPage() {
                                   onClick={() =>
                                     void openDocumentModal(cit.document_id)
                                   }
-                                  className="inline-flex items-center gap-1.5 rounded-lg border border-(--line) bg-(--bg) px-2.5 py-1 text-xs font-medium text-(--ink) hover:border-(--accent) hover:bg-(--accent-soft)/40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
+                                  className="inline-flex items-center gap-1.5 rounded-full border border-[#D6D0FF] bg-[#F4F2FF] px-3 py-1 text-xs font-medium text-[#5146E5] hover:bg-[#ECE9FF] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5146E5]"
                                 >
-                                  <FileText className="h-3.5 w-3.5 shrink-0 text-(--ink)" />
+                                  <FileText className="h-3.5 w-3.5 shrink-0 text-[#202344]" />
                                   <span className="truncate max-w-[220px]">
                                     {cit.title} · {cit.date}
                                   </span>
@@ -246,16 +246,16 @@ export function AssistantPage() {
                         )}
 
                         {res.office && (
-                          <div className="flex flex-col gap-3 rounded-xl border border-(--line) bg-(--bg) p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                          <div className="flex flex-col gap-3 rounded-xl border border-[#E4E2F5] bg-[#F7F7FC] p-3.5 sm:flex-row sm:items-center sm:justify-between">
                             <div className="min-w-0">
-                              <p className="text-[11px] font-semibold uppercase tracking-wide text-(--muted)">
+                              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6B6E8A]">
                                 {t("assistant.officeLabel")}
                               </p>
-                              <p className="mt-0.5 flex items-center gap-1.5 text-sm font-semibold text-(--ink)">
-                                <Building2 className="h-4 w-4 shrink-0 text-(--accent)" />
+                              <p className="mt-0.5 flex items-center gap-1.5 text-sm font-semibold text-[#202344]">
+                                <Building2 className="h-4 w-4 shrink-0 text-[#5146E5]" />
                                 <span className="truncate">{res.office.name}</span>
                               </p>
-                              <p className="text-xs text-(--ink-2)">
+                              <p className="text-xs text-[#5B5E7A]">
                                 {res.office.building} · {res.office.floor} ·{" "}
                                 {res.office.contact}
                               </p>
@@ -287,7 +287,7 @@ export function AssistantPage() {
 
             {sending && (
               <div className="flex justify-start">
-                <Card className="inline-flex items-center gap-2.5 px-4 py-3 text-sm text-(--ink-2)">
+                <Card className="inline-flex items-center gap-2.5 px-4 py-3 text-sm text-[#5B5E7A]">
                   <Spinner size="sm" />
                   <span>{t("assistant.typing")}</span>
                 </Card>
@@ -300,7 +300,7 @@ export function AssistantPage() {
         {/* Sticky Bottom Input */}
         <form
           onSubmit={handleSubmit}
-          className="sticky bottom-14 md:bottom-2 z-10 flex items-center gap-2 rounded-2xl border border-(--line) bg-(--surface) p-2 shadow-sm"
+          className="sticky bottom-14 md:bottom-2 z-10 flex items-center gap-2 rounded-full border border-[#E4E2F5] bg-white p-1.5 pl-3 shadow-[0_8px_30px_rgba(32,35,68,0.08)]"
         >
           <label htmlFor="assistant-question-input" className="sr-only">
             {t("assistant.inputLabel")}
@@ -312,13 +312,13 @@ export function AssistantPage() {
             onChange={(e) => setInput(e.target.value)}
             placeholder={t("assistant.inputPlaceholder")}
             disabled={sending}
-            className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-(--ink) placeholder:text-(--muted) focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-[#202344] placeholder:text-[#6B6E8A] focus:outline-none"
           />
           <Button
             type="submit"
             disabled={sending || input.trim().length < 2}
             aria-label={t("assistant.send")}
-            className="shrink-0 px-3.5 py-2"
+            className="shrink-0 h-10 w-10 !rounded-full !px-0"
           >
             <Send className="h-4 w-4" />
             <span className="hidden sm:inline">{t("assistant.send")}</span>
@@ -332,13 +332,13 @@ export function AssistantPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="doc-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#F1F0FA]0 p-4"
         >
           <Card className="max-h-[85vh] w-full max-w-lg overflow-y-auto p-5 sm:p-6">
-            <div className="flex items-start justify-between gap-3 border-b border-(--line) pb-3">
+            <div className="flex items-start justify-between gap-3 border-b border-[#E4E2F5] pb-3">
               <h2
                 id="doc-modal-title"
-                className="text-base font-semibold text-(--ink)"
+                className="text-base font-semibold text-[#202344]"
               >
                 {selectedDoc?.title ?? t("assistant.docModalTitle")}
               </h2>
@@ -346,28 +346,28 @@ export function AssistantPage() {
                 type="button"
                 aria-label={t("common.close")}
                 onClick={() => setDocModalOpen(false)}
-                className="rounded-lg p-1 text-(--ink) hover:bg-(--tint) cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
+                className="rounded-lg p-1 text-[#202344] hover:bg-[#F4F2FF] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5146E5]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             {docLoading && (
-              <div className="flex items-center gap-2.5 py-8 text-sm text-(--ink-2)">
+              <div className="flex items-center gap-2.5 py-8 text-sm text-[#5B5E7A]">
                 <Spinner size="sm" />
                 <span>{t("assistant.docLoading")}</span>
               </div>
             )}
 
             {docError && (
-              <p className="py-6 text-sm font-medium text-(--danger-text)">
+              <p className="py-6 text-sm font-medium text-[#B91C1C]">
                 {docError}
               </p>
             )}
 
             {selectedDoc && (
               <div className="mt-4 space-y-4">
-                <div className="flex flex-wrap gap-2 text-xs text-(--ink-2)">
+                <div className="flex flex-wrap gap-2 text-xs text-[#5B5E7A]">
                   <Badge tone="amber">{selectedDoc.category}</Badge>
                   <span>
                     {t("assistant.docSource")}: {selectedDoc.source}
@@ -376,7 +376,7 @@ export function AssistantPage() {
                     {t("assistant.docDate")}: {selectedDoc.doc_date}
                   </span>
                 </div>
-                <p className="whitespace-pre-line text-sm leading-relaxed text-(--ink)">
+                <p className="whitespace-pre-line text-sm leading-relaxed text-[#202344]">
                   {selectedDoc.content_text}
                 </p>
               </div>

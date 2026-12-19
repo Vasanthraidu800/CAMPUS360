@@ -45,8 +45,19 @@ finally:
 print('Seed complete.')
 "@
 
+    if (-not $env:JWT_SECRET) {
+        $env:JWT_SECRET = [Convert]::ToBase64String((1..48 | ForEach-Object { Get-Random -Maximum 256 }))
+        Write-Host "Generated a dev JWT_SECRET for this session (set JWT_SECRET in .env for stable sessions)."
+    }
     Write-Host "Starting Campus360 API on http://localhost:8000 ..."
-    & $PythonExe -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+    Start-Process -FilePath $PythonExe -ArgumentList "-m","uvicorn","app.main:app","--host","0.0.0.0","--port","8000" -WorkingDirectory $BackendDir
+    $FrontendDir = Join-Path $RepoRoot "frontend"
+    Push-Location $FrontendDir
+    try {
+        if (-not (Test-Path "node_modules")) { npm install }
+        Write-Host "Starting Campus360 frontend on http://localhost:5173 (Ctrl+C stops frontend; close backend window to stop API) ..."
+        npm run dev
+    } finally { Pop-Location }
 }
 finally {
     Pop-Location

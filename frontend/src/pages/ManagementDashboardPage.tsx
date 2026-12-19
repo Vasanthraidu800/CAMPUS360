@@ -298,29 +298,22 @@ export function ManagementDashboardPage() {
   return (
     <AppShell title={t("routes.management.title")}>
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-(--ink-2)">
+        <div className="hero-management flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-[#DDEAFE] p-5 sm:p-6">
+          <p className="text-sm font-medium text-[#202344]">
             {t("routes.management.subtitle")}
           </p>
           <div className="flex flex-wrap gap-2">
             <Link
               to="/management/notices"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-(--solid) px-3.5 py-2 text-xs font-semibold text-white hover:bg-(--solid-hover)"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#5146E5] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#4338CA]"
             >
               <Megaphone className="h-3.5 w-3.5" />
               <span>{t("nav.manageNotices")}</span>
             </Link>
-            <Link
-              to="/management/import"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#F59E0B] bg-[#FEF3C7] px-3.5 py-2 text-xs font-semibold text-[#78350F] hover:bg-[#FDE68A]"
-            >
-              <Upload className="h-3.5 w-3.5" />
-              <span>{t("nav.importPdf")}</span>
-            </Link>
             {user?.role === "admin" && (
               <Link
                 to="/admin/audit"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-(--line) bg-(--surface) px-3.5 py-2 text-xs font-semibold text-(--ink) hover:bg-(--tint)"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E4E2F5] bg-white px-3.5 py-2 text-xs font-semibold text-[#202344] hover:bg-[#ECE9FF]"
               >
                 <span>{t("nav.audit")}</span>
               </Link>
@@ -331,7 +324,7 @@ export function ManagementDashboardPage() {
         {loading && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[1, 2, 3, 4].map((n) => (
-              <Card key={n} className="h-24 animate-pulse bg-(--tint)">
+              <Card key={n} className="h-24 animate-pulse bg-[#F1F0FA]">
                 <div className="h-full w-full" />
               </Card>
             ))}
@@ -339,8 +332,8 @@ export function ManagementDashboardPage() {
         )}
 
         {!loading && error && (
-          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[color-mix(in_srgb,#B91C1C_14%,transparent)]">
-            <p className="text-sm font-medium text-(--danger-text)">{error}</p>
+          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[#FEF2F2]">
+            <p className="text-sm font-medium text-[#991B1B]">{error}</p>
             <Button variant="ghost" onClick={() => void loadConsole()}>
               {t("common.retry")}
             </Button>
@@ -352,41 +345,41 @@ export function ManagementDashboardPage() {
             {/* Stat Cards */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Card>
-                <div className="flex items-center justify-between text-xs font-semibold text-(--muted)">
+                <div className="flex items-center justify-between text-xs font-semibold text-[#6B6E8A]">
                   <span>{t("mgmtDash.servicesCount")}</span>
-                  <Wrench className="h-4 w-4 text-(--ink)" />
+                  <span className="icon-tile icon-tile-lavender"><Wrench className="h-5 w-5" /></span>
                 </div>
-                <p className="mt-2 text-2xl font-bold text-(--ink)">
+                <p className="mt-2 text-2xl font-bold text-[#202344]">
                   {services.length}
                 </p>
               </Card>
               <Card>
-                <div className="flex items-center justify-between text-xs font-semibold text-(--muted)">
+                <div className="flex items-center justify-between text-xs font-semibold text-[#6B6E8A]">
                   <span>{t("mgmtDash.documentsCount")}</span>
-                  <FileText className="h-4 w-4 text-(--accent)" />
+                  <span className="icon-tile icon-tile-amber"><FileText className="h-5 w-5" /></span>
                 </div>
-                <p className="mt-2 text-2xl font-bold text-(--ink)">
+                <p className="mt-2 text-2xl font-bold text-[#202344]">
                   {documents.length}
                 </p>
-                <p className="text-xs text-(--success-text)">
+                <p className="text-xs text-[#166534]">
                   {t("mgmtDash.indexedCount", { indexed: indexedDocsCount })}
                 </p>
               </Card>
               <Card>
-                <div className="flex items-center justify-between text-xs font-semibold text-(--muted)">
+                <div className="flex items-center justify-between text-xs font-semibold text-[#6B6E8A]">
                   <span>{t("mgmtDash.noticesCount")}</span>
-                  <Megaphone className="h-4 w-4 text-(--ink)" />
+                  <span className="icon-tile icon-tile-pink"><Megaphone className="h-5 w-5" /></span>
                 </div>
-                <p className="mt-2 text-2xl font-bold text-(--ink)">
+                <p className="mt-2 text-2xl font-bold text-[#202344]">
                   {notices.length}
                 </p>
               </Card>
               <Card>
-                <div className="flex items-center justify-between text-xs font-semibold text-(--muted)">
+                <div className="flex items-center justify-between text-xs font-semibold text-[#6B6E8A]">
                   <span>{t("mgmtDash.officesCount")}</span>
-                  <Building2 className="h-4 w-4 text-(--ink)" />
+                  <span className="icon-tile icon-tile-blue"><Building2 className="h-5 w-5" /></span>
                 </div>
-                <p className="mt-2 text-2xl font-bold text-(--ink)">
+                <p className="mt-2 text-2xl font-bold text-[#202344]">
                   {offices.length}
                 </p>
               </Card>
@@ -395,12 +388,12 @@ export function ManagementDashboardPage() {
             {/* Recent Notices + Read Receipts */}
             <Card className="space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-(--ink)">
+                <h2 className="text-sm font-semibold text-[#202344]">
                   {t("mgmtDash.recentNotices")}
                 </h2>
                 <Link
                   to="/management/notices"
-                  className="text-xs font-semibold text-(--ink) underline"
+                  className="text-xs font-semibold text-[#202344] underline"
                 >
                   {t("studentDash.viewAll")}
                 </Link>
@@ -411,10 +404,10 @@ export function ManagementDashboardPage() {
                   return (
                     <div
                       key={n.id}
-                      className="rounded-xl border border-(--line) bg-(--bg) p-3 space-y-2"
+                      className="rounded-xl border border-[#E4E2F5] bg-[#F7F7FC] p-3 space-y-2"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <p className="truncate text-sm font-semibold text-(--ink)">
+                        <p className="truncate text-sm font-semibold text-[#202344]">
                           {n.title}
                         </p>
                         {n.priority === "emergency" && (
@@ -425,13 +418,13 @@ export function ManagementDashboardPage() {
                       </div>
                       {rec && (
                         <div className="space-y-1">
-                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-(--tint-2)">
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#ECE9FF]">
                             <div
                               className="h-full bg-[#16A34A]"
                               style={{ width: `${Math.min(100, rec.percent_read)}%` }}
                             />
                           </div>
-                          <p className="text-xs text-(--muted)">
+                          <p className="text-xs text-[#6B6E8A]">
                             {t("mgmtDash.receiptsLabel", {
                               read: rec.read_count,
                               total: rec.total_targeted,
@@ -448,14 +441,14 @@ export function ManagementDashboardPage() {
 
             {/* Live RAG Document Management */}
             <Card className="space-y-5">
-              <h2 className="flex items-center gap-2 text-base font-semibold text-(--ink)">
-                <Upload className="h-4 w-4 text-(--accent)" />
+              <h2 className="flex items-center gap-2 text-base font-semibold text-[#202344]">
+                <Upload className="h-4 w-4 text-[#5146E5]" />
                 <span>{t("mgmtDash.docsSection")}</span>
               </h2>
 
               <form
                 onSubmit={handleUploadDoc}
-                className="grid grid-cols-1 gap-3 rounded-xl border border-(--line) bg-(--bg) p-4 sm:grid-cols-2"
+                className="grid grid-cols-1 gap-3 rounded-xl border border-[#E4E2F5] bg-[#F7F7FC] p-4 sm:grid-cols-2"
               >
                 <Input
                   label={t("mgmtDash.docTitle")}
@@ -479,7 +472,7 @@ export function ManagementDashboardPage() {
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="doc-office"
-                    className="text-sm font-medium text-(--ink)"
+                    className="text-sm font-medium text-[#202344]"
                   >
                     {t("mgmtDash.docOffice")}
                   </label>
@@ -487,7 +480,7 @@ export function ManagementDashboardPage() {
                     id="doc-office"
                     value={docOfficeId}
                     onChange={(e) => setDocOfficeId(e.target.value)}
-                    className="rounded-xl border border-(--line) bg-(--surface) px-3 py-2.5 text-sm text-(--ink)"
+                    className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2.5 text-sm text-[#202344]"
                   >
                     <option value="">—</option>
                     {offices.map((o) => (
@@ -501,7 +494,7 @@ export function ManagementDashboardPage() {
                 <div className="sm:col-span-2 flex flex-col gap-1.5">
                   <label
                     htmlFor="doc-file"
-                    className="text-sm font-medium text-(--ink)"
+                    className="text-sm font-medium text-[#202344]"
                   >
                     {t("mgmtDash.docFile")}
                   </label>
@@ -511,7 +504,7 @@ export function ManagementDashboardPage() {
                     accept=".pdf,.txt,.md"
                     required
                     onChange={(e) => setDocFile(e.target.files?.[0] ?? null)}
-                    className="rounded-xl border border-(--line) bg-(--surface) px-3 py-2 text-xs text-(--ink)"
+                    className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2 text-xs text-[#202344]"
                   />
                 </div>
 
@@ -536,13 +529,13 @@ export function ManagementDashboardPage() {
                 {documents.map((doc) => (
                   <div
                     key={doc.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-(--line) bg-(--surface) px-3.5 py-2.5"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E4E2F5] bg-white px-3.5 py-2.5"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-(--ink)">
+                      <p className="truncate text-sm font-semibold text-[#202344]">
                         {doc.title}
                       </p>
-                      <p className="text-xs text-(--muted)">
+                      <p className="text-xs text-[#6B6E8A]">
                         {doc.category} · {doc.doc_date} · {doc.source}
                       </p>
                     </div>
@@ -572,13 +565,13 @@ export function ManagementDashboardPage() {
 
             {/* Service Directory Management */}
             <Card className="space-y-5">
-              <h2 className="text-base font-semibold text-(--ink)">
+              <h2 className="text-base font-semibold text-[#202344]">
                 {t("mgmtDash.servicesSection")}
               </h2>
 
               <form
                 onSubmit={handleSaveService}
-                className="grid grid-cols-1 gap-3 rounded-xl border border-(--line) bg-(--bg) p-4 sm:grid-cols-2"
+                className="grid grid-cols-1 gap-3 rounded-xl border border-[#E4E2F5] bg-[#F7F7FC] p-4 sm:grid-cols-2"
               >
                 <Input
                   label={t("mgmtDash.serviceId")}
@@ -614,7 +607,7 @@ export function ManagementDashboardPage() {
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="svc-office"
-                    className="text-sm font-medium text-(--ink)"
+                    className="text-sm font-medium text-[#202344]"
                   >
                     {t("mgmtDash.serviceOffice")}
                   </label>
@@ -622,7 +615,7 @@ export function ManagementDashboardPage() {
                     id="svc-office"
                     value={svcOfficeId}
                     onChange={(e) => setSvcOfficeId(e.target.value)}
-                    className="rounded-xl border border-(--line) bg-(--surface) px-3 py-2.5 text-sm text-(--ink)"
+                    className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2.5 text-sm text-[#202344]"
                   >
                     {offices.map((o) => (
                       <option key={o.id} value={o.id}>
@@ -644,7 +637,7 @@ export function ManagementDashboardPage() {
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="svc-docs"
-                    className="text-sm font-medium text-(--ink)"
+                    className="text-sm font-medium text-[#202344]"
                   >
                     {t("mgmtDash.serviceDocs")}
                   </label>
@@ -653,13 +646,13 @@ export function ManagementDashboardPage() {
                     rows={3}
                     value={svcDocsText}
                     onChange={(e) => setSvcDocsText(e.target.value)}
-                    className="rounded-xl border border-(--line) bg-(--surface) px-3 py-2 text-sm text-(--ink)"
+                    className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2 text-sm text-[#202344]"
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="svc-steps"
-                    className="text-sm font-medium text-(--ink)"
+                    className="text-sm font-medium text-[#202344]"
                   >
                     {t("mgmtDash.serviceSteps")}
                   </label>
@@ -668,7 +661,7 @@ export function ManagementDashboardPage() {
                     rows={3}
                     value={svcStepsText}
                     onChange={(e) => setSvcStepsText(e.target.value)}
-                    className="rounded-xl border border-(--line) bg-(--surface) px-3 py-2 text-sm text-(--ink)"
+                    className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2 text-sm text-[#202344]"
                   />
                 </div>
 
@@ -690,13 +683,13 @@ export function ManagementDashboardPage() {
                 {services.map((svc) => (
                   <div
                     key={svc.id}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-(--line) bg-(--surface) px-3.5 py-2.5"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-[#E4E2F5] bg-white px-3.5 py-2.5"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-(--ink)">
+                      <p className="truncate text-sm font-semibold text-[#202344]">
                         {svc.name}
                       </p>
-                      <p className="text-xs text-(--muted)">
+                      <p className="text-xs text-[#6B6E8A]">
                         {svc.category} · {svc.fee}
                       </p>
                     </div>
@@ -714,7 +707,7 @@ export function ManagementDashboardPage() {
             </Card>
             {stats && (
               <Card className="space-y-2">
-                <h3 className="text-sm font-semibold text-(--ink)">{t("final.stats")}</h3>
+                <h3 className="text-sm font-semibold text-[#202344]">{t("final.stats")}</h3>
                 <div className="flex flex-wrap gap-2 text-xs">
                   <Badge tone="navy">Users: {stats.total_users}</Badge>
                   <Badge tone="navy">Notices: {stats.notices}</Badge>
@@ -728,10 +721,10 @@ export function ManagementDashboardPage() {
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <Card>
                 <form onSubmit={handlePublishEvent} className="space-y-4">
-                  <h3 className="text-sm font-semibold text-(--ink)">{t("final.eventsTitle")}</h3>
+                  <h3 className="text-sm font-semibold text-[#202344]">{t("final.eventsTitle")}</h3>
                   <div className="flex flex-col gap-1.5">
-                    <label htmlFor="ev-kind" className="text-sm font-medium text-(--ink)">{t("final.eventKind")}</label>
-                    <select id="ev-kind" value={evKind} onChange={(e) => setEvKind(e.target.value)} className="rounded-xl border border-(--line) bg-(--surface) px-3 py-2.5 text-sm">
+                    <label htmlFor="ev-kind" className="text-sm font-medium text-[#202344]">{t("final.eventKind")}</label>
+                    <select id="ev-kind" value={evKind} onChange={(e) => setEvKind(e.target.value)} className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2.5 text-sm">
                       <option value="event">{t("final.event")}</option>
                       <option value="holiday">{t("final.holiday")}</option>
                     </select>
@@ -742,17 +735,17 @@ export function ManagementDashboardPage() {
                     <Input label={t("final.venue")} value={evVenue} onChange={(e) => setEvVenue(e.target.value)} />
                   </div>
                   <Button type="submit">{t("final.publishEvent")}</Button>
-                  <ul className="space-y-1 text-xs text-(--ink-2)">
+                  <ul className="space-y-1 text-xs text-[#5B5E7A]">
                     {events.map((x) => <li key={x.id}>{x.event_date} · {x.kind} · {x.title} {x.venue ? `· ${x.venue}` : ""}</li>)}
                   </ul>
                 </form>
               </Card>
               <Card>
                 <form onSubmit={handleSaveOffice} className="space-y-4">
-                  <h3 className="text-sm font-semibold text-(--ink)">{t("final.officeEdit")}</h3>
+                  <h3 className="text-sm font-semibold text-[#202344]">{t("final.officeEdit")}</h3>
                   <div className="flex flex-col gap-1.5">
-                    <label htmlFor="office-select" className="text-sm font-medium text-(--ink)">{t("final.office")}</label>
-                    <select id="office-select" value={officeId} onChange={(e) => selectOffice(e.target.value)} className="rounded-xl border border-(--line) bg-(--surface) px-3 py-2.5 text-sm">
+                    <label htmlFor="office-select" className="text-sm font-medium text-[#202344]">{t("final.office")}</label>
+                    <select id="office-select" value={officeId} onChange={(e) => selectOffice(e.target.value)} className="rounded-xl border border-[#E4E2F5] bg-white px-3 py-2.5 text-sm">
                       {offices.map((o) => <option key={o.id} value={o.id}>{o.name} · {o.building} · {o.floor}</option>)}
                     </select>
                   </div>

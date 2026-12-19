@@ -18,16 +18,16 @@ export function EmptyState({
   const { t } = useTranslation();
 
   return (
-    <Card className="flex flex-col items-start justify-center px-6 py-10">
+    <Card className="flex flex-col items-center justify-center py-10 text-center">
       {icon && (
-        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-(--bg) text-(--ink)">
+        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[#F7F7FC] text-[#202344]">
           {icon}
         </div>
       )}
-      <h3 className="text-base font-semibold text-(--ink)">
+      <h3 className="text-base font-semibold text-[#202344]">
         {title ?? t("common.emptyTitle")}
       </h3>
-      <p className="mt-1 max-w-md text-sm leading-relaxed text-(--ink-2)">
+      <p className="mt-1 max-w-md text-sm text-[#5B5E7A]">
         {description ?? t("common.emptyDescription")}
       </p>
       {action && <div className="mt-4">{action}</div>}
