@@ -22,6 +22,31 @@ class Settings(BaseSettings):
     upload_dir: str = "storage/documents"
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000"
 
+    # Google Maps Platform configuration (never hardcode keys)
+    google_maps_browser_api_key: str | None = None
+    google_maps_server_api_key: str | None = None
+    google_maps_map_id: str | None = None
+    google_maps_timeout_seconds: float = 8.0
+    google_maps_cache_ttl_seconds: int = 3600
+    google_maps_route_cache_ttl_seconds: int = 300
+    maps_rate_limit: str = "40/minute"
+
+    # Optional verified campus map defaults (leave unset until real coordinates are provided)
+    campus_center_lat: float | None = None
+    campus_center_lng: float | None = None
+    campus_default_zoom: int = 17
+    campus_boundary_json: str | None = None
+    default_campus_gate_id: str = "main-gate"
+
+    # AI Certificate Verification configuration
+    certificate_verification_mode: str = "mock"  # "mock" | "live"
+    certificate_upload_dir: str = "storage/certificates"
+    certificate_max_file_bytes: int = 10 * 1024 * 1024
+    certificate_verify_timeout_seconds: float = 8.0
+    certificate_search_api_key: str | None = None
+    certificate_search_engine_id: str | None = None
+    certificate_rate_limit: str = "30/minute"
+
     @field_validator("jwt_secret", mode="after")
     @classmethod
     def _require_secret(cls, v: str) -> str:

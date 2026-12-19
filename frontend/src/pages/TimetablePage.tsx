@@ -58,14 +58,14 @@ export function TimetablePage() {
       key={entry.id}
       className={`rounded-xl border p-3 space-y-1.5 ${
         entry.status === "cancelled"
-          ? "border-[#EF4444]/40 bg-[#FEF2F2]"
+          ? "border-[#DC2626]/40 bg-[#FEF2F2]"
           : entry.status === "changed"
             ? "border-[#F5D98B]/60 bg-[#FFFBEB]"
-            : "border-[#E4E2F5] bg-[#F7F7FC]"
+            : "border-[#E2E8F0] bg-[#F8FAFC]"
       }`}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="text-xs font-bold text-[#202344]">
+        <span className="text-xs font-bold text-[#0B1F3A]">
           {entry.start_time}–{entry.end_time}
         </span>
         {entry.status !== "scheduled" && (
@@ -74,11 +74,11 @@ export function TimetablePage() {
           </Badge>
         )}
       </div>
-      <p className="text-sm font-semibold text-[#202344]">
+      <p className="text-sm font-semibold text-[#0B1F3A]">
         {entry.course_code} · {entry.course_name}
       </p>
-      <p className="text-xs text-[#5B5E7A]">{entry.faculty_name}</p>
-      <p className="text-xs text-[#6B6E8A]">
+      <p className="text-xs text-[#475569]">{entry.faculty_name}</p>
+      <p className="text-xs text-[#64748B]">
         {entry.room_name || entry.room_node_id}
         {entry.room_building && entry.room_floor
           ? ` (${entry.room_building} · ${entry.room_floor})`
@@ -87,9 +87,9 @@ export function TimetablePage() {
       {entry.navigable !== false && (
         <Link
           to={`/navigation?destination=${encodeURIComponent(entry.room_node_id)}`}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-[#202344] underline hover:text-[#4338CA]"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B1F3A] underline hover:text-[#1E40AF]"
         >
-          <Compass className="h-3.5 w-3.5 text-[#5146E5]" />
+          <Compass className="h-3.5 w-3.5 text-[#1D4ED8]" />
           <span>{t("timetable.navigateRoom")}</span>
         </Link>
       )}
@@ -99,14 +99,14 @@ export function TimetablePage() {
   return (
     <AppShell title={t("routes.timetable.title")}>
       <div className="space-y-5">
-        <p className="text-sm text-[#5B5E7A]">
+        <p className="text-sm text-[#475569]">
           {t("routes.timetable.subtitle")}
         </p>
 
         {loading && (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {[1, 2, 3].map((n) => (
-              <Card key={n} className="h-48 animate-pulse bg-[#F1F0FA]">
+              <Card key={n} className="h-48 animate-pulse bg-[#EEF2F6]">
                 <div className="h-full w-full" />
               </Card>
             ))}
@@ -114,7 +114,7 @@ export function TimetablePage() {
         )}
 
         {!loading && error && (
-          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[#FEF2F2]">
+          <Card className="flex flex-col items-start gap-3 border-[#DC2626]/40 bg-[#FEF2F2]">
             <p className="text-sm font-medium text-[#991B1B]">{error}</p>
             <Button variant="ghost" onClick={() => void loadTimetable()}>
               {t("common.retry")}
@@ -133,7 +133,7 @@ export function TimetablePage() {
         {!loading && !error && entries.length > 0 && (
           <>
             {todayFull === "Sun" && (
-              <Card className="border-[#E4E2F5] bg-[#F7F7FC] py-3 text-xs font-medium text-[#5B5E7A]">
+              <Card className="border-[#E2E8F0] bg-[#F8FAFC] py-3 text-xs font-medium text-[#475569]">
                 {t("studentDash.sundayNoClasses")}
               </Card>
             )}
@@ -149,8 +149,8 @@ export function TimetablePage() {
                       onClick={() => setSelectedDay(day)}
                       className={`min-h-10 rounded-xl border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
                         active
-                          ? "border-[#5146E5] bg-[#5146E5] text-white shadow-[0_4px_14px_rgba(81,70,229,0.25)]"
-                          : "border-[#E4E2F5] bg-white text-[#202344]"
+                          ? "border-[#1D4ED8] bg-[#1D4ED8] text-white shadow-[0_4px_14px_rgba(29,78,216,0.25)]"
+                          : "border-[#E2E8F0] bg-white text-[#0B1F3A]"
                       }`}
                     >
                       {t(`timetable.daysShort.${day}`)}
@@ -162,7 +162,7 @@ export function TimetablePage() {
 
               <Card className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-base font-semibold text-[#202344]">
+                  <h2 className="text-base font-semibold text-[#0B1F3A]">
                     {t(`timetable.days.${selectedDay}`)}
                   </h2>
                   {selectedDay === today && (
@@ -170,7 +170,7 @@ export function TimetablePage() {
                   )}
                 </div>
                 {byDay(selectedDay).length === 0 ? (
-                  <p className="text-xs text-[#6B6E8A]">
+                  <p className="text-xs text-[#64748B]">
                     {t("timetable.noClassesDay")}
                   </p>
                 ) : (
@@ -190,11 +190,11 @@ export function TimetablePage() {
                   <Card
                     key={day}
                     className={`space-y-3 ${
-                      isToday ? "border-[#F5D98B] ring-1 ring-[#5146E5]/40" : ""
+                      isToday ? "border-[#F5D98B] ring-1 ring-[#1D4ED8]/40" : ""
                     }`}
                   >
-                    <div className="flex items-center justify-between border-b border-[#E4E2F5] pb-2">
-                      <h2 className="text-sm font-bold text-[#202344]">
+                    <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2">
+                      <h2 className="text-sm font-bold text-[#0B1F3A]">
                         {t(`timetable.days.${day}`)}
                       </h2>
                       {isToday && (
@@ -202,7 +202,7 @@ export function TimetablePage() {
                       )}
                     </div>
                     {dayEntries.length === 0 ? (
-                      <p className="text-xs text-[#6B6E8A]">
+                      <p className="text-xs text-[#64748B]">
                         {t("timetable.noClassesDay")}
                       </p>
                     ) : (

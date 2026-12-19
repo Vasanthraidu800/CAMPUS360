@@ -3,8 +3,9 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models.campus import Document, DocumentStatus, Office, Service
+from app.models.campus import CampusLocation, Document, DocumentStatus, Office, Service
 from app.models.user import User
+from app.services.navigation import get_campus_graph
 from app.services.storage import ensure_seed_document_file, resolve_stored_file
 
 # Building/floor values match data/seed/campus_graph.json exactly
@@ -160,5 +161,217 @@ def seed_campus_data(db: Session) -> None:
                     doc.target = "all"
                 if not doc.description:
                     doc.description = content[:180]
+
+    db.commit()
+
+
+# Outdoor campus landmarks with NO invented coordinates (must be configured by college management)
+OUTDOOR_LANDMARK_SEEDS: list[dict[str, object]] = [
+    {
+        "id": "main-gate",
+        "name": "Main Gate",
+        "location_type": "gate",
+        "description": "Primary college entrance for students, faculty, and visitors. Actual GPS coordinates required.",
+        "entrance_info": "Main campus entry point; use Google Maps outdoor route from here to campus buildings.",
+        "is_public": True,
+        "is_entrance": True,
+    },
+    {
+        "id": "admin-block",
+        "name": "Admin Block",
+        "location_type": "admin_block",
+        "building_id": "admin-block",
+        "building_name": "Admin Block",
+        "floor_number": "G1",
+        "description": "Administrative offices including Academic Office, Examination Cell, Accounts, Hostel, Transport, Student Affairs, and Principal's Office. Actual GPS coordinates required.",
+        "entrance_info": "Enter via Admin Block Main Entrance (QR-ADMIN-ENTRANCE) or use the accessible ramp on the west side.",
+        "entrance_node_id": "admin-entrance-g1",
+        "indoor_node_id": "admin-entrance-g1",
+        "is_public": True,
+        "is_entrance": True,
+    },
+    {
+        "id": "academic-block",
+        "name": "Academic Block",
+        "location_type": "academic_block",
+        "building_id": "academic-block",
+        "building_name": "Academic Block",
+        "floor_number": "G1",
+        "description": "Lecture halls, CSE Lab 302, Central Library, IT Helpdesk, and Training & Placement Cell. Actual GPS coordinates required.",
+        "entrance_info": "Enter via Academic Block Main Entrance (QR-ACADEMIC-ENTRANCE) or use the accessible ramp; lift serves G1 to F3.",
+        "entrance_node_id": "academic-entrance-g1",
+        "indoor_node_id": "academic-entrance-g1",
+        "is_public": True,
+        "is_entrance": True,
+    },
+    {
+        "id": "canteen",
+        "name": "Campus Canteen",
+        "location_type": "canteen",
+        "description": "Student and staff dining facility. Actual GPS coordinates required.",
+        "entrance_info": "Outdoor campus landmark awaiting real entrance details and GPS coordinates.",
+        "is_public": True,
+        "is_entrance": False,
+    },
+    {
+        "id": "auditorium",
+        "name": "Auditorium",
+        "location_type": "auditorium",
+        "description": "Main auditorium used for workshops, seminars, and campus events. Actual GPS coordinates required.",
+        "entrance_info": "Outdoor campus landmark awaiting real entrance details and GPS coordinates.",
+        "is_public": True,
+        "is_entrance": False,
+    },
+    {
+        "id": "parking",
+        "name": "Campus Parking",
+        "location_type": "parking",
+        "description": "Designated visitor, student, and faculty parking area. Actual GPS coordinates required.",
+        "entrance_info": "Outdoor campus landmark awaiting real entrance details and GPS coordinates.",
+        "is_public": True,
+        "is_entrance": False,
+    },
+    {
+        "id": "hostel-block",
+        "name": "Hostels",
+        "location_type": "hostel",
+        "description": "Residential hostel blocks (visit Hostel Office in Admin Block G1 Room 104 for allotments). Actual GPS coordinates required.",
+        "entrance_info": "Outdoor campus landmark awaiting real entrance details and GPS coordinates.",
+        "is_public": False,
+        "is_entrance": False,
+    },
+    {
+        "id": "sports-ground",
+        "name": "University Athletics Ground",
+        "location_type": "sports",
+        "description": "Sports facilities for athletics, cricket, football, and inter-department meets. Actual GPS coordinates required.",
+        "entrance_info": "Outdoor campus landmark awaiting real entrance details and GPS coordinates.",
+        "is_public": True,
+        "is_entrance": False,
+    },
+]
+
+_BUILDING_ENTRANCE_MAP: dict[str, tuple[str, str, str]] = {
+    "Admin Block": (
+        "admin-block",
+        "admin-entrance-g1",
+        "Enter via Admin Block Main Entrance (QR-ADMIN-ENTRANCE) or accessible ramp.",
+    ),
+    "Academic Block": (
+        "academic-block",
+        "academic-entrance-g1",
+        "Enter via Academic Block Main Entrance (QR-ACADEMIC-ENTRANCE) or accessible ramp.",
+    ),
+}
+
+_PUBLIC_INDOOR_IDS: set[str] = {
+    "admin-office-101",
+    "exam-cell-102",
+    "accounts-office-103",
+    "central-library-201",
+    "placement-cell-301",
+    "student-affairs-106",
+    "transport-office-105",
+    "principal-office-100",
+    "hostel-office-104",
+    "it-helpdesk-202",
+}
+
+
+def _infer_location_type(node_id: str, node_name: str, node_type: str) -> str:
+    lower_name = node_name.lower()
+    lower_id = node_id.lower()
+    if "library" in lower_name or "library" in lower_id:
+        return "library"
+    if "lab" in lower_name or "laboratory" in lower_name:
+        return "laboratory"
+    if node_type == "classroom":
+        return "classroom"
+    if node_type == "office":
+        return "office"
+    return "facility"
+
+
+def _extract_room_number(node_id: str, office_map: dict[str, Office]) -> str | None:
+    office = office_map.get(node_id)
+    if office is not None:
+        return office.room
+    tail = node_id.rsplit("-", 1)[-1]
+    return tail if tail.isdigit() else None
+
+
+def seed_campus_locations(db: Session) -> None:
+    """Idempotently seed CampusLocation records from existing graph & offices.
+
+    Never invents latitude/longitude values and never overwrites records
+    that college management may have already updated.
+    """
+    office_map = {o.id: o for o in db.scalars(select(Office)).all()}
+
+    for entry in OUTDOOR_LANDMARK_SEEDS:
+        loc_id = str(entry["id"])
+        if db.get(CampusLocation, loc_id) is None:
+            db.add(
+                CampusLocation(
+                    id=loc_id,
+                    name=str(entry["name"]),
+                    location_type=str(entry["location_type"]),
+                    latitude=None,
+                    longitude=None,
+                    building_id=str(entry["building_id"]) if entry.get("building_id") else None,
+                    building_name=str(entry["building_name"]) if entry.get("building_name") else None,
+                    floor_number=str(entry["floor_number"]) if entry.get("floor_number") else None,
+                    description=str(entry["description"]),
+                    entrance_info=str(entry["entrance_info"]) if entry.get("entrance_info") else None,
+                    entrance_node_id=str(entry["entrance_node_id"]) if entry.get("entrance_node_id") else None,
+                    indoor_node_id=str(entry["indoor_node_id"]) if entry.get("indoor_node_id") else None,
+                    is_public=bool(entry["is_public"]),
+                    is_entrance=bool(entry["is_entrance"]),
+                )
+            )
+
+    graph = get_campus_graph()
+    for node in graph.nodes.values():
+        if node.get("type") not in ("office", "classroom"):
+            continue
+        node_id = str(node["id"])
+        if db.get(CampusLocation, node_id) is not None:
+            continue
+        building_name = str(node.get("building", ""))
+        b_id, entrance_node_id, entrance_info = _BUILDING_ENTRANCE_MAP.get(
+            building_name, (None, None, None)
+        )
+        office = office_map.get(node_id)
+        room_no = _extract_room_number(node_id, office_map)
+        floor_no = str(node.get("floor", "")) or None
+        if office is not None:
+            desc = (
+                f"{office.name} — {building_name}, Floor {floor_no}, Room {office.room}. "
+                f"Timings: {office.timings}."
+            )
+        else:
+            desc = f"{node['name']} — {building_name}, Floor {floor_no}."
+        db.add(
+            CampusLocation(
+                id=node_id,
+                name=str(node["name"]),
+                location_type=_infer_location_type(
+                    node_id, str(node["name"]), str(node.get("type", ""))
+                ),
+                latitude=None,
+                longitude=None,
+                building_id=b_id,
+                building_name=building_name or None,
+                floor_number=floor_no,
+                room_number=room_no,
+                description=desc,
+                entrance_info=entrance_info,
+                entrance_node_id=entrance_node_id,
+                indoor_node_id=node_id,
+                office_id=office.id if office is not None else None,
+                is_public=node_id in _PUBLIC_INDOOR_IDS,
+                is_entrance=False,
+            )
+        )
 
     db.commit()

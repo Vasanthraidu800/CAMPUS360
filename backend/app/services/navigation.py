@@ -99,14 +99,6 @@ def _reverse_instruction(
 
 
 def _default_graph_path() -> Path:
-    import os
-    env = os.getenv("CAMPUS_GRAPH_PATH")
-    if env:
-        return Path(env)
-    for parent in Path(__file__).resolve().parents:
-        cand = parent / "data" / "seed" / "campus_graph.json"
-        if cand.exists():
-            return cand
     return Path(__file__).resolve().parents[3] / "data" / "seed" / "campus_graph.json"
 
 

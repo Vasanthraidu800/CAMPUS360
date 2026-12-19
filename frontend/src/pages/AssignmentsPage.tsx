@@ -170,7 +170,7 @@ export function AssignmentsPage() {
   return (
     <AppShell title={t("routes.assignments.title")}>
       <div className="space-y-5">
-        <p className="text-sm text-[#5B5E7A]">
+        <p className="text-sm text-[#475569]">
           {t("routes.assignments.subtitle")}
         </p>
 
@@ -178,18 +178,18 @@ export function AssignmentsPage() {
         {!loading && !error && (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Card className="p-4">
-              <p className="text-xs font-semibold text-[#6B6E8A]">
+              <p className="text-xs font-semibold text-[#64748B]">
                 {t("assignmentsPage.statTotal")}
               </p>
-              <p className="mt-1 text-2xl font-bold text-[#202344]">
+              <p className="mt-1 text-2xl font-bold text-[#0B1F3A]">
                 {stats.total}
               </p>
             </Card>
             <Card className="p-4">
-              <p className="text-xs font-semibold text-[#6B6E8A]">
+              <p className="text-xs font-semibold text-[#64748B]">
                 {t("assignmentsPage.statPending")}
               </p>
-              <p className="mt-1 text-2xl font-bold text-[#202344]">
+              <p className="mt-1 text-2xl font-bold text-[#0B1F3A]">
                 {stats.pending}
               </p>
             </Card>
@@ -231,8 +231,8 @@ export function AssignmentsPage() {
                 aria-pressed={statusFilter === key}
                 className={`rounded-full border px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
                   statusFilter === key
-                    ? "border-[#5146E5] bg-[#5146E5] text-white shadow-[0_4px_14px_rgba(81,70,229,0.25)]"
-                    : "border-[#E4E2F5] bg-white text-[#202344] hover:bg-[#F4F2FF]"
+                    ? "border-[#1D4ED8] bg-[#1D4ED8] text-white shadow-[0_4px_14px_rgba(29,78,216,0.25)]"
+                    : "border-[#E2E8F0] bg-white text-[#0B1F3A] hover:bg-[#EFF6FF]"
                 }`}
               >
                 {t(labelKey)}
@@ -245,7 +245,7 @@ export function AssignmentsPage() {
               aria-label={t("assignmentsPage.subjectFilter")}
               value={courseFilter}
               onChange={(e) => setCourseFilter(e.target.value)}
-              className="w-full sm:w-56 rounded-xl border border-[#E4E2F5] bg-white px-3 py-2 text-xs font-medium text-[#202344] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5146E5]"
+              className="w-full sm:w-56 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-medium text-[#0B1F3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
             >
               <option value="__all__">{t("assignmentsPage.allSubjects")}</option>
               {courses.map(([id, label]) => (
@@ -257,14 +257,14 @@ export function AssignmentsPage() {
           )}
         </div>
 
-        <p className="text-xs text-[#6B6E8A]">
+        <p className="text-xs text-[#64748B]">
           {t("assignmentsPage.trackingNote")}
         </p>
 
         {loading && (
           <div className="space-y-3">
             {[1, 2, 3].map((n) => (
-              <Card key={n} className="h-28 animate-pulse bg-[#F1F0FA]">
+              <Card key={n} className="h-28 animate-pulse bg-[#EEF2F6]">
                 <div className="h-full w-full" />
               </Card>
             ))}
@@ -272,7 +272,7 @@ export function AssignmentsPage() {
         )}
 
         {!loading && error && (
-          <Card className="flex flex-col items-start gap-3 border-[#EF4444]/40 bg-[#FEF2F2]">
+          <Card className="flex flex-col items-start gap-3 border-[#DC2626]/40 bg-[#FEF2F2]">
             <p className="text-sm font-medium text-[#991B1B]">{error}</p>
             <Button variant="ghost" onClick={() => void loadAssignments()}>
               {t("common.retry")}
@@ -299,7 +299,7 @@ export function AssignmentsPage() {
                     item.is_completed
                       ? "border-[#22C55E]/40 bg-[#F0FDF4]/60"
                       : info.kind === "overdue"
-                        ? "border-[#EF4444]/50 bg-[#FEF2F2]/60"
+                        ? "border-[#DC2626]/50 bg-[#FEF2F2]/60"
                         : info.kind === "due_today"
                           ? "border-[#F5D98B]/60 bg-[#FFFBEB]/60"
                           : ""
@@ -319,7 +319,7 @@ export function AssignmentsPage() {
                           info.overdueLabel
                         )}
                       </div>
-                      <h2 className="text-base font-semibold text-[#202344]">
+                      <h2 className="text-base font-semibold text-[#0B1F3A]">
                         {item.title}
                       </h2>
                     </div>
@@ -345,11 +345,11 @@ export function AssignmentsPage() {
                     </Button>
                   </div>
 
-                  <p className="whitespace-pre-line text-sm text-[#5B5E7A]">
+                  <p className="whitespace-pre-line text-sm text-[#475569]">
                     {item.description}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-[#E4E2F5] pt-2.5 text-xs text-[#6B6E8A]">
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-[#E2E8F0] pt-2.5 text-xs text-[#64748B]">
                     <span className="inline-flex items-center gap-1.5">
                       <UserIcon className="h-3.5 w-3.5" />
                       <span>{item.faculty_name}</span>
@@ -358,7 +358,7 @@ export function AssignmentsPage() {
                       <CalendarClock className="h-3.5 w-3.5" />
                       <span>
                         {t("assignmentsPage.dueLabel")}:{" "}
-                        <strong className="text-[#202344]">
+                        <strong className="text-[#0B1F3A]">
                           {formatDateTime(item.deadline)}
                         </strong>
                       </span>

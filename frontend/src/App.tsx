@@ -8,6 +8,7 @@ import { AdminAuditPage } from "./pages/AdminAuditPage";
 import { AssignmentsPage } from "./pages/AssignmentsPage";
 import { AssistantPage } from "./pages/AssistantPage";
 import { AttendancePage } from "./pages/AttendancePage";
+import { FacultyCertificatesPage } from "./pages/FacultyCertificatesPage";
 import { FacultyDashboardPage } from "./pages/FacultyDashboardPage";
 import { LoginPage } from "./pages/LoginPage";
 import { ManagementDashboardPage } from "./pages/ManagementDashboardPage";
@@ -18,6 +19,7 @@ import { NotesPage } from "./pages/NotesPage";
 import { NoticesPage } from "./pages/NoticesPage";
 import { NotificationsPage } from "./pages/NotificationsPage";
 import { ServicesPage } from "./pages/ServicesPage";
+import { StudentCertificatesPage } from "./pages/StudentCertificatesPage";
 import { StudentDashboardPage } from "./pages/StudentDashboardPage";
 import { StudyMaterialsPage } from "./pages/StudyMaterialsPage";
 import { TimetablePage } from "./pages/TimetablePage";
@@ -39,6 +41,7 @@ export function App() {
           <Routes>
             <Route path="/" element={<RootRedirect />} />
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/visitor/navigation" element={<NavigationPage visitorMode />} />
 
             <Route
               path="/student"
@@ -129,10 +132,26 @@ export function App() {
               }
             />
             <Route
+              path="/student/certificates"
+              element={
+                <ProtectedRoute allowedRoles={["student"]}>
+                  <StudentCertificatesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/faculty"
               element={
                 <ProtectedRoute allowedRoles={["faculty"]}>
                   <FacultyDashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/faculty/certificates"
+              element={
+                <ProtectedRoute allowedRoles={["faculty", "management", "admin"]}>
+                  <FacultyCertificatesPage />
                 </ProtectedRoute>
               }
             />

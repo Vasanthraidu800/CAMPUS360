@@ -19,20 +19,22 @@ export function Input({
     <div className="flex flex-col gap-1.5">
       <label
         htmlFor={inputId}
-        className="text-sm font-medium text-[#202344]"
+        className="text-xs font-semibold uppercase tracking-[0.04em] text-[#334155]"
       >
         {label}
       </label>
       <input
         id={inputId}
         aria-invalid={Boolean(error)}
-        className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-[#202344] placeholder:text-[#8A8DA8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5146E5] ${
-          error ? "border-[#E11D63]" : "border-[#E4E2F5] hover:border-[#C9C3FF]"
+        className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-[#0B1F3A] placeholder:text-[#94A3B8] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]/25 focus-visible:border-[#1D4ED8] ${
+          error
+            ? "border-[#DC2626] focus-visible:ring-[#DC2626]/20"
+            : "border-[#CBD5E1] hover:border-[#94A3B8]"
         } ${className}`}
         {...props}
       />
       {error && (
-        <p role="alert" className="text-xs font-medium text-[#B91C1C]">
+        <p role="alert" className="text-xs font-medium text-[#DC2626]">
           {error}
         </p>
       )}

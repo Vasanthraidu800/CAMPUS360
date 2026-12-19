@@ -52,7 +52,7 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="onboarding-tour-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#202344]/60 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1F3A]/60 p-4"
     >
       <Card className="w-full max-w-md space-y-5 p-6">
         <div className="flex items-start justify-between gap-3">
@@ -61,7 +61,7 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
               <Icon className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-[#6B6E8A]">
+              <p className="text-xs font-semibold text-[#64748B]">
                 {t("tour.stepCounter", {
                   current: step + 1,
                   total: TOUR_STEPS.length,
@@ -69,7 +69,7 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
               </p>
               <h2
                 id="onboarding-tour-title"
-                className="text-lg font-bold text-[#202344]"
+                className="text-lg font-bold text-[#0B1F3A]"
               >
                 {t(`tour.steps.${current.key}.title`)}
               </h2>
@@ -79,13 +79,13 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
             type="button"
             aria-label={t("tour.skip")}
             onClick={onClose}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-[#202344] hover:bg-[#F4F2FF] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5146E5]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-[#0B1F3A] hover:bg-[#EFF6FF] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <p className="text-sm leading-relaxed text-[#5B5E7A]">
+        <p className="text-sm leading-relaxed text-[#475569]">
           {t(`tour.steps.${current.key}.body`)}
         </p>
 
@@ -98,7 +98,7 @@ export function OnboardingTour({ open, onClose }: OnboardingTourProps) {
             <span
               key={s.key}
               className={`h-2 rounded-full transition-all ${
-                idx === step ? "w-6 bg-[#5146E5]" : "w-2 bg-[#202344]/20"
+                idx === step ? "w-6 bg-[#1D4ED8]" : "w-2 bg-[#0B1F3A]/20"
               }`}
             />
           ))}

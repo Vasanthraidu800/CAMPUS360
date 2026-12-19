@@ -30,14 +30,17 @@ from app.services.faiss_store import faiss_store
 from app.services.ingestion import ingest_all_documents
 from app.services.seed import seed_demo_users
 from app.services.seed_academics import seed_academics_data
-from app.services.seed_campus import seed_campus_data
+from app.services.seed_campus import seed_campus_data, seed_campus_locations
+from app.services.seed_certificates import seed_certificate_demo_data
 
 init_db()
 db = SessionLocal()
 try:
     seed_demo_users(db)
     seed_campus_data(db)
+    seed_campus_locations(db)
     seed_academics_data(db)
+    seed_certificate_demo_data(db)
     faiss_store.load_or_rebuild(db)
     ingest_all_documents(db)
 finally:
