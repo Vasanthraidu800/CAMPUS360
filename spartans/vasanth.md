@@ -1,8 +1,44 @@
-Vasanth — Backend Lead
-Team SPARTANS (HWA26-W5G2), Campus360.
-My contribution
-FastAPI backend, JWT auth with 4 roles, RBAC 403 checks, rate limiting 429, audit logging, database models, one-command start scripts.
-What I tested
-Login with wrong role returns 403; backend 85 tests pass.
-Enhancement I can explain
-Phase-2 polish: security hardening, browser notifications, fresh test/coverage evidence, accessibility and Telugu/Hindi i18n fixes (635 keys per language).
+# Vasanth
+### Backend Lead | Campus360
+
+<text>**Team SPARTANS** · **HWA26-W5G2**</text>
+
+---
+
+## Backend Development & Responsibilities
+
+Led the backend development of Campus360, focusing on secure authentication, access control, API reliability and database integration.
+
+**Core Implementations**
+- FastAPI Backend Architecture
+- JWT-Based Authentication with 4 User Roles
+- Role-Based Access Control (RBAC) with HTTP 403 Forbidden Checks
+- API Rate Limiting with HTTP 429 Too Many Requests
+- Centralized Audit Logging
+- Database Models and Backend Structure
+- One-Command Application Startup Scripts
+
+## Testing & Performance Validation
+
+Validated backend security and functionality through automated and functional testing.
+
+<text color="success" weight="semibold">85 Backend Tests Passed</text>
+
+- **Role Validation:** Confirmed that login attempts with incorrect role access return HTTP 403.
+- **Test Suite:** Successfully executed all 85 backend tests.
+
+## Phase 2 | Technical Improvement Plan
+
+| Category | Planned Improvements |
+|---|---|
+| Security | Backend security hardening |
+| Notifications | Browser notification integration |
+| Testing | Fresh test results and coverage evidence |
+| Accessibility | Improved accessibility support |
+| i18n | Telugu and Hindi translation fixes |
+
+**Multilingual Coverage:** 635 translation keys per language.
+
+---
+
+*Engineering a secure, scalable and reliable backend foundation for Campus360.*
