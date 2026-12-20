@@ -1,4 +1,4 @@
-# Campus360 (Team SPARTANS — HWA26-W5G2)
+# Campus360 (Team SPARTANS)
 
 Campus360 is a smart campus platform: React + TypeScript frontend (`frontend/`) and FastAPI backend (`backend/`, SQLAlchemy, FAISS, `fastembed`) covering Student, Faculty, Management/Admin, Smart Document & Service Finder, AI Assistant, Indoor Navigation, Attendance/Academics, and Events/Circulars/Emergency domains.
 
