@@ -1,20 +1,39 @@
-# Vijay Varun | Student Dashboard & Admin Portal
+# Vijay Varun
+### Student Dashboard & Administration | Campus360
 
-**Team SPARTANS** · HWA26-W5G2 · Campus360
+**Team:** SPARTANS  
+**Project ID:** HWA26-W5G2  
+**Project:** Campus360
 
-### My Contributions
-- Developed the Student Dashboard.
-- Implemented timetable and notices viewing functionality.
-- Contributed to the Admin Portal.
-- Worked on the Audit Log Interface and User Management.
+---
 
-### What I Tested
-- Verified that students can access and view their own timetables.
-- Tested admin access to audit logs and their visibility.
+### Role & Technical Contributions
 
-### Planned Enhancements | Phase 2
-- Security hardening and improved application protection.
-- Browser-based notifications for better user engagement.
-- Updated testing and code coverage evidence.
-- Accessibility improvements for a better user experience.
-- Telugu and Hindi internationalization (i18n) fixes, covering **635 translation keys per language**.
+Contributed to the development of key Campus360 modules, focusing on:
+
+- Student Dashboard development
+- Timetable and Notices viewing module
+- Admin Portal implementation
+- Audit Log Interface
+- User Management functionality
+
+### Testing & Validation
+
+Performed functional testing to validate essential user workflows:
+
+- Confirmed that students can view only their own timetable.
+- Verified that administrators can access and review audit logs.
+
+### Phase 2 | Improvement Roadmap
+
+Focused on strengthening application quality, security and usability through:
+
+- **Security:** Application security hardening.
+- **Notifications:** Browser notification integration.
+- **Quality Assurance:** Fresh testing and code coverage evidence.
+- **Accessibility:** Improvements to accessibility and usability.
+- **Multilingual Support:** Telugu and Hindi i18n corrections, covering 635 translation keys per language.
+
+---
+
+**Building a more secure, accessible and user-friendly campus experience with Campus360.**
