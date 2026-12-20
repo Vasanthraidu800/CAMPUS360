@@ -50,7 +50,7 @@ class Settings(BaseSettings):
     @field_validator("jwt_secret", mode="after")
     @classmethod
     def _require_secret(cls, v: str) -> str:
-        if v and v != "changeme_dev_secret_key":
+        if v and not v.startswith(("changeme", "replace-with")):
             return v
         if os.getenv("ENVIRONMENT", "development").lower() == "production":
             raise ValueError("JWT_SECRET must be set in production (see .env.example)")

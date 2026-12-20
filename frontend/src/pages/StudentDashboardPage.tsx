@@ -275,7 +275,7 @@ export function StudentDashboardPage() {
               value={serviceQuery}
               onChange={(e) => setServiceQuery(e.target.value)}
               placeholder={t("studentDash.quickServicePlaceholder")}
-              className="w-full rounded-xl bg-[#F8FAFC] py-2.5 pl-10 pr-3 text-sm text-[#0B1F3A] placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]/25"
+              className="w-full rounded-xl bg-[#F8FAFC] py-2.5 pl-10 pr-3 text-sm text-[#0B1F3A] placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8]/25"
             />
           </div>
           <Button type="submit" className="min-h-10 shrink-0 px-5 text-xs">

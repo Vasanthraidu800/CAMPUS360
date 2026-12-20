@@ -167,6 +167,7 @@ export function AppShell({ title, children }: AppShellProps) {
     loadNotifications,
     markRead,
     markAllRead,
+    enableBrowserNotifications,
   } = useNotifications();
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -215,6 +216,7 @@ export function AppShell({ title, children }: AppShellProps) {
     setNotifOpen(next);
     if (next) {
       void loadNotifications();
+      void enableBrowserNotifications();
     }
   };
 

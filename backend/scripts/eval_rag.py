@@ -2,6 +2,9 @@ import json
 import os
 from pathlib import Path
 import statistics
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 os.environ["DATABASE_URL"] = "sqlite:///./eval_rag.db"
 os.environ["SEED_DEMO_DATA"] = "true"

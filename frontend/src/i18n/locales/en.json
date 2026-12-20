@@ -312,7 +312,9 @@
     "exitConfirmTitle": "Exit navigation?",
     "exitConfirmDesc": "Live GPS tracking and spoken turn-by-turn guidance will stop.",
     "recentDestinations": "Recent destinations",
-    "clearRoute": "Clear route"
+    "clearRoute": "Clear route",
+    "campusOverviewAria": "Campus overview map",
+    "campusOverviewDesc": "Stylised overview of campus buildings and paths."
   },
   "studentDash": {
     "greeting": "Hello, {{name}}",

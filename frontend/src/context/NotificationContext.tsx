@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -10,6 +11,12 @@ import {
 import { api } from "../services/api";
 import type { MarkAllReadResponse, NotificationItem } from "../types/academics";
 import { useAuth } from "./AuthContext";
+import {
+  browserNotificationPermission,
+  requestBrowserNotificationPermission,
+  shouldNotify,
+  showBrowserNotification,
+} from "../utils/browserNotifications";
 
 export function resolveNotificationLink(notif: NotificationItem): string | null {
   switch (notif.type) {
@@ -38,6 +45,7 @@ interface NotificationContextValue {
   loadNotifications: () => Promise<void>;
   markRead: (notifId: string) => Promise<void>;
   markAllRead: () => Promise<number>;
+  enableBrowserNotifications: () => Promise<void>;
 }
 
 const NotificationContext = createContext<NotificationContextValue | null>(null);
@@ -48,6 +56,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  const prevUnreadRef = useRef<number | null>(null);
 
   const refreshUnread = useCallback(async () => {
     if (!token || !user) return;
@@ -56,7 +65,20 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         "/api/notifications/unread-count",
         { skipAuthRedirect: true }
       );
-      setUnreadCount(res.unread_count ?? 0);
+      const next = res.unread_count ?? 0;
+      const prev = prevUnreadRef.current;
+      prevUnreadRef.current = next;
+      setUnreadCount(next);
+      if (prev !== null && shouldNotify(prev, next, browserNotificationPermission())) {
+        try {
+          const list = await api.get<NotificationItem[]>("/api/notifications", { skipAuthRedirect: true });
+          const newest = list.find((n) => !n.is_read);
+          if (newest) {
+            const link = resolveNotificationLink(newest);
+            showBrowserNotification(newest.title || "Campus360", newest.body || "", link ? () => { window.location.assign(link); } : undefined);
+          }
+        } catch { /* in-app badge already updated */ }
+      }
     } catch {
       // Silent fallback during background polling
     }
@@ -71,7 +93,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         skipAuthRedirect: true,
       });
       setNotifications(list);
-      setUnreadCount(list.filter((n) => !n.is_read).length);
+      const c = list.filter((n) => !n.is_read).length; prevUnreadRef.current = c; setUnreadCount(c);
     } catch {
       setError(true);
     } finally {
@@ -102,7 +124,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       { skipAuthRedirect: true }
     );
     setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
-    setUnreadCount(res.unread_count ?? 0);
+    prevUnreadRef.current = res.unread_count ?? 0; setUnreadCount(res.unread_count ?? 0);
     return res.updated ?? 0;
   }, []);
 
@@ -110,6 +132,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     if (!token || !user) {
       setNotifications([]);
       setUnreadCount(0);
+      prevUnreadRef.current = null;
       setError(false);
       return;
     }
@@ -131,6 +154,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         loadNotifications,
         markRead,
         markAllRead,
+        enableBrowserNotifications: async () => { await requestBrowserNotificationPermission(); },
       }}
     >
       {children}

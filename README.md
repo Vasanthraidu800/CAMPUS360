@@ -4,9 +4,9 @@ Campus360 is a smart campus platform: React + TypeScript frontend (`frontend/`) 
 
 ## Architecture Summary
 
-See [docs/architecture.md](docs/architecture.md) for the full Mermaid diagram and component breakdown:
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full Mermaid diagram and component breakdown:
 - **Hybrid RAG Assistant**: `fastembed` (`BAAI/bge-small-en-v1.5`) + local FAISS `IndexFlatIP` + `rank_bm25` fused with RRF (`k=60`), reranked by `Xenova/ms-marco-MiniLM-L-6-v2`, with confidence-threshold abstention and Gemini/Groq or offline extractive fallback.
-- **Indoor Navigation**: `heapq` Dijkstra shortest-path routing across a 2-building (`Admin Block`, `Academic Block`), 32-node, 37-edge campus graph with 7 QR starting points and accessible (lift/ramp) routing.
+- **Indoor Navigation**: `heapq` Dijkstra shortest-path routing across a 2-building (`Admin Block`, `Academic Block`), 36-node, 41-edge campus graph with 13 QR starting points (6 corridor junctions) and accessible (lift/ramp) routing.
 - **Academics & Operations**: JWT auth with 4 RBAC roles, campus services directory, Mon–Sat timetable with instant change notifications, bulk 60-student attendance marking with 75% math (`classes_needed_to_75`, `safe_to_skip`), targeted notices with read receipts, and assignments.
 
 ## Prerequisites
@@ -100,7 +100,7 @@ From `backend/` using the virtual environment:
 
 | Requirement | Scope | Status |
 |---|---|---|
-| **R1** Indoor Navigation | 2 buildings, 32 nodes, 37 edges, 7 QR points, `heapq` Dijkstra, `accessible=true` lift/ramp filter, turn-by-turn steps | Complete (Backend) |
+| **R1** Indoor Navigation | 2 buildings, 36 nodes, 41 edges, 13 QR points (6 corridor junctions), `heapq` Dijkstra, `accessible=true` lift/ramp filter, turn-by-turn steps | Complete (Backend) |
 | **R2** Hybrid RAG Assistant | PDF/circular chunking, `fastembed` + FAISS + BM25 RRF, CrossEncoder rerank, citations, abstention, service `navigate_to` | Complete (Backend) |
 | **R3** Academics & Notices | Mon–Sat timetable + change notifications, 60-student bulk attendance + 75% math/alerts, notices + read receipts, emergency alerts, assignments | Complete (Backend) |
 | **R4** Auth & Admin | JWT auth, 4-role RBAC (`student`, `faculty`, `management`, `admin`), rate limiting, audit logs, admin stats/users | Complete (Backend) |

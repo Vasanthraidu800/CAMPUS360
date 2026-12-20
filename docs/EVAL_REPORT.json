@@ -7,218 +7,218 @@
   "citation_accuracy": 1.0,
   "abstention_correctness": 1.0,
   "overall_correct_or_abstain": 1.0,
-  "p50_latency_ms": 630.0,
-  "p95_latency_ms": 727,
+  "p50_latency_ms": 1054.0,
+  "p95_latency_ms": 1392,
   "details": [
     {
       "question": "When does the Even Semester 2026-27 start?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 9.803,
-      "latency_ms": 506
+      "latency_ms": 1416
     },
     {
       "question": "What are the morning and afternoon exam session timings?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 6.763,
-      "latency_ms": 694
+      "latency_ms": 1004
     },
     {
       "question": "What is the last date to pay Even Semester tuition fee without late fine?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 10.254,
-      "latency_ms": 610
+      "latency_ms": 969
     },
     {
       "question": "What documents are needed for a Bonafide Certificate?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 5.215,
-      "latency_ms": 623
+      "latency_ms": 978
     },
     {
       "question": "What is the deadline for Post-Matric Scholarship applications?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 7.524,
-      "latency_ms": 592
+      "latency_ms": 1227
     },
     {
       "question": "What is the hostel curfew time on weekdays and weekends?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 8.203,
-      "latency_ms": 811
+      "latency_ms": 1027
     },
     {
       "question": "How many books can undergraduate students borrow from the Central Library?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 9.936,
-      "latency_ms": 646
+      "latency_ms": 1201
     },
     {
       "question": "What is the minimum attendance percentage required for exams?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 8.104,
-      "latency_ms": 606
+      "latency_ms": 1117
     },
     {
       "question": "What CGPA is required for the Winter 2026 campus placement drive?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 8.707,
-      "latency_ms": 683
+      "latency_ms": 1085
     },
     {
       "question": "Is the university closed on second Saturdays?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 8.388,
-      "latency_ms": 621
+      "latency_ms": 1279
     },
     {
       "question": "What time do morning university buses depart?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 9.125,
-      "latency_ms": 616
+      "latency_ms": 987
     },
     {
       "question": "Are students required to wear their ID card on campus?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 8.943,
-      "latency_ms": 520
+      "latency_ms": 1081
     },
     {
       "question": "What is the university policy on ragging?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 6.612,
-      "latency_ms": 679
+      "latency_ms": 1392
     },
     {
       "question": "Within how many working days are student grievances resolved?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 9.379,
-      "latency_ms": 614
+      "latency_ms": 1486
     },
     {
       "question": "How many minutes before the exam should candidates occupy their seats?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 9.089,
-      "latency_ms": 712
+      "latency_ms": 1108
     },
     {
       "question": "What is the fee for answer script revaluation per paper?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 6.993,
-      "latency_ms": 726
+      "latency_ms": 990
     },
     {
       "question": "How long is the final-year undergraduate industry internship?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 8.853,
-      "latency_ms": 569
+      "latency_ms": 1099
     },
     {
       "question": "When is the Annual Inter-Department Sports Meet?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 10.848,
-      "latency_ms": 689
+      "latency_ms": 1209
     },
     {
       "question": "Where is the AI & Cloud Computing Workshop being held?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 9.227,
-      "latency_ms": 540
+      "latency_ms": 1115
     },
     {
       "question": "By what time are emergency campus closure notices broadcast?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 9.754,
-      "latency_ms": 664
+      "latency_ms": 1098
     },
     {
       "question": "What is the late fee per day after December 28 for tuition?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 7.431,
-      "latency_ms": 793
+      "latency_ms": 810
     },
     {
       "question": "What is the overdue fine per day for library books?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 7.896,
-      "latency_ms": 681
+      "latency_ms": 901
     },
     {
       "question": "What happens if attendance is below 65%?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 4.375,
-      "latency_ms": 633
+      "latency_ms": 883
     },
     {
       "question": "What time do evening return buses depart campus?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 9.747,
-      "latency_ms": 534
+      "latency_ms": 788
     },
     {
       "question": "How many days after result publication can I apply for recounting?",
       "should_abstain": false,
       "abstained": false,
       "top_score": 7.987,
-      "latency_ms": 426
+      "latency_ms": 1082
     },
     {
       "question": "What is the current stock price of Apple Inc?",
       "should_abstain": true,
       "abstained": true,
       "top_score": -11.089,
-      "latency_ms": 676
+      "latency_ms": 1016
     },
     {
       "question": "Who won the FIFA World Cup in 2022?",
       "should_abstain": true,
       "abstained": true,
       "top_score": -9.983,
-      "latency_ms": 552
+      "latency_ms": 915
     },
     {
       "question": "Can you write a Python quicksort algorithm for me?",
       "should_abstain": true,
       "abstained": true,
       "top_score": -11.298,
-      "latency_ms": 627
+      "latency_ms": 806
     },
     {
       "question": "What is the capital city of Brazil?",
       "should_abstain": true,
       "abstained": true,
       "top_score": -11.0,
-      "latency_ms": 637
+      "latency_ms": 896
     },
     {
       "question": "How do I bake a chocolate cake at home?",
       "should_abstain": true,
       "abstained": true,
       "top_score": -11.02,
-      "latency_ms": 727
+      "latency_ms": 719
     }
   ]
 }
