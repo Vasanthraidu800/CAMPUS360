@@ -11,7 +11,7 @@ Played an active role in developing the Student Dashboard and Administrative mod
 - Student Dashboard development
 - Timetable and Notices display functionality
 - Admin Portal development
-- Audit Log Interface
+- Audit Log Interface  
 - User Management
 
 ## Testing & Verification
