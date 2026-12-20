@@ -1,4 +1,4 @@
-# Campus360 (Team SPARTANS
+# Campus360 (Team SPARTANS)
 
 Campus360 is a smart campus assistant, indoor navigation, and academic operations backend built with FastAPI, SQLAlchemy, FAISS, and `fastembed`.
 
