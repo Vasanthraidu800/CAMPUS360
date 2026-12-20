@@ -1,39 +1,40 @@
 # Vijay Varun
-### Student Dashboard & Administration | Campus360
+**Campus360 | Student Experience & Admin Management**
 
-**Team:** SPARTANS  
-**Project ID:** HWA26-W5G2  
-**Project:** Campus360
+**Team SPARTANS** · **HWA26-W5G2**
 
----
+## Project Contributions
 
-### Role & Technical Contributions
+Played an active role in developing the Student Dashboard and Administrative modules of Campus360.
 
-Contributed to the development of key Campus360 modules, focusing on:
-
+**Areas of Contribution**
 - Student Dashboard development
-- Timetable and Notices viewing module
-- Admin Portal implementation
+- Timetable and Notices display functionality
+- Admin Portal development
 - Audit Log Interface
-- User Management functionality
+- User Management
 
-### Testing & Validation
+## Testing & Verification
 
-Performed functional testing to validate essential user workflows:
+Validated key application functionalities to ensure reliable access and role-based operations.
 
-- Confirmed that students can view only their own timetable.
-- Verified that administrators can access and review audit logs.
+- **Student Module:** Verified that students can view their respective timetables.
+- **Admin Module:** Tested administrator access to audit logs.
 
-### Phase 2 | Improvement Roadmap
+## Phase 2 | Planned Enhancements
 
-Focused on strengthening application quality, security and usability through:
+Identified improvements to strengthen the application's security, reliability and overall user experience.
 
-- **Security:** Application security hardening.
-- **Notifications:** Browser notification integration.
-- **Quality Assurance:** Fresh testing and code coverage evidence.
-- **Accessibility:** Improvements to accessibility and usability.
-- **Multilingual Support:** Telugu and Hindi i18n corrections, covering 635 translation keys per language.
+| Focus Area | Enhancement |
+|---|---|
+| Security | Security hardening |
+| Notifications | Browser notification integration |
+| Testing | Fresh test and code coverage evidence |
+| Accessibility | Accessibility improvements |
+| Localization | Telugu and Hindi i18n fixes |
+
+**Localization Scope:** 635 translation keys per language.
 
 ---
 
-**Building a more secure, accessible and user-friendly campus experience with Campus360.**
+*Contributing to a smarter, more accessible and reliable digital campus experience through Campus360.*
